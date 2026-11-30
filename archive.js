@@ -119,7 +119,7 @@ function mountBox(el,toast){
     '<input class="in" id="arcQ" type="search" placeholder="고객 이름 검색" style="max-width:220px" aria-label="고객 이름 검색" autocomplete="off">'+
     '<button class="btn sm" data-arcsrc="">전체</button><button class="btn sm ghost" data-arcsrc="basic">기본형</button><button class="btn sm ghost" data-arcsrc="adv">고급형</button>'+
     '<span class="sp" style="flex:1"></span><span class="note" id="arcCnt"></span></div>'+
-    '<p class="note" style="margin:8px 0 0">리포트·제안서를 <b>인쇄·PDF 저장</b>하거나, AI 분석 결과가 나오거나, <b>「자료함에 보관」</b>을 누르면 그때 모습이 여기에 남습니다. 고객·종류마다 최근 '+KEEP+'개까지 보관하고, 이 기기에만 있습니다(다른 PC로 옮기려면 「내 정보 · 자료 보관」의 저장 파일에 함께 들어갑니다).</p></div>'+
+    '<p class="note" style="margin:8px 0 0">리포트·제안서 화면에서 <b>「자료함에 보관」</b>을 누를 때만 그때 모습이 여기에 남습니다(인쇄·PDF·PPT 저장은 다운로드 폴더에만 저장). 고객·종류마다 최근 '+KEEP+'개까지 보관하고, 이 기기에만 있습니다(다른 PC로 옮기려면 「내 정보 · 자료 보관」의 저장 파일에 함께 들어갑니다).</p></div>'+
     '<div id="arcList"></div>';
   var qi=el.querySelector('#arcQ'),cntEl=el.querySelector('#arcCnt'),out=el.querySelector('#arcList');
   var seq=0;
