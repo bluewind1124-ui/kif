@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-24.3">
+<meta name="kif-build" content="2026-11-30.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1393,6 +1393,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
 <script src="archive.js?v=20261109a"></script>
 <script src="ai-connect.js?v=20261109a"></script>
 <script src="policy.js?v=20261109a"></script>
+<script src="scriptlib.js?v=20261130a"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1421,10 +1422,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     {g:'영업 도구',items:[['compare','상품 비교'],['ai','AI보장분석 기본형'],['ai2','AI보장분석 고급형','NEW'],['arcbox','내 자료함','NEW'],['hypo','대표 상품 가설'],['concept','이달의 컨셉']]},
     {g:'공지 · 시상',items:[['news','보험사 소식지'],['sched','상품 개정 일정','NEW'],['award','시상 공지']]},
     {g:'교육 · 연계',items:[['edu','온라인 교육센터'],['policy','약관 분석','NEW'],['calc','금융계산기','NEW'],['uw','언더라이팅 인수기준','NEW'],['car','자동차 비교견적'],['sangjo','상조 서비스']]},
-    {g:'관리자',admin:true,items:[['admin','관리자 페이지'],['cadmin','자료 관리','NEW'],['calcadmin','계산기 기준값','NEW'],['claimadmin','보험금 계산 기준값','NEW']]},
+    {g:'관리자',admin:true,items:[['admin','관리자 페이지'],['cadmin','자료 관리','NEW'],['scriptlib','스크립트 자료실','NEW'],['calcadmin','계산기 기준값','NEW'],['claimadmin','보험금 계산 기준값','NEW']]},
     {g:'내 정보',mobile:true,items:[['me','내 정보 · 자료 보관']]}
   ];
-  var SIC={home:'home',compare:'bars',ai:'scan',ai2:'trend',arcbox:'doc',hypo:'bulb',concept:'star',news:'news',sched:'cal',award:'cup',edu:'cap',car:'car',sangjo:'heart',policy:'terms',calc:'calcu',uw:'uwck',calcadmin:'calcu',claimadmin:'calcu',me:'user',admin:'gear',cadmin:'doc'};
+  var SIC={home:'home',compare:'bars',ai:'scan',ai2:'trend',arcbox:'doc',hypo:'bulb',concept:'star',news:'news',sched:'cal',award:'cup',edu:'cap',car:'car',sangjo:'heart',policy:'terms',calc:'calcu',uw:'uwck',calcadmin:'calcu',scriptlib:'doc',claimadmin:'calcu',me:'user',admin:'gear',cadmin:'doc'};
 
   var NEWS=[
     ['2026.10.14','삼성화재','간편건강보험 3.5.5 고지 개정, 11월 1일부터 적용'],
@@ -1710,6 +1711,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     hub_sales:function(){return hubPage('hub_sales');},hub_edu:function(){return hubPage('hub_edu');},hub_notice:function(){return hubPage('hub_notice');},
     /* 금융계산기 — calc/index.html (FC·관리자 공통, 결과는 이 기기 브라우저에만 저장) */
     /* 관리자: 금융계산기 기준값 고치기 (calc/index.html?admin=1 — 저장은 KIFPUB.calcRules) */
+    /* 관리자: 스크립트 자료실 (scriptlib.js — 담보별 설명 블록 · 금지 화법 → AI보장분석 설명 스크립트) */
+    scriptlib:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return '<div id="sclRoot">'+(window.KIFSCR?KIFSCR.adminHtml():head('관리자','스크립트 자료실','자료실 도구를 불러오지 못했습니다. 새로고침해 주세요.'))+'</div>';},
     calcadmin:function(){
       if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');
       var h=head('관리자','계산기 기준값','금융계산기의 세율·공제 한도·기준금액입니다. 법이 바뀌면 숫자만 고쳐 저장하세요. 저장하면 모든 FC의 계산기에 반영됩니다.');
@@ -1976,9 +1979,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(Array.isArray(c.lect))LECT=c.lect;LECT_AT=c.lectAt||'';if(Array.isArray(c.hypo))HYPO=c.hypo;if(Array.isArray(c.notices))NOTICES=c.notices;
     if(c.concept)CONCEPT=Object.assign({},CONCEPT,c.concept);if(c.banner)BANNER=Object.assign({},BANNER,c.banner);if(c.sangjo)SANGJO=Object.assign({},SANGJO,c.sangjo);if(c.car)CARQ=Object.assign({},CARQ,c.car);
     if(Array.isArray(c.compare)&&c.compare.length)CMPL=c.compare;if(Array.isArray(c.sched))SCHED=c.sched;
+    if(window.KIFSCR)KIFSCR.content(c);
     if(window.AIMOD&&AIMOD.content)AIMOD.content(c);
     if(!me)gateMode();
-    if(redraw!==false&&me&&cur!=='ai'&&cur!=='admin'&&cur!=='cadmin'&&!(cur==='compare'&&CMP.open))go(cur);
+    if(redraw!==false&&me&&cur!=='ai'&&cur!=='admin'&&cur!=='cadmin'&&cur!=='scriptlib'&&!(cur==='compare'&&CMP.open))go(cur);
   }
   function loadContent(i){
     if(i>=CONTENT_URLS.length)return;
@@ -2190,7 +2194,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       concept:{month:v('kMonth'),title:v('kTitle'),target:v('kTarget'),product:v('kProduct'),desc:v('kDesc'),steps:v('kSteps').split('\n').map(function(x){return x.trim();}).filter(Boolean),mats:rows(v('kMats'),3),file:CONCEPT.file||''},
       banner:{title:v('bTitle'),sub:v('bSub')},
       aiProxy:v('mProxy'),aiProxyFor:(document.getElementById('mProxyFor')||{}).value==='admin'?'admin':'all',aiRules:(v('mRules')&&window.AIMOD&&AIMOD.defRules&&v('mRules')!==AIMOD.defRules())?v('mRules'):((SITE&&SITE.aiRules)&&v('mRules')?v('mRules'):undefined),authApi:(SITE&&SITE.authApi)||'',sangjo:(SITE&&SITE.sangjo)||undefined,car:(SITE&&SITE.car)||undefined,aiModels:{claude:v('mClaude'),openai:v('mOpenai'),gemini:v('mGemini')}};
-    ['compare','off','concepts','aiSamples','boards','onepick','onepicks','cmpdata','uwdata','thumbs','views','thumbsRedo'].forEach(function(k){if(SITE&&SITE[k]!==undefined&&c[k]===undefined)c[k]=SITE[k];});
+    ['compare','off','concepts','aiSamples','boards','onepick','onepicks','cmpdata','uwdata','scriptlib','thumbs','views','thumbsRedo'].forEach(function(k){if(SITE&&SITE[k]!==undefined&&c[k]===undefined)c[k]=SITE[k];});
     (c.hypo||[]).forEach(function(r){var o=(HYPO||[]).filter(function(x){return x[0]===r[0]&&Array.isArray(x[4]);})[0];if(o){while(r.length<4)r.push('');r[4]=o[4];}});
     var ck=document.getElementById('cOpts');
     if(ck&&ck.checked&&window.AIMOD&&AIMOD.getOpts){c.opts=AIMOD.getOpts();c.optsVer=c.ver;}
@@ -2616,6 +2620,28 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       if(!(me&&me.role==='admin'))throw new Error('관리자만 저장할 수 있습니다.');
       if(!ghTok())throw new Error('GitHub 연결이 아직 없습니다. 관리자 › 자료 올리기 › GitHub 연결 설정에서 먼저 연결해 주세요.');
       var r=await ghLand([],function(cur){cur.claimRules=o;},'보험금 계산 기준값 '+(Object.keys(o.v||{}).length?'수정':'확인')+' ('+o.basis+', '+o.at+')');SITE=r.cur;return r.cur;
+    },
+    /* 스크립트 자료실(scriptlib.js): 원본 파일·첫 장 그림은 files/scriptlib/ 에, 블록·금지 화법·원본 목록은 content.json scriptlib 에 한 번에 커밋 */
+    scriptlib:async function(data,add,del){
+      if(!(me&&me.role==='admin'))throw new Error('관리자만 저장할 수 있습니다.');
+      if(!ghTok())throw new Error('GitHub 연결이 아직 없습니다. 관리자 › 자료 관리 › GitHub 연결 설정에서 먼저 연결해 주세요.');
+      var files=[],th={},map={};add=add||[];del=del||[];
+      for(var i=0;i<add.length;i++){var f=add[i].file,buf=await f.arrayBuffer(),p=cmPath('scriptlib',f.name);
+        if(window.KSAVE)KSAVE.step('원본 올리는 중 '+(i+1)+'/'+add.length+' '+f.name);
+        var bl=await gh('POST','/git/blobs',{content:b64(buf),encoding:'base64'});files.push({path:p,sha:bl.sha});map[add[i].key]=p;
+        try{if(window.KSAVE)KSAVE.step('첫 장 그림 만드는 중 '+f.name);var tb=await anyThumb(f.name,buf,'자료',f.name.replace(/\.[^.]+$/,''),'');if(tb){var tp=p.replace(/\.[a-z0-9]+$/i,'')+'_thumb.jpg',tbl=await gh('POST','/git/blobs',{content:b64(tb),encoding:'base64'});files.push({path:tp,sha:tbl.sha});th[p]=tp;}}catch(e){}}
+      data=JSON.parse(JSON.stringify(data||{}));data.blocks=data.blocks||[];data.banned=data.banned||[];data.files=data.files||[];
+      data.blocks.forEach(function(b){if(map[b.file])b.file=map[b.file];else if(/^pending:/.test(b.file||''))b.file='';});
+      data.files=data.files.filter(function(x){if(map[x.file]){x.file=map[x.file];if(th[x.file])x.thumb=th[x.file];return true;}return !/^pending:/.test(x.file||'');});
+      if(window.KSAVE)KSAVE.step('자료실 목록 저장 중');
+      var r=await ghLand(files,function(cur,have,tree){
+        var TH=cur.thumbs||{},VW=cur.views||{},D=[],old=(cur.scriptlib&&cur.scriptlib.files)||[];
+        del.forEach(function(p){D.push(p);if(TH[p]){D.push(TH[p]);delete TH[p];}if(VW[p]){D.push(VW[p]);delete VW[p];}old.forEach(function(o){if(o.file===p&&o.thumb)D.push(o.thumb);});});
+        D.forEach(function(p){if(have[p])tree.push({path:p,mode:'100644',type:'blob',sha:null});});
+        Object.keys(th).forEach(function(p){TH[p]=th[p];});cur.thumbs=TH;if(Object.keys(VW).length)cur.views=VW;
+        cur.scriptlib=data;
+      },'스크립트 자료실: 블록 '+data.blocks.length+'개 · 금지 화법 '+data.banned.length+'개'+(add.length?' · 원본 '+add.length+'개 올림':'')+(del.length?' · 원본 '+del.length+'개 지움':''));
+      SITE=r.cur;window.KIFPUB.last=r.cur;return r.cur;
     },
     /* 약관 분석 「보험사 공시실 바로가기」 목록을 content.json의 policyLinks로 올린다 */
     policyLinks:async function(o){
@@ -3233,7 +3259,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return h;
   }
   /* 자료 관리 밖에서 쓰는 파일(보장분석 샘플 원본·첫 장, 참고자료, 게시판 등)은 지우지 않도록 함께 본다 */
-  function cmUsedElse(){var S=SITE||{},B=S.boards;if(CM.w){B={};Object.keys(BOARD).forEach(function(b){B[b]=CM.w['board:'+b];});}return JSON.stringify([S.aiSamples,S.refs,B,S.onepick,S.concepts,S.concept,S.sched,CM.w&&CM.w.uwdata]);}
+  function cmUsedElse(){var S=SITE||{},B=S.boards;if(CM.w){B={};Object.keys(BOARD).forEach(function(b){B[b]=CM.w['board:'+b];});}return JSON.stringify([S.aiSamples,S.refs,B,S.onepick,S.concepts,S.concept,S.sched,CM.w&&CM.w.uwdata,S.scriptlib]);}
   function cmRender(){var v=document.getElementById('view');if(cur!=='cadmin'||!v)return;var y=window.scrollY;CM.keep=true;v.innerHTML=PAGES.cadmin();bindCm();window.scrollTo(0,y);}
   function cmLoc(id){ /* 'v3' 보이는 줄, 'o1' 꺼 둔 줄, 'p2' 상품 비교 */
     var W=cmW(),t=id[0],i=+id.slice(1),k=CM.tab;
@@ -4090,6 +4116,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(id==='me')bindMe();
     if(id==='arcbox'){var ae=document.getElementById('arcApp');if(window.KIFARC)KIFARC.mountBox(ae,toast);else if(ae)ae.innerHTML='<div class="panel"><p class="note">이 화면에서는 자료함을 열 수 없습니다. 새로고침해 주세요.</p></div>';}
     if(id==='cadmin'&&me.role==='admin')bindCm();
+    if(id==='scriptlib'&&me.role==='admin'&&window.KIFSCR)KIFSCR.bindAdmin(document.getElementById('sclRoot'));
     if(id==='compare'){var cf=document.getElementById('cmpFull'),cr=document.querySelector('iframe.cmp-fr'),cx=document.getElementById('cmpClose');
       if(cf&&cr){var setC=function(on){cr.classList.toggle('full',on);cx.hidden=!on;document.body.classList.toggle('adv-full',on);};cf.onclick=function(){setC(true);};cx.onclick=function(){setC(false);};}}
     if(id==='uw'){var ub=document.getElementById('uwFull'),uf=document.querySelector('iframe.uw-fr'),ux=document.getElementById('uwClose');
@@ -5114,24 +5141,33 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function bars1(R,focus){return bars(R,focus).replace('<span><i class="mo"></i>기존</span><span><i class="mt"></i>신규 가입 후(합산)</span>','<span><i class="mt"></i>기존 계약 보장</span>');}
   /* 결과 화면 보기: 제안서(1단계는 분석 리포트) / 분석표 탭 — 탭마다 출력(인쇄)·PDF 저장 (v6.1, 2026-11-12) */
   function rvSheet(){return st.rview==='sheet';}
+  /* 설명 스크립트 탭 (v7.0, 2026-11-30): 분석 결과(담보별 판정)에 관리자 「스크립트 자료실」 블록을 자동으로 붙인 상담 대본 — scriptlib.js */
+  function rvScr(){return st.rview==='script';}
+  function scrHtml(c){
+    if(!window.KIFSCR)return '<div class="panel"><p class="note">설명 스크립트 도구를 불러오지 못했습니다. 새로고침해 주세요.</p></div>';
+    var v=dataC(c),o=opt(c),R=analyze(v,o),stage=st.step===4?2:1;
+    var rows=AREAS.filter(function(a){var x=R.A[a];return a!=='기타'&&(x.old||x.neu||BASE[a]||o.areas.indexOf(a)>-1);}).map(function(a){var x=R.A[a],y=stage===2?x:{old:x.old,neu:0};return {area:a,old:x.old,neu:y.neu,base:BASE[a]||0,label:verdict(a,y)[0]};});
+    return KIFSCR.script({name:c.name,stage:stage,title:o.title,focus:o.areas||[],opts:(o.list||[o]).map(function(q){return q.id;}),prem:R.prem,rows:rows}).html;
+  }
   /* 인쇄 방향을 화면 모양대로: 16:9 장표(리포트·제안서)는 A4 가로, 분석표는 A4 세로 (v6.2) — Ctrl+P로 인쇄해도 같게 */
   function printPage(){var el=document.getElementById('rpt');if(!el)return;var land=!!el.querySelector('.sl')&&!el.querySelector('.xsh');
     var t=document.getElementById('kifPrintPage');if(!t){t=document.createElement('style');t.id='kifPrintPage';document.head.appendChild(t);}
     t.textContent='@media print{@page{size:A4 '+(land?'landscape':'portrait')+';margin:'+(land?'6mm':'10mm')+'}}';}
   window.addEventListener('beforeprint',printPage);
   function rptName(){return st.step===3?'분석 리포트':'제안서';}
-  function rptBar(c,title,pill){var sh=rvSheet(),nm=sh?'분석표':rptName();
+  function rptBar(c,title,pill){var sh=rvSheet(),sc=rvScr(),nm=sc?'설명 스크립트':sh?'분석표':rptName();
     return '<div class="panel rtool"><div class="rvtabs" role="tablist" aria-label="결과물 고르기">'+
-      '<button role="tab" data-a="rview" data-v="rpt" class="'+(sh?'':'on')+'" aria-selected="'+!sh+'">📄 '+rptName()+'</button>'+
+      '<button role="tab" data-a="rview" data-v="rpt" class="'+(sh||sc?'':'on')+'" aria-selected="'+!(sh||sc)+'">📄 '+rptName()+'</button>'+
       '<button role="tab" data-a="rview" data-v="sheet" class="'+(sh?'on':'')+'" aria-selected="'+sh+'">📊 분석표</button>'+
+      '<button role="tab" data-a="rview" data-v="script" class="'+(sc?'on':'')+'" aria-selected="'+sc+'" title="담보별 판정에 맞는 설명 블록(관리자 스크립트 자료실)이 자동으로 붙은 상담 대본">🗣 설명 스크립트</button>'+
       '<span class="note">눌러서 바꿔 보고, 지금 보이는 것을 출력·저장합니다.</span></div>'+
-      '<div class="row prow"><button class="btn" data-a="print">🖨 '+nm+' 출력(인쇄)</button><button class="btn ghost" data-a="'+(sh?'pdfSheet':'pdfRpt')+'">'+nm+' PDF 저장</button>'+
-      (sh?'<button class="btn ghost" data-a="saveXlsx">분석표 엑셀 저장</button>':'<button class="btn ghost" data-a="pptRpt" title="장표마다 그림으로 넣은 PowerPoint 파일(발표용)">'+nm+' PPT 저장</button>')+'</div>'+
+      '<div class="row prow"><button class="btn" data-a="print">🖨 '+nm+' 출력(인쇄)</button>'+(sc?'<button class="btn ghost" data-a="scrCopy">스크립트 글 복사</button><span class="note">PDF로 남기려면 「출력(인쇄)」에서 「PDF로 저장」을 고르세요.</span>':'<button class="btn ghost" data-a="'+(sh?'pdfSheet':'pdfRpt')+'">'+nm+' PDF 저장</button>')+
+      (sc?'':sh?'<button class="btn ghost" data-a="saveXlsx">분석표 엑셀 저장</button>':'<button class="btn ghost" data-a="pptRpt" title="장표마다 그림으로 넣은 PowerPoint 파일(발표용)">'+nm+' PPT 저장</button>')+'</div>'+
       '<div class="row"><b>'+title+'</b><span class="pill new">'+esc(pill)+'</span><span class="sp"></span>'+
       (st.step===4?'<button class="btn sm ghost" data-a="aiText" id="aiTextBtn">AI로 문구 다듬기</button>'+pkgBtns():'')+'<button class="btn sm ghost" data-a="saveHtml">HTML 저장</button><button class="btn sm ghost" data-a="arcSave" title="이 화면을 「내 자료함」에 날짜별로 남깁니다">자료함에 보관</button></div>'+
       '<div class="row outs"><b>파일 모두 보기</b><button class="btn sm" data-a="pdfRpt">'+(st.step===3?'분석 리포트':'제안서')+' PDF 저장</button><button class="btn sm" data-a="pptRpt" title="장표마다 그림으로 넣은 PowerPoint 파일(발표용)">'+(st.step===3?'분석 리포트':'제안서')+' PPT 저장</button><button class="btn sm" data-a="pdfSheet">분석표 PDF 저장</button><button class="btn sm ghost" data-a="saveXlsx">분석표 엑셀 저장</button><span class="note" id="pdfNote">PDF를 저장한 뒤 카카오톡 대화방에서 파일로 첨부하면 됩니다.</span></div>'+
       needsPick(c,opt(c));}
-  function rptBody(c,html){return rvSheet()?'<div class="rpt xbook rvsheet" id="rpt">'+sheetHtml(dataC(c))+'</div>':'<div class="rpt" id="rpt">'+html+'</div>';}
+  function rptBody(c,html){if(rvScr())return '<div class="rpt rvscr" id="rpt">'+scrHtml(c)+'</div>';return rvSheet()?'<div class="rpt xbook rvsheet" id="rpt">'+sheetHtml(dataC(c))+'</div>':'<div class="rpt" id="rpt">'+html+'</div>';}
   /* ⑤ 화면에 계약이 아직 없을 때: 출력 버튼 자리는 보여 주되 잠그고, 왜 잠겼는지(읽는 중·확인 필요·자료 없음)와 할 일을 알려 준다 — v6.0 */
   function noKPanel(c,v){
     var all=(v.contracts||[]),warn=all.filter(function(k){return k.nameWarn&&!k.nameOk;}).length,
@@ -5164,7 +5200,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       h+='<tr class="'+(R.focus.indexOf(a)>-1?'fx':'')+'"><td>'+a+'</td><td class="r"><b>'+fmt(vv.old)+'</b></td><td class="r">'+(BASE[a]?fmt(BASE[a]):'—')+'</td><td><span class="pill '+vd[1]+'">'+(!vv.old?'보장 공백':vd[0])+'</span></td></tr>';});
     h+='</tbody></table></div></div>'+itemsPanel(v);
     h+=rptBar(c,'1단계 기계약 보장분석 리포트',o.title)+'<p class="note" id="rptNote">숫자는 분석표에서 계산한 값입니다. 인쇄는 저장한 PDF를 열어서 하면 가장 깔끔합니다.</p></div>';
-    h+=rptBody(c,rvSheet()?'':report1Html(v,o,R,PC));
+    h+=rptBody(c,rvSheet()||rvScr()?'':report1Html(v,o,R,PC));
     return h+'<div class="ai-act"><button class="btn" data-a="step" data-s="8">2차 상담으로: 제안안 입력 ▸</button></div>';
   }
   /* 화면 4: 2단계 조정(유지·삭제·해지) + 신계약 첨부 */
@@ -5265,7 +5301,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var h='<div class="aiwho"><b>⑨ 제안서 출력·저장</b> — 기존 계약은 이랬는데(Before), 컨설팅 후 조정 계약은 이렇게 됩니다(After). PDF·PPT·엑셀로 저장합니다.</div>'+pickSum(c,10)+rptBar(c,'Before/After 제안서',o.title)+
       '<p class="note" id="rptNote">'+(c.ai&&c.ai.opt===o.id&&c.ai.s2?(c.ai.by?esc(c.ai.by)+'가 ':'AI가 ')+'다듬은 문구입니다. 숫자는 분석표에서 계산한 값입니다.'+aiWarn(c.ai.warn):'기본 문구입니다. 숫자는 분석표에서 계산한 값입니다.')+' 인쇄는 저장한 PDF를 열어서 하면 가장 깔끔합니다.<br>샘플: <b>'+smpSum(c)+'</b> <button class="chkgo" data-a="step" data-s="10">바꾸기 ▸</button></p></div>';
     h+=newsPanel(c,o);
-    h+=rptBody(c,rvSheet()?'':reportHtml(v,o,R,T));
+    h+=rptBody(c,rvSheet()||rvScr()?'':reportHtml(v,o,R,T));
     return h;
   }
   /* ---- 제안서: 김덕중님 발표자료(PPT 16:9) 형식. 960×540 기준 좌표를 --u 단위로 쓴다 ---- */
@@ -6076,7 +6112,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function arcBasic(c,say){
     var el=document.getElementById('rpt');if(!el||!c||!window.KIFARC||(st.step!==3&&st.step!==4))return;
-    var o=opt(c),kind=(st.step===3?'1단계 기계약 ':'2단계 Before/After ')+(rvSheet()?'분석표':st.step===3?'분석 리포트':'제안서');
+    var o=opt(c),kind=(st.step===3?'1단계 기계약 ':'2단계 Before/After ')+(rvScr()?'설명 스크립트':rvSheet()?'분석표':st.step===3?'분석 리포트':'제안서');
     KIFARC.add({src:'basic',cid:c.id,cname:c.name,kind:kind,title:kind+(o&&o.title?' · '+o.title:''),html:el.innerHTML,wrap:'rpt',css:rptCss()})
       .then(function(r){arcPick(c);if(say&&r)toast(r.dup?'자료함의 최신 보관본과 같아 시간만 고쳤습니다.':'내 자료함에 보관했습니다.');})
       .catch(function(e){if(say)toast('보관하지 못했습니다: '+(e&&e.message||'저장 공간 부족'));});
@@ -6372,7 +6408,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(a==='ai1'){aiAnalyze1(c);return;}
     if(a==='ai1off'){c.ai1=null;touch(c);render();toast('포털 규칙으로 정리한 기본 결과로 돌렸습니다.');return;}
     if(a==='print'){arcBasic(c);printPage();window.print();return;}
-    if(a==='rview'){st.rview=b.dataset.v==='sheet'?'sheet':'rpt';render();return;}
+    if(a==='rview'){st.rview=b.dataset.v==='sheet'?'sheet':b.dataset.v==='script'?'script':'rpt';render();return;}
+    if(a==='scrCopy'){var se=document.getElementById('rpt'),stx=se?se.innerText:'';var okc=function(){toast('설명 스크립트 글을 복사했습니다. 메모장·카톡에 붙여넣을 수 있습니다.');};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(stx).then(okc,function(){toast('복사하지 못했습니다. 「출력(인쇄)」을 써 주세요.');});else toast('이 브라우저는 자동 복사를 지원하지 않습니다.');return;}
     if(a==='saveHtml'){arcBasic(c);saveHtml(dataC(c));return;}
     if(a==='saveXlsx'){saveXlsx(dataC(c),b);return;}
     if(a==='saveOpt'){gatherOpts();save(KEY_O,st.opts);pushOpts();render();toast('옵션을 저장했습니다.');return;}
