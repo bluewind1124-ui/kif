@@ -98,13 +98,15 @@ function say(r,stage){
 function script(ctx){
   ctx=ctx||{};var stage=ctx.stage===2?2:1,opts=ctx.opts||[],focus=ctx.focus||[];
   var rk={'공백':0,'부족':1,'충분':2};
-  var rows=(ctx.rows||[]).slice().sort(function(a,b){var fa=focus.indexOf(a.area)>-1?0:1,fb=focus.indexOf(b.area)>-1?0:1;return fa-fb||rk[tag(a.label)]-rk[tag(b.label)];});
+  var fm=ctx.fmt||null;
+  var rows=(ctx.rows||[]).filter(function(r){return !(fm&&fm.brief)||focus.indexOf(r.area)>-1||tag(r.label)!=='충분';}).slice().sort(function(a,b){var fa=focus.indexOf(a.area)>-1?0:1,fb=focus.indexOf(b.area)>-1?0:1;return fa-fb||rk[tag(a.label)]-rk[tag(b.label)];});
   var nGap=rows.filter(function(r){return tag(r.label)==='공백';}),nLow=rows.filter(function(r){return tag(r.label)==='부족';}),nOk=rows.filter(function(r){return tag(r.label)==='충분';});
   var used={},cnt=0,srcs=[];
   function put(L){return L.filter(function(b){if(used[b.id])return false;used[b.id]=1;cnt++;if(b.src)srcs.push(b.src+(b.srcDate?' · '+b.srcDate:''));return true;}).map(function(b){return blockHtml(b);}).join('');}
   var h='<div class="scr-doc">';
   h+='<div class="scr-top"><div class="k">'+(stage===2?'2차 상담 · 보완 제안':'1차 상담 · 기존 계약 분석')+' 설명 스크립트</div><h2>'+esc(ctx.name||'고객')+'님 상담 대본</h2>'+
     '<p>분석 관점: <b>'+esc(ctx.title||'기본')+'</b> · 담보 '+rows.length+'개 영역 (공백 '+nGap.length+' · 부족 '+nLow.length+' · 충분 '+nOk.length+') · 자료실 블록 <b data-scrn>0</b>개 자동 연결</p>'+
+    (fm?'<p class="m">출력물: <b>'+esc(fm.name)+'</b> ('+fm.pages.length+'장) · 장 순서: '+esc(fm.pages.join(' → '))+(fm.brief?' · <b>짧은 대본</b>: 담보별 설명은 선택 관점·공백·부족 영역만':'')+'</p>':'')+
     '<p class="m">숫자는 포털 분석표 값, 근거 블록은 관리자 「스크립트 자료실」에서 담보·판정 꼬리표가 맞는 것만 붙였습니다. 상담 전에 한 번 읽어 보세요.</p></div>';
   /* 0. 상담 전 확인 */
   h+=sec('0','상담 전 확인 (FC만 보는 부분)','',
