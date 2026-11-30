@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.13">
+<meta name="kif-build" content="2026-11-30.14">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -728,6 +728,39 @@ tr.fx td{background:var(--gold-soft)}
 .ofl{display:grid;gap:10px;margin:6px 0 8px}.ofc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}.ofc.off{opacity:.6}
 .ofp{margin:4px 0 6px;padding-left:1.6em;display:grid;gap:3px}.ofp li{display:flex;align-items:center;gap:4px}.ofp li span{flex:1;font-size:.88rem}.ofp .btn{padding:2px 8px;min-height:0}
 .scr-fp{gap:6px;margin-bottom:8px}
+/* v8.3 샘플 모양 그대로: --sc 바탕색 · --sa 강조색 · --s1~s3 옅은 색 (JS가 계산, html2canvas는 color-mix를 못 읽음) */
+.th-deck .sl.cv{background:var(--sc);border-color:var(--sc)}.th-deck .sl .cvk{color:var(--sa)}.th-deck .sl .cvs{color:#E3E9EC}.th-deck .sl .cvb{border-color:var(--s1)}.th-deck .sl .cvb span{color:#C9D3D8}.th-deck .sl .cvf{color:#AAB7BE}
+.th-deck .sl .cvb.g{border-color:var(--sa)}.th-deck .sl .cvb.g b{color:var(--sa)}
+.th-deck .sl .kc1,.th-deck .sl .kc4{background:var(--s1)}.th-deck .sl .kc3{background:var(--sc)}
+.th-deck .sl:not(.cv)::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--u)*7);background:linear-gradient(90deg,var(--sc) 0 72%,var(--sa) 72%)}
+.th-deck .sl .kk{color:var(--sc)}.th-deck .sl .kt{color:var(--sc)}.th-deck .sl .kt2 thead th{background:var(--sc)}.th-deck .sl .kt2 tr.ksec td{background:var(--s1)}.th-deck .sl .kc.d{background:var(--sc);border-color:var(--sc)}.th-deck .sl .knews .nh{background:var(--sc)}
+.th-doc .sl.cv{background:#fff;color:#111;border-color:#E3E3E3}.th-doc .sl.cv i{display:none}
+.th-doc .sl.cv::after{content:'';position:absolute;left:calc(var(--u)*43);right:calc(var(--u)*43);bottom:calc(var(--u)*40);height:calc(var(--u)*2.5);background:#111}
+.th-doc .sl .cvk{color:var(--sa)}.th-doc .sl .cvt{color:#111}.th-doc .sl .cvs{color:#555}.th-doc .sl .cvs b{color:var(--sc)}.th-doc .sl .cvb{border-color:#DDD;background:#FAFAFA}.th-doc .sl .cvb span{color:#666}.th-doc .sl .cvb b{color:#111}
+.th-doc .sl .cvb.g{border-color:var(--sc);background:var(--s3)}.th-doc .sl .cvb.g b{color:var(--sc)}.th-doc .sl .cvf{color:#888}.th-doc .sl .cch{color:#111}.th-doc .sl .ccs,.th-doc .sl .ccu{color:#333}.th-doc .sl .ccu b{color:#111}.th-doc .sl.cv .kpg{color:#999}
+.th-doc .sl .kk{color:var(--sa);letter-spacing:.06em}.th-doc .sl .kt{color:#111}.th-doc .sl .kt2 thead th{background:#fff;color:#111;border-bottom:calc(var(--u)*2) solid #111}.th-doc .sl .kt2 tr.ksec td{background:var(--s3);color:#111}
+.th-doc .sl .kc.d{background:var(--sc);border-color:var(--sc)}.th-doc .sl .knews .nh{background:var(--sc)}.th-doc .sl .kc1,.th-doc .sl .kc4{background:var(--sc)}.th-doc .sl .kc3{background:var(--s1)}
+.a4 .sl:not(.cv){aspect-ratio:auto;--u:calc(100cqw / 760);padding:calc(var(--u)*34) calc(var(--u)*44) calc(var(--u)*50);box-shadow:none;border:1px solid #E3E3E3}
+.a4 .sl:not(.cv) .kk,.a4 .sl:not(.cv) .kt,.a4 .sl:not(.cv) .ks,.a4 .sl:not(.cv) .kb,.a4 .sl:not(.cv) .kf{position:static;left:auto;right:auto;top:auto;bottom:auto}
+.a4 .sl:not(.cv) .kt{margin-top:calc(var(--u)*6);padding-bottom:calc(var(--u)*10);border-bottom:calc(var(--u)*2.5) solid #111;font-size:calc(var(--u)*24)}
+.a4 .sl:not(.cv) .ks{margin-top:calc(var(--u)*10)}.a4 .sl:not(.cv) .kb{margin-top:calc(var(--u)*16)}.a4 .sl:not(.cv) .kf{margin-top:calc(var(--u)*14);border-top:1px solid #DDD;padding-top:calc(var(--u)*6)}
+.a4 .sl:not(.cv) .kb>*{height:auto}.a4 .sl:not(.cv) .kch{min-height:calc(var(--u)*240)}.a4 .sl:not(.cv) .kpg{bottom:calc(var(--u)*16)}
+.th-sheet .sl.cv{background:#fff;color:#16252E;border-color:#C9CED6}.th-sheet .sl.cv i{display:none}
+.th-sheet .sl.cv::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--u)*30);background:var(--sc)}
+.th-sheet .sl .cvk{color:var(--sc)}.th-sheet .sl .cvt{color:var(--sc)}.th-sheet .sl .cvs{color:#444}.th-sheet .sl .cvs b{color:var(--sc)}.th-sheet .sl .cvb{border:1px solid #BFC7D5;background:var(--s3);border-radius:0}.th-sheet .sl .cvb span{color:#555}.th-sheet .sl .cvb b{color:#111}
+.th-sheet .sl .cvb.g{background:var(--s2);border-color:var(--sc)}.th-sheet .sl .cvb.g b{color:var(--sc)}.th-sheet .sl .cvf{color:#777}.th-sheet .sl .cch{color:#16252E}.th-sheet .sl .ccs,.th-sheet .sl .ccu{color:#333}.th-sheet .sl.cv .kpg{color:#999}
+.th-sheet .sl:not(.cv)::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--u)*24);background:var(--sc)}
+.th-sheet .sl:not(.cv) .kk{top:calc(var(--u)*6);color:#fff;letter-spacing:.04em}.th-sheet .sl .kt{color:var(--sc)}
+.th-sheet .sl .kt2 th,.th-sheet .sl .kt2 td{border:1px solid #BFC7D5}.th-sheet .sl .kt2 thead th{background:var(--s2);color:#111}.th-sheet .sl .kt2 tr.ksec td{background:var(--s3);color:#111}
+.th-sheet .sl .kc{border-radius:0}.th-sheet .sl .kc.d{background:var(--sc);border-color:var(--sc)}.th-sheet .sl .knews .nh{background:var(--sc)}.th-sheet .sl .kc1,.th-sheet .sl .kc4{background:var(--sc)}.th-sheet .sl .kc3{background:var(--s1)}
+.th-sheet .sl .kf,.th-sheet .sl .kpg{bottom:calc(var(--u)*24)}
+.sl .xtabs{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*17);background:#EEF0F3;border-top:1px solid #C9CED6;display:flex;overflow:hidden}
+.sl .xtabs span{font-size:calc(var(--u)*8);padding:0 calc(var(--u)*10);line-height:calc(var(--u)*16);color:#555;border-right:1px solid #C9CED6;white-space:nowrap}
+.sl .xtabs span.on{background:#fff;color:var(--sc);font-weight:800;box-shadow:0 calc(var(--u)*-2) 0 var(--sc)}
+.th-deck .osw i:nth-child(1){background:var(--sc)}.th-deck .osw i:nth-child(2){background:var(--s1)}.th-deck .osw i:nth-child(3){background:var(--sa)}
+.th-doc .osw i:nth-child(1){background:#fff}.th-doc .osw i:nth-child(2){background:#111}.th-doc .osw i:nth-child(3){background:var(--sa)}
+.th-sheet .osw i:nth-child(1){background:var(--sc)}.th-sheet .osw i:nth-child(2){background:var(--s2)}.th-sheet .osw i:nth-child(3){background:#fff}
+.sfr .sfo{display:block;font-style:normal;font-size:.76rem;color:var(--muted);line-height:1.4;margin-top:2px}
 .sfl{display:grid;gap:8px;margin:8px 0}.sfr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--kgold);background:var(--gold-soft);border-radius:8px;padding:10px 12px}.sfr .sfn{color:var(--kgold);white-space:nowrap}.sfr .sft{flex:1;min-width:160px;font-weight:700}.sfr select{max-width:100%;flex:1 1 240px}
 .slw{container-type:inline-size;width:100%}
 .sl{--u:calc(100cqw / 960);position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#fff;color:#16252E;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;border:1px solid #e1e6e8;box-shadow:var(--shadow);line-height:1.45}
@@ -5789,10 +5822,68 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* 출력물의 샘플에 맞는 AI 답: undefined = 지금 그대로, null = 아직 그 샘플로 쓴 AI 답 없음(포털 규칙 문장) */
   function smpAi1(v,F){if(!F||!F.smp)return undefined;var m=v.ai1s&&v.ai1s[F.smp];if(m&&m.sig===kSig(v))return m;return F.smpIdx===0?undefined:null;}
   function smpAi2(c,o,F){if(!F||!F.smp)return undefined;var m=c.ais&&c.ais[F.smp];if(m&&m.opt===o.id&&m.s2)return m;return F.smpIdx===0?undefined:null;}
+  /* ===== v8.3 (2026-11-30 사용자: 「샘플을 고르면 샘플과 같은 포맷으로 나와야 한다. 어떤 걸 하든 기존에 쓰던 대로 나온다」) =====
+     그전에는 샘플이 AI가 쓰는 '문장'에만 쓰이고, 출력물 모양은 포털의 요약·표준·상세 3가지 틀 중 하나였다.
+     이제 샘플마다 「샘플 모양 그대로」가 기본:
+     ① 장 순서·장 머리 제목 = 샘플 글의 「구성 순서: …→…」, 「시트: …/…」, 「[시트] …」, 「NN — 제목」 줄을 읽어 포털 장에 짝짓는다
+     ② 모양 = 발표 PPT·어두운 표지 → 16:9 슬라이드 / A4 문서(PDF·MD·워드) → 세로 A4 문서 / 엑셀 → 표 머리띠 + 아래 시트 탭
+     ③ 색 = 관리자가 샘플에 적은 색(s.color·s.accent) → 기본 샘플 색표 → 첫 장 그림에서 뽑은 색 → 모양별 기본색 */
+  var SMP_LOOK={d1:{look:'deck',c:'#143139',a:'#E9C46A'},d3:{look:'deck',c:'#0F2A47',a:'#D9A441'},d2:{look:'sheet',c:'#1F3B6E',a:'#4E7A2A'},smvksna3x0:{look:'sheet',c:'#2B4C9B',a:'#B5332B'},
+    smvkaaczz0:{look:'doc',c:'#1E8C6E',a:'#B5332B'},smvkaccah0:{look:'doc',c:'#8A6A2E',a:'#B5332B'},smvkrlyww0:{look:'doc',c:'#1E6E8C',a:'#B5332B'}};
+  var LOOK_NM={deck:'발표 슬라이드 16:9',doc:'A4 세로 문서',sheet:'엑셀 표 + 시트 탭'};
+  var SMPCOL=(function(){try{return JSON.parse(localStorage.getItem('kif_smpcol')||'{}');}catch(e){return {};}})(),SMPCOL_TRY={};
+  function hexMix(h,w){var m=/^#?([0-9a-f]{6})$/i.exec(String(h||''));if(!m)return h;var v=parseInt(m[1],16),r=v>>16&255,g=v>>8&255,b=v&255;
+    function f(x){return Math.round(x+(255-x)*w);}return 'rgb('+f(r)+','+f(g)+','+f(b)+')';}
+  function smpLook(sm){var P=SMP_LOOK[sm.id]||{},C=SMPCOL[sm.id]||{},t=String(sm.type||'').toUpperCase(),tx=String(sm.text||'');
+    var look=sm.look||P.look||C.look||(/XLS|엑셀/.test(t)?'sheet':/PPT/.test(t)?'deck':(/MD|TXT|DOC|HWP|글/.test(t)||/^##\s/m.test(tx))?'doc':'deck');
+    var D={deck:['#143139','#E9C46A'],doc:['#1E6E8C','#B5332B'],sheet:['#1F3B6E','#4E7A2A']}[look]||['#143139','#E9C46A'];
+    var c=sm.color||P.c||C.c||D[0],a=sm.accent||P.a||C.a||D[1];
+    return {look:look,c:c,a:a,vars:'--sc:'+c+';--sa:'+a+';--s1:'+hexMix(c,.35)+';--s2:'+hexMix(c,.82)+';--s3:'+hexMix(c,.92)};}
+  /* 기본 색표에 없는 샘플: 첫 장 그림에서 색을 한 번 뽑아 이 기기에 기억 (그림을 못 읽으면 모양별 기본색) */
+  function smpTint(sm){if(!sm||!sm.thumb||SMP_LOOK[sm.id]||SMPCOL[sm.id]||SMPCOL_TRY[sm.id]||sm.color)return;SMPCOL_TRY[sm.id]=1;
+    try{var im=new Image();im.crossOrigin='anonymous';im.onload=function(){try{var cv=document.createElement('canvas');cv.width=48;cv.height=36;var g=cv.getContext('2d');g.drawImage(im,0,0,48,36);
+      var d=g.getImageData(0,0,48,36).data,dark=0,wh=0,H={},best=null,bn=0,i;
+      for(i=0;i<d.length;i+=4){var r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx<90)dark++;if(mn>225)wh++;
+        if((mx-mn)>40&&mx>40){var k=(r>>5)+'_'+(gg>>5)+'_'+(b>>5);H[k]=(H[k]||0)+1;if(H[k]>bn){bn=H[k];best=[r,gg,b];}}}
+      var n=d.length/4,o={look:dark/n>.45?'deck':wh/n>.55?'doc':null};if(best)o.c='#'+best.map(function(x){return ('0'+Math.round(dark/n>.45?x:x*.8).toString(16)).slice(-2);}).join('');
+      if(!o.look)delete o.look;SMPCOL[sm.id]=o;try{localStorage.setItem('kif_smpcol',JSON.stringify(SMPCOL));}catch(e){}var y=window.scrollY;render();window.scrollTo(0,y);}catch(e){}};
+      im.src=window.KIFSMP?KIFSMP.href(sm.thumb):sm.thumb;}catch(e){}}
+  /* 샘플 글에서 장 목록 읽기: 머리 표시 방식(st) en「01 OVERVIEW」 · dash「01 — 제목」 · sheet「1.표지·요약」 */
+  function smpOutline(sm){var tx=String(sm.text||''),m,L=[],st='dash';
+    if((m=tx.match(/구성\s*순서\s*[:：]\s*([^\n]+)/))){L=m[1].split(/\s*(?:→|->|›)\s*/);st=/[A-Z]{4,}/.test(m[1])?'en':'dash';}
+    else if((m=tx.match(/(?:^|\n)\s*[·•]?\s*시트\s*[:：]\s*([^\n]+)/))){L=m[1].split(/\s*[\/|]\s*/);st='sheet';}
+    else if(/^\[시트\]/m.test(tx)){L=(tx.match(/^\[시트\][^\n]*/gm)||[]).map(function(x){return x.replace(/^\[시트\]\s*/,'');});st='sheet';}
+    else L=tx.match(/^(?:#+\s*)?\**\d{1,2}\s*[—–]\s*[^\n]+/gm)||[];
+    L=L.map(function(x){return String(x).replace(/^[#*\s]+|\*+/g,'').replace(/^\d{1,2}\s*[—–.]\s*|^\d{1,2}\s+/,'').replace(/\s*[—–]\s+.*$/,'').replace(/\(([^)]*)\)\s*$/,function(a,b){return /메인|요약/.test(b)&&b.length<4?a:'';}).trim();}).filter(function(x){return x&&x.length<40;});
+    return {st:L.length?st:'en',L:L.slice(0,16)};}
+  var SMP_AREA=/암|뇌|심장|순환|수술|실손|간병|치매|사망|후유|입원|항암|치료비|진단비|상해/;
+  function smpMapKey(t,stage){var s=String(t).toLowerCase(),two=stage===2;
+    var R=[[/표지|^cover\b/,['cover'],['cover']],[/결론|conclusion|맺음/,['concl'],['concl']],
+      [/before|after|전후/,['sum1'],['ba','overview']],[/한눈|요약|overview|summary/,['sum1','contracts'],['overview','ba']],
+      [/지도|map/,['map'],['map']],[/계약\s*현황|보유\s*계약|가입\s*현황|계약|보험료|설계|상품/,['contracts','perk'],['ba','overview']],
+      [/보장\s*분석|점검|진단 현황|분석/,['check','map'],['focus2','appendix']],[/동시|simultaneous/,['focus1'],['simul']],
+      [/연간|매년|반복|누적|annual|recurrence/,['check'],['annual']],[/컨셉|concept|역할/,['pc'],['concept']],
+      [/유리|불리|강점|약점|장단|지켜야/,['pc'],['concept']],[/병력|고지|유병|간편/,['check'],['health']],
+      [/부록|상세|담보별|appendix/,['check','perk'],['appendix']],[/보완|개선|공백|강화|제안|추천|핵심/,['improve','focus1'],['focus','focus2']],
+      [/세대|변천|정부|트렌드|통계|참고|방침|일반형/,['refc','refa'],['refc','refa']],[/다음|청약|체크|확인|안내/,['next'],['next2']],
+      [SMP_AREA,['focus1','check','improve'],['focus','focus2','simul']]];
+    for(var i=0;i<R.length;i++)if(R[i][0].test(s))return two?R[i][2]:R[i][1];return [];}
+  /* 샘플 하나 → 출력물 계획: 장 순서(pages)와 장마다 샘플 제목(lab) */
+  function smpPlan(sm,stage,base){var O=smpOutline(sm),pages=[],lab={},has=OUT_PG[stage].map(function(x){return x[0];});
+    O.L.forEach(function(t){var ks=smpMapKey(t,stage).filter(function(k){return has.indexOf(k)>-1&&pages.indexOf(k)<0;});if(!ks.length)return;pages.push(ks[0]);lab[ks[0]]=SMP_AREA.test(t)&&!/영역|핵심|강화/.test(t)?'':t;});
+    if(pages.length<3)pages=(base&&base.pages||[]).slice();
+    if(pages[0]!=='cover'){pages=pages.filter(function(k){return k!=='cover';});pages.unshift('cover');}
+    if(pages.indexOf('concl')<0){var nx=pages.indexOf(stage===2?'next2':'next');if(nx>-1)pages.splice(nx,0,'concl');else pages.push('concl');}
+    if(stage===2&&pages.indexOf('ba')<0&&pages.indexOf('overview')<0)pages.splice(1,0,'ba');
+    if(stage===1&&pages.indexOf('check')<0&&pages.indexOf('map')<0&&pages.indexOf('sum1')<0)pages.splice(1,0,'check');
+    return {pages:pages,lab:lab,st:O.st,n:O.L.length};}
   function smpOuts(c,stage){if(smpMode(c)!=='pick')return null;var L=smpChosen(c);if(!L.length)return null;var A=outList(stage);if(!A.length)return null;
     var my=(c.smpFmt&&c.smpFmt[stage])||{},used=[];
     return L.slice(0,OUTF_MAX).map(function(sm,i){var by=function(id){return A.filter(function(f){return f.id===id;})[0];};
-      var f=by(my[sm.id])||by(sm.fmt&&sm.fmt[stage]);
+      var f=by(my[sm.id]);
+      if(!f){smpTint(sm);var lk=smpLook(sm),bs=A.filter(function(x){return x.def;})[0]||A[0],pl=smpPlan(sm,stage,bs);
+        return {id:'smp~'+sm.id,base:'smp',stage:stage,smp:sm.id,smpIdx:i,stitle:sm.title,theme:lk.look,look:lk.look,vars:lk.vars,pages:pl.pages,lab:pl.lab,lst:pl.st,fromSmp:pl.n>=3,
+          name:'샘플'+(i+1)+' · '+String(sm.title||'').replace(/[_\d]{6,}.*$/,'').slice(0,18),desc:LOOK_NM[lk.look]};}
       if(!f){var t=String(sm.type||'').toUpperCase(),want=/XLS|엑셀/.test(t)?'det':/MD|TXT|글/.test(t)?'sum':'std';
         var pref=A.filter(function(x){return x.id.indexOf(want)>-1||(want==='det'&&/deep/.test(x.id));})[0]||A.filter(function(x){return x.def;})[0]||A[0];
         f=used.indexOf(pref.id)<0?pref:(A.filter(function(x){return used.indexOf(x.id)<0;})[0]||pref);}
@@ -5805,8 +5896,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* ③④·⑦⑧ 화면: 출력물 형태 고르기 */
   function outPanel(c,stage){var SO=smpOuts(c,stage);
     if(SO){var A2=outList(stage);return '<div class="panel" id="outPanel"><h3>'+(stage===2?'⑧-2':'④-2')+' 출력물 — 고른 샘플마다 1개씩 <span class="note">지금 '+SO.length+'개가 따로 만들어집니다</span></h3>'+
-      '<p class="note">샘플을 직접 골라서 <b>샘플 1·2·3마다 출력물이 하나씩</b> 만들어집니다. 각 출력물의 문장은 그 샘플의 형식(구성 순서·장 제목·문장 길이)을 따라 AI가 따로 쓰고, 모양(장 구성·디자인)은 아래에서 고릅니다. 출력 화면의 「AI 분석」을 누르면 샘플 수만큼 AI가 차례로 씁니다.</p>'+
-      '<div class="sfl">'+SO.map(function(f){return '<div class="sfr th-'+esc(f.theme)+'"><b class="sfn">샘플 '+(f.smpIdx+1)+'</b><span class="sft">'+esc(f.stitle)+'</span><span class="osw" aria-hidden="true"><i></i><i></i><i></i></span><select class="in" data-smpfmt="'+esc(f.smp)+'" aria-label="샘플 '+(f.smpIdx+1)+' 출력물 모양">'+A2.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===f.base?' selected':'')+'>'+esc(x.name)+' — '+x.pages.length+'가지 장 · '+esc(OUT_TH[x.theme]||'')+'</option>';}).join('')+'</select></div>';}).join('')+'</div>'+
+      '<p class="note">샘플을 직접 골라서 <b>샘플 1·2·3마다 출력물이 하나씩</b> 만들어집니다. 기본은 <b>「샘플 모양 그대로」</b> — 장 순서·장 제목은 그 샘플의 구성을 따르고, 모양은 샘플 종류대로(발표 PPT → 16:9 슬라이드, A4 보고서 → 세로 A4 문서, 엑셀 → 표 + 시트 탭), 색은 샘플의 색을 씁니다. 문장은 그 샘플의 형식으로 AI가 따로 씁니다(출력 화면 「AI 분석」).</p>'+
+      '<div class="sfl">'+SO.map(function(f){var sl0=SMP.filter(function(x){return x.id===f.smp;})[0]||{},lk0=smpLook(sl0),pl0=smpPlan(sl0,stage,A2.filter(function(x){return x.def;})[0]||A2[0]);
+      return '<div class="sfr th-'+esc(f.theme)+'" style="'+esc(f.vars||lk0.vars)+'"><b class="sfn">샘플 '+(f.smpIdx+1)+'</b><span class="sft">'+esc(f.stitle)+(f.base==='smp'?'<em class="sfo">'+esc(pl0.pages.map(function(k){return pl0.lab[k]||pgName(stage,k);}).join(' → '))+'</em>':'')+'</span><span class="osw" aria-hidden="true"><i></i><i></i><i></i></span><select class="in" data-smpfmt="'+esc(f.smp)+'" aria-label="샘플 '+(f.smpIdx+1)+' 출력물 모양"><option value="smp"'+(f.base==='smp'?' selected':'')+'>샘플 모양 그대로 (추천) — '+esc(LOOK_NM[lk0.look])+' · '+pl0.pages.length+'가지 장</option>'+A2.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===f.base?' selected':'')+'>'+esc(x.name)+' — '+x.pages.length+'가지 장 · '+esc(OUT_TH[x.theme]||'')+'</option>';}).join('')+'</select></div>';}).join('')+'</div>'+
       '<p class="note">샘플을 「맡기기」나 「사용 안 함」으로 바꾸면 아래 「출력물 형태」를 최대 '+OUTF_MAX+'개 직접 고르는 방식이 됩니다.</p></div>';}
     var A=outList(stage),sel=outsOf(c,stage).map(function(f){return f.id;}),mine=outIds(c,stage).length;
     return '<div class="panel" id="outPanel"><h3>'+(stage===2?'⑧-2':'④-2')+' 출력물 형태 <span class="note">최대 '+OUTF_MAX+'개 · 고른 형태마다 따로 만들어집니다 · 지금 '+sel.length+'개'+(mine?'':' (기본)')+'</span></h3>'+
@@ -5896,7 +5988,19 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var out=[];PGS.forEach(function(k){if(X[k])out.push(X[k]());else if(G[k])out.push(G[k].join(''));});
     if(!out.length)out=[full];t.innerHTML=out.join('');
     var pg=0,no=0;[].forEach.call(t.querySelectorAll('section.sl'),function(s,i){if(i===0&&s.classList.contains('cv'))return;pg++;var kp=s.querySelector('.kpg');if(kp)kp.textContent=kp.textContent.replace(/\d+$/,pg);var kk=s.querySelector('.kk');if(kk&&/^\d+/.test(kk.textContent)){no++;kk.innerHTML=kk.innerHTML.replace(/^\d+/,String(no).padStart(2,'0'));}});
-    return '<div class="fmtw th-'+esc((F&&F.theme)||'green')+'" data-fmt="'+esc(F?F.id:'')+'">'+t.innerHTML+'</div>';}
+    if(F&&F.lab)smpDress(t,F,stage);
+    return '<div class="fmtw th-'+esc((F&&F.theme)||'green')+(F&&F.look==='doc'?' a4':'')+'" data-fmt="'+esc(F?F.id:'')+'"'+(F&&F.vars?' style="'+esc(F.vars)+'"':'')+'>'+t.innerHTML+'</div>';}
+  /* 샘플 모양 그대로: 장 머리 표시를 샘플 방식(「01 OVERVIEW」·「01 — 한눈에」·「1. 표지·요약」)과 샘플 제목으로, 엑셀 샘플은 아래에 시트 탭 */
+  function smpDress(t,F,stage){var no=F.lst==='sheet'&&F.lab.cover?1:0,prev=null,tabs=F.lst==='sheet'&&F.lab.cover?[F.lab.cover]:[],tot=0;
+    F.pages.forEach(function(k){if(k==='cover')return;var nm=F.lab[k]||pgName(stage,k).replace(/\s*\(.*\)$/,'');if(tabs.indexOf(nm)<0)tabs.push(nm);});
+    [].forEach.call(t.querySelectorAll('section.sl'),function(s){if(!s.classList.contains('cv'))tot++;});
+    var pg=0;[].forEach.call(t.children,function(w){var k=w.getAttribute('data-sec')||'',s=w.querySelector('section.sl');if(!s||s.classList.contains('cv'))return;pg++;
+      if(k!==prev)no++;prev=k;var kk=s.querySelector('.kk');if(!kk){kk=document.createElement('div');kk.className='kk';s.insertBefore(kk,s.firstChild);}
+      var old=kk.textContent.replace(/^\s*\d+\s*/,'').trim(),nm=F.lab[k]||(F.lst==='en'&&old)||pgName(stage,k).replace(/\s*\(.*\)$/,''),num=F.lst==='sheet'?no+'.':String(no).padStart(2,'0');
+      kk.innerHTML=esc(num)+(F.lst==='dash'?' — ':F.lst==='sheet'?' ':'&nbsp; ')+esc(nm);
+      if(F.look==='doc'){var kp=s.querySelector('.kpg');if(kp)kp.textContent=kp.textContent.replace(/·\s*\d+$/,'· '+pg+' / '+tot);}
+      if(F.look==='sheet'){var tn=F.lab[k]||pgName(stage,k).replace(/\s*\(.*\)$/,''),x=document.createElement('div');x.className='xtabs';x.setAttribute('aria-hidden','true');
+        x.innerHTML=tabs.map(function(n,i){return '<span'+(n===tn?' class="on"':'')+'>'+(F.lst==='sheet'?(i+1)+'.':'')+esc(n)+'</span>';}).join('');s.appendChild(x);}});}
   /* 출력 화면 탭: 고른 형태마다 하나 */
   function fmtTabs(c,stage){var S=outsOf(c,stage),cur=outCur(c,stage),r=!rvSheet()&&!rvScr();
     return S.map(function(f){var on=r&&cur&&f.id===cur.id;return '<button role="tab" data-a="rview" data-v="rpt" data-f="'+esc(f.id)+'" class="'+(on?'on':'')+'" aria-selected="'+on+'">📄 '+esc(rptName())+' · '+esc(f.name)+'</button>';}).join('');}
@@ -6631,7 +6735,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var host=document.createElement('div');host.className='pdfhost '+o.cls;host.style.width=o.w+'px';host.innerHTML=html;document.body.appendChild(host);
     try{
       if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-      var doc=new window.jspdf.jsPDF({orientation:o.orient,unit:'mm',format:o.fmt||'a4',compress:true}),PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=o.m==null?8:o.m,first=true;
+      var doc=new window.jspdf.jsPDF({orientation:o.orient,unit:'mm',format:o.fmt||'a4',compress:true}),PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=o.m==null?8:o.m,first=true,curY=0;
       var secs=host.querySelectorAll(o.sel);
       for(var si=0;si<secs.length;si++){var sec=secs[si];if(o.prog)o.prog(si+1,secs.length);
         var cv=await window.html2canvas(sec,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,windowWidth:o.w+40});
@@ -6643,8 +6747,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
           var y=0;while(y<cv.height-4){var lim=y+pagePx,end=0;if(lim>=cv.height)end=cv.height;else{cuts.forEach(function(c2){if(c2>y+pagePx*0.35&&c2<=lim)end=Math.max(end,c2);});if(!end)end=lim;if(cv.height-end<pagePx*0.1)end=cv.height;}parts.push([y,end]);y=end;}}
         parts.forEach(function(pt){
           var hh=pt[1]-pt[0],pc=document.createElement('canvas');pc.width=cv.width;pc.height=hh;var g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,hh);g.drawImage(cv,0,pt[0],cv.width,hh,0,0,cv.width,hh);
-          var sc=Math.min(mm,(PH-2*M)/hh);if(!first)doc.addPage();first=false;
-          doc.addImage(pc.toDataURL('image/jpeg',0.9),'JPEG',(PW-cv.width*sc)/2,M,cv.width*sc,hh*sc);});
+          var sc=Math.min(mm,(PH-2*M)/hh);
+          /* pack: A4 문서 모양은 짧은 장을 한 쪽에 이어 붙인다 */
+          if(o.pack&&!first&&curY+hh*sc<=PH-M){}else{if(!first)doc.addPage();curY=M;}first=false;
+          doc.addImage(pc.toDataURL('image/jpeg',0.9),'JPEG',(PW-cv.width*sc)/2,curY,cv.width*sc,hh*sc);curY+=hh*sc+5;});
       }
       return new Uint8Array(doc.output('arraybuffer'));
     }finally{host.remove();}
@@ -6661,11 +6767,12 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function curF(c){return outCur(c,c._stage===1?1:2);}
   function rptHtmlFor(F){var el=document.getElementById('rpt');var w=el&&el.querySelector('.fmtw');if(w&&w.getAttribute('data-fmt')===(F?F.id:''))return el.innerHTML;return RPTMK?RPTMK(F):(el?el.innerHTML:'');}
   function rptFile(c,F,ext){return fileBase(c)+(c._stage===1?'_기계약보장분석_':'_BeforeAfter제안서_')+(F?F.name.replace(/[\\/:*?"<>|()\s]/g,'')+'_':'')+ymd()+'.'+ext;}
+  function pdfOpt(F,prog){return F&&F.look==='doc'?{orient:'p',fmt:'a4',m:10,w:900,cls:'rpt',sel:'.sl',pack:1,prog:prog}:{orient:'l',fmt:[338.67,190.5],m:0,w:1280,cls:'rpt',sel:'.sl',prog:prog};}
   function pdfReport(c,btn){var F=curF(c),html=rptHtmlFor(F);if(!html)return;
-    pdfRun(btn,(F?F.name+' ':'')+'PDF',async function(prog){var data=await makePdf(html,{orient:'l',fmt:[338.67,190.5],m:0,w:1280,cls:'rpt',sel:'.sl',prog:prog});await dl(rptFile(c,F,'pdf'),data);});}
+    pdfRun(btn,(F?F.name+' ':'')+'PDF',async function(prog){var data=await makePdf(html,pdfOpt(F,prog));await dl(rptFile(c,F,'pdf'),data);});}
   /* 고른 출력물 형태마다 PDF를 한 개씩 따로 만든다 (2~3종을 고르면 파일도 2~3개) */
   function pdfAll(c,btn){var FS=outsOf(c,c._stage===1?1:2);if(!FS.length||!RPTMK)return;
-    pdfRun(btn,'출력물',async function(prog){for(var i=0;i<FS.length;i++){var F=FS[i],k=i;var data=await makePdf(RPTMK(F),{orient:'l',fmt:[338.67,190.5],m:0,w:1280,cls:'rpt',sel:'.sl',prog:function(a,b){prog((k+1)+'/'+FS.length+'종 '+F.name+' · '+a,b);}});await dl(rptFile(c,F,'pdf'),data);}
+    pdfRun(btn,'출력물',async function(prog){for(var i=0;i<FS.length;i++){var F=FS[i],k=i;var data=await makePdf(RPTMK(F),pdfOpt(F,function(a,b){prog((k+1)+'/'+FS.length+'종 '+F.name+' · '+a,b);}));await dl(rptFile(c,F,'pdf'),data);}
       toast('출력물 '+FS.length+'종을 PDF '+FS.length+'개로 저장했습니다: '+FS.map(function(f){return f.name;}).join(', '));});}
   /* 리포트·제안서 장표(.sl)를 한 장씩 그림으로 떠서 16:9 PowerPoint로 저장 */
   function pptReport(c,btn){var F=curF(c),html=rptHtmlFor(F);if(!html)return;
@@ -6673,7 +6780,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     (async function(){
       await Promise.all([loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadJs('https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js')]);
       if(!window.html2canvas||!window.PptxGenJS)throw {code:'lib'};
-      var host=document.createElement('div');host.className='pdfhost rpt';host.style.width='1280px';host.innerHTML=html;document.body.appendChild(host);
+      var host=document.createElement('div');host.className='pdfhost rpt';host.style.width=(F&&F.look==='doc'?900:1280)+'px';host.innerHTML=html;document.body.appendChild(host);
       try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;
         var pp=new window.PptxGenJS();pp.layout='LAYOUT_WIDE';pp.title=(c._stage===1?'기계약 보장분석':'Before/After 제안서');
         var secs=host.querySelectorAll('.sl');
@@ -6816,7 +6923,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       if(t.dataset.kc!=null){ca.contracts[+t.dataset.kc].cancel=!t.checked;}else{var pr=t.dataset.kd.split(':');ca.contracts[+pr[0]].items[+pr[1]].drop=!t.checked;}
       touch(ca);var yy=window.scrollY;render();window.scrollTo(0,yy);return;}
     if(st.step===1&&/^(smpMode|smpSel|aiOpt)$/.test(t.name||'')){var c1=cust(),lg=document.getElementById('fLog'),lv=lg?lg.value:'';if(lg)lg.value='';if(c1)gatherInfo(c1);setTimeout(function(){var l2=document.getElementById('fLog');if(l2&&lv)l2.value=lv;},0);}
-    if(t.dataset&&t.dataset.smpfmt){var c5=cust();if(!c5)return;var sg5=stg2()?2:1;c5.smpFmt=c5.smpFmt||{};c5.smpFmt[sg5]=c5.smpFmt[sg5]||{};c5.smpFmt[sg5][t.dataset.smpfmt]=t.value;touch(c5);var y5=window.scrollY;render();window.scrollTo(0,y5);return;}
+    if(t.dataset&&t.dataset.smpfmt){var c5=cust();if(!c5)return;var sg5=stg2()?2:1;c5.smpFmt=c5.smpFmt||{};c5.smpFmt[sg5]=c5.smpFmt[sg5]||{};if(t.value==='smp')delete c5.smpFmt[sg5][t.dataset.smpfmt];else c5.smpFmt[sg5][t.dataset.smpfmt]=t.value;touch(c5);var y5=window.scrollY;render();window.scrollTo(0,y5);return;}
     if(t.name==='outSel'){var c4=cust();if(!c4)return;outToggle(c4,stg2()?2:1,t.value,t.checked);touch(c4);var y4=window.scrollY;render();window.scrollTo(0,y4);return;}
     if(t.name==='smpMode'){var c3=cust();if(!c3)return;smpSet(c3,t.value);if(t.value==='pick'&&!smpIdsOf(c3).length)smpSet(c3,null,smpPick(selIds(c3),2).slice(0,1).map(function(s){return s.id;}));touch(c3);var y3=window.scrollY;render();window.scrollTo(0,y3);return;}
     if(t.name==='smpSel'){var c4=cust();if(!c4)return;var si=smpIdsOf(c4).filter(function(id){return SMP.some(function(s){return s.id===id;});}),j=si.indexOf(t.value);
