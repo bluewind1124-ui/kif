@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.3">
+<meta name="kif-build" content="2026-11-30.4">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4854,7 +4854,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var two=S===2,h='<div class="aiwho" id="pDir"><b>'+(two?'⑦⑧ 제안서 옵션·샘플':'③④ 옵션·샘플')+'</b> — '+(two?'Before/After 제안서를 어떤 관점(옵션)으로, 어떤 샘플 형식으로 쓸지 고릅니다. 따로 안 고르면 묶음①(기계약 분석)과 같은 옵션·샘플을 그대로 씁니다.':'입력한 기존 계약을 어떤 관점(옵션)으로 볼지, 어떤 샘플 형식으로 리포트를 쓸지 고릅니다. 여기서 고른 내용이 규칙·출력 형식과 함께 AI에게 전달됩니다.')+'</div>';
     if(two)h+='<div class="pick-sum"><b>지금 상태</b><span class="pill'+(own2(c)?' new':'')+'">'+(own2(c)?'제안서용으로 따로 고름':'묶음①과 같음')+'</span>'+(own2(c)?'<span class="sp"></span><button class="btn sm ghost" data-a="pick2reset">묶음①과 같게 되돌리기</button>':'')+'</div>';
     h+='<div class="panel"><h3>'+(two?'⑦':'③')+' 분석 관점(옵션) <span class="note">여러 개 선택 가능 · 지금 '+selIds(c).length+'개</span><span class="sp"></span><button class="btn sm ghost" data-a="step" data-s="5">옵션 내용 바꾸기</button></h3><p class="note">고른 옵션의 중심 영역을 더 자세히 봅니다.</p>'+optCards(c)+'</div>';
-    h+='<details class="wz-adv"'+(st.advOpen?' open':'')+' id="wzAdv"><summary>고급 설정 · 샘플 고르기 <span class="note">지금: '+smpSum(c)+'</span></summary>'+smpPanel(c).replace('<h3>보장분석 샘플 사용','<h3>'+(two?'⑧':'④')+' 보장분석 샘플 사용')+'</details>';
+    /* v7.3 (2026-11-30 사용자 요청 「이 화면이 바로 보이게」): 샘플 고르기를 접지 않고 옵션 바로 아래에 펼쳐 둔다 */
+    h+=smpPanel(c).replace('<h3>보장분석 샘플 사용','<h3>'+(two?'⑧':'④')+' 보장분석 샘플 사용');
     return h+'<div class="ai-act"><button class="btn" data-a="pickNext" data-s="'+(two?4:3)+'">'+(two?'다음: 제안서 출력 ▸':'다음: 분석 출력 ▸')+'</button></div>';
   }
   function pickSum(c,s){return '<div class="pick-sum"><b>'+(s===10?'⑦⑧ 제안서 옵션·샘플':'③④ 옵션·샘플')+'</b><span class="pill">옵션: '+esc(optShort(c))+'</span><span class="pill">샘플: '+smpSum(c)+'</span><span class="sp"></span><button class="btn sm ghost" data-a="step" data-s="'+s+'">바꾸기 ▸</button></div>';}
