@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.7">
+<meta name="kif-build" content="2026-11-30.8">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -792,7 +792,8 @@ tr.fx td{background:var(--gold-soft)}
 .sl .ccu{position:absolute;left:calc(var(--u)*468);right:calc(var(--u)*64);top:calc(var(--u)*345);font-size:calc(var(--u)*11.5);color:#CDE0DD;margin:0;line-height:1.6}.sl .ccu b{color:#fff}
 /* 슬라이드 속 표 */
 .ich{display:flex;flex-wrap:wrap;gap:2px 10px}.ich i{font-style:normal;white-space:nowrap}.ich i b{font-weight:700}.ich i small{margin-left:2px;opacity:.7}.ich i.more{opacity:.7}.ich i:not(:last-child)::after{content:'·';margin-left:10px;opacity:.4}
-.sl .kt2{width:100%;border-collapse:collapse;font-size:calc(var(--u)*10.5);color:#16252E}
+.prgl{margin:6px 0 0 18px;padding:0;font-size:13px;line-height:1.6}.prgl li{margin:2px 0}.prg summary{cursor:pointer}
+  .sl .kt2{width:100%;border-collapse:collapse;font-size:calc(var(--u)*10.5);color:#16252E}
 .sl .kt2 th,.sl .kt2 td{border:1px solid #DCE3E6;padding:calc(var(--u)*4) calc(var(--u)*7);text-align:left;white-space:normal;vertical-align:middle}
 .sl .kt2 thead th{background:#143038;color:#fff;white-space:nowrap;font-weight:700}
 .sl .kt2.xs{font-size:calc(var(--u)*9.5)}.sl .kt2.xs td{padding:calc(var(--u)*2.5) calc(var(--u)*6)}
@@ -2116,7 +2117,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       '<div class="panel"><h3>상품 개정 일정 배너</h3><div class="fgrid">'+inp('bTitle','제목',BANNER.title)+inp('bSub','설명',BANNER.sub)+'</div></div>'+
       '<div class="panel"><h3>회사 AI <span class="note">주소를 넣으면 모든 FC가 키 없이 바로 AI로 읽습니다. 만드는 법: ai-relay 안내서</span></h3>'+
       inp('mProxy','회사 AI 서버 주소',SITE&&SITE.aiProxy,'https://fc-ai.○○○.workers.dev')+'<label class="f">쓸 수 있는 사람<select class="in" id="mProxyFor"><option value="admin"'+((SITE&&SITE.aiProxyFor)==='admin'?' selected':'')+'>관리자만 (관리자는 등록 없이 바로 연결, FC는 각자 「내 AI 등록」)</option><option value="all"'+((SITE&&SITE.aiProxyFor)!=='admin'?' selected':'')+'>모든 FC</option></select></label><p class="note">비워 두면 FC는 복사·붙여넣기 방식으로 씁니다. 회사 API 키는 이 주소의 서버에만 넣고, 여기에는 넣지 마세요. 「관리자만」은 서버에도 ALLOW=admin을 넣어야 실제로 막힙니다.</p></div>'+
-      '<div class="panel"><h3>AI 보장분석 규칙 <span class="note">모든 FC의 AI(ChatGPT·Claude·Gemini·회사 AI)에 똑같이 보내는 규칙입니다</span></h3><textarea class="in" id="mRules" rows="9">'+esc((window.AIMOD&&AIMOD.getRules)?AIMOD.getRules():'')+'</textarea><p class="note">유리·불리 기준, 문장 표현, 금지 표현을 여기서 바꾸면 사이트에 반영한 뒤부터 모든 FC의 분석에 적용됩니다. 숫자와 출력물 모양은 포털이 정합니다.</p></div>'+
+      '<div class="panel"><h3>AI 보장분석 규칙 <span class="note">모든 FC의 AI(ChatGPT·Claude·Gemini·회사 AI)에 똑같이 보내는 규칙입니다</span></h3><textarea class="in" id="mRules" rows="9">'+esc((window.AIMOD&&AIMOD.getRules)?AIMOD.getRules():'')+'</textarea><p class="note">유리·불리 기준, 문장 표현, 금지 표현을 여기서 바꾸면 사이트에 반영한 뒤부터 모든 FC의 분석에 적용됩니다. 숫자와 출력물 모양은 포털이 정합니다.</p><details open><summary><b>프로그램 고정 운영 규칙</b> <span class="note">위 글을 바꿔도 항상 적용됩니다. 「자동」 표시는 AI 답과 상관없이 프로그램이 직접 지킵니다.</span></summary>'+((window.AIMOD&&AIMOD.progRules)?AIMOD.progRules():'')+'</details></div>'+
       '<div class="panel"><h3>AI 기본 모델 <span class="note">개인 API 키를 쓰는 FC용 기본값입니다. 새 모델이 나오면 이름만 바꾸세요.</span></h3><div class="fgrid">'+
       inp('mClaude','Claude API',md.claude,'claude-opus-5-5')+inp('mOpenai','ChatGPT',md.openai,'gpt-4.1')+inp('mGemini','Gemini',md.gemini,'gemini-2.5-flash')+'</div>'+
       '<label class="row"><input type="checkbox" id="cOpts"> 이 기기의 <b>분석 옵션</b>(AI보장분석 기본형 › 옵션 관리)을 모든 FC에게 배포</label></div>'+
@@ -5032,6 +5033,20 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     '7. 출력 형식은 포털 샘플(16:9 리포트·엑셀 분석표)에 들어갈 문장만 만든다. 표·디자인은 포털이 만든다.',
     '8. 기사·뉴스는 포털이 데이터의 "관련기사"로 준 것만 쓴다. 기사·언론사·날짜·링크를 지어내거나 검색해 보태지 않는다. 인용은 분석 관점(옵션)당 한 번, "언론사 날짜" 출처를 붙여 1문장으로 짧게 한다. 관련기사가 없으면 기사를 언급하지 않는다. 기사 원문·요약 상자는 포털이 옵션 장과 엑셀에 넣는다.'].join('\n');
   var AI_RULES=AI_RULES_DEF;
+  /* 프로그램 고정 운영 규칙 (v7.7, 2026-11-30 사용자 결정): 관리자 규칙 수정과 상관없이 모든 FC 분석에 항상 적용·AI에도 항상 보냄.
+     [P]가 붙은 것은 AI 답과 상관없이 프로그램이 직접 지킨다(계산·검증) */
+  var PROG_RULES=[
+    '담보는 영역으로 합치지 않고 담보별로 「담보명 금액」으로 보여 준다. 영역 합계 금액은 쓰지 않는다. [P]',
+    '판정(충분·부족)은 그 영역에서 가장 큰 담보 1개 기준. 같은 담보가 여러 계약에 있으면 회사별 금액을 함께 보여 준다. [P]',
+    '같은 계약이 두 번 읽혔거나 한 계약 안 같은 담보가 겹치면 한 번만 센다(실제 중복 가입은 FC가 「실제 중복 가입」으로 표시). [P]',
+    '유리·불리 코멘트는 이 고객 계약에 실제로 있는 담보와 금액만 근거로 쓴다. 가입 금액이 0인 영역은 유리한 부분에 쓰지 않고 보장 공백으로만 쓴다. [P: 어긋난 AI 문장은 자동으로 뺌]',
+    '계약 자료가 바뀌면(추가·삭제·다시 읽기·수정) 예전 AI 분석 문장은 쓰지 않고 지금 자료로 다시 정리한다. [P]',
+    '고른 분석 관점(옵션)의 중심 영역을 맨 앞에 두고, 그 관점과 이어서 설명한다. [P: 순서]',
+    '세일즈북·스크립트 자료실·샘플·기사는 설명과 문체 참고용이다. 그 안의 담보와 금액을 이 고객의 가입 내용으로 쓰지 않는다.',
+    '기존계약 자료를 지우거나 같은 이름으로 다시 올리면 계약·담보 확인표도 그대로 따라 바뀐다. 지운 자료에서 남은 계약·빈 계약은 자동 삭제. [P]',
+    '「비급여 표적항암」처럼 정해진 금액을 주는 담보는 실손의료비가 아니다. 「…장해」는 사망·후유장해로 분류한다. [P]'];
+  function progRulesTxt(){return '[프로그램 고정 규칙 — 반드시 지킨다]\n'+PROG_RULES.map(function(r,i){return (i+1)+'. '+r.replace(/\s*\[P[^\]]*\]/,'');}).join('\n');}
+  function progRulesHtml(){return '<ol class="prgl">'+PROG_RULES.map(function(r){var m=r.match(/\[P(?::\s*([^\]]*))?\]/);return '<li>'+esc(r.replace(/\s*\[P[^\]]*\]/,''))+(m?' <span class="pill ok" title="AI 답과 상관없이 프로그램이 직접 지킵니다">자동'+(m[1]?' · '+esc(m[1]):'')+'</span>':'')+'</li>';}).join('')+'</ol>';}
   /* 보장분석 샘플(김덕중님 PPT·엑셀, 고OO님 보고서)에서 뽑은 형식·문장 예시. 모든 AI에 규칙과 함께 보낸다. 관리자가 콘텐츠 관리에서 고칠 수 있다 */
   var SMP_DEF=[{"id": "d1", "opts": ["o1"], "stage": "all", "title": "김OO님 보험 비교분석 발표자료", "type": "PPT", "on": true, "text": "· 구성 순서: 표지(월보험료 요약) → 01 OVERVIEW 종합 요약 → 02 COVERAGE MAP 전체 보장 지도 → 03 핵심 강화 영역 → 04 SIMULTANEOUS PAYOUT 동시 지급 → 05 ANNUAL RECURRENCE 매년 반복 → 06 CONCEPT 보장 컨셉 → 한 줄 결론 → 상세 부록\n· 장 제목은 「영문 라벨 + 한글 한 줄 주장」: \"02 COVERAGE MAP 전체 보장 지도 — 어디가 채워지는가\", \"06 CONCEPT 보장 컨셉 분석 — 경쟁이 아닌 역할 분담\"\n· 계약마다 따옴표 컨셉 한 줄 + → 요약 한 줄:\n  기존 · KB 금쪽같은 자녀보험 \"진단과 수술, 그 순간의 목돈\" → 사건이 '발생'하는 순간에 강한, 일시금 중심\n  신규 · DB 초경증 간편건강보험 \"치료 과정마다, 해마다, 겹겹이\" → 치료가 '이어지고 반복'될수록 강한, 단계별·연간 정액\n· 강점 문장 예: \"112대·5대기관·장기이식까지 수술비가 매우 두터움(약 1.8억)\", \"암·뇌혈관·심장 진단비를 폭넓게 보유\"\n· 약점 문장 예: \"약점: 진단~수술 사이 '치료 과정' 정액이 비어 있음\", \"대부분 최초 1회성 → 재발·장기치료 반복 보장 약함\"\n· 근거 숫자를 문장 안에 괄호로 붙인다: \"암 치료 축: 66 → 100점으로 가장 크게 확장\", \"뇌·심 치료 축: 0 → 41점, 비어 있던 영역이 새로 채워짐\"\n· 용어를 풀어 준다: \"'연간 1회한'은 평생 1회가 아니라 보험연도마다 1회 — 재발·장기치료 시 해마다 다시 지급됩니다\"\n· 한 줄 결론 예: \"기존의 진단·수술 일시금 위에 신규의 항암·치료 단계별 정액이 더해집니다.\"\n· 끝에 ※ 주의 문구: \"※ 본 자료는 가입설계서 기준 비교용 참고자료이며, 보장 여부·지급 조건은 각 상품 약관이 우선합니다.\""}, {"id": "d2", "opts": ["o1"], "stage": "all", "title": "김OO님 보험 비교분석 엑셀", "type": "XLSX", "on": true, "text": "· 시트: 종합요약 / 담보별 상세비교 / 항암 보장 강화 / 동시지급 시나리오 / 연간 반복 누적\n· 종합요약 표: 구분 | 기존 보험 | 신규 보험(제안) | 합산 — 행: 보험사, 상품명, 계약일/보험기간, 만기/납기, 납입주기, 월 보험료, 담보 수, 보장 성격(\"진단·수술비 중심 (일시금)\")\n· 담보별 상세비교: ▌보장영역 소제목 아래 담보명 | 금액(만원) | 월보험료(원) | 보장기간 | 지급주기(최초1회 / 연간1회(매년) / 일시금)\n· ■ 핵심 포인트는 • 로 시작하는 2~4줄: \"• 기존은 진단·수술 '일시금' 중심, 신규는 진단 이후 치료 단계별 '정액'을 더해 빈틈을 보강합니다.\""}, {"id": "d3", "opts": [], "stage": "all", "title": "고OO님 상품비교분석 보고서", "type": "PDF", "on": true, "text": "· 결론을 먼저 밝히고 \"두 상품은 대체재가 아니라 보완재\" 같은 역할 분담 관점으로 쓴다.\n· 비교 포인트마다 \"가입제안서 수치로 근거를 확인합니다\" — 숫자 두 개를 나란히: \"120.0% vs 120.98%\""}];
   var SMP_HOW="■ 쓰는 법 요약: ① 계약별 성격을 따옴표 한 줄로 ② 강점·약점은 숫자 근거와 함께 짧게 ③ 어려운 약관 용어는 풀어서 ④ 역할 분담 관점의 한 줄 결론 ⑤ 단정 대신 \"~에 강합니다/~이 비어 있습니다\"";
@@ -5060,7 +5075,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var head=pick?'[보장분석 샘플 — FC가 이 고객 제안서의 기준으로 직접 고른 샘플이다. 샘플 1의 형식·포맷(구성 순서·장 제목 방식·항목 수·문장 길이·표현)을 그대로 기준으로 삼아 쓴다'+(L.length>1?'. 샘플 2'+(L.length>2?'~3은':'는')+' 샘플 1과 어긋나지 않는 범위에서 표현만 참고한다':'')+']'
       :'[보장분석 샘플 — 이 형식·방법·표현을 따른다'+(ids||c?'. FC가 샘플을 지정하지 않고 맡겼다. 포털이 이 고객의 분석 관점(옵션)·단계에 가까운 순서로 후보를 골랐다. 이 고객의 자료와 옵션에 가장 잘 맞는 샘플 하나를 골라 그 형식(구성 순서·장 제목 방식·문장 길이)을 기본 틀로 쓰고, 고르기 어려우면 샘플 1을 쓴다. 나머지는 표현만 참고한다':'')+']';
     return head+'\n'+L.map(function(s,i){return '■ 샘플 '+(i+1)+': '+s.title+' ('+s.type+(s.opts&&s.opts.length?' · '+s.opts.map(optName).filter(Boolean).join(', '):'')+')\n'+String(s.text).trim().slice(0,4000);}).join('\n')+'\n'+SMP_HOW;}
-  function aiGuide(ids,stage,c){var t=smpText(ids,stage,c);return AI_RULES+(t?'\n\n'+t:'');}
+  function aiGuide(ids,stage,c){var t=smpText(ids,stage,c);return AI_RULES+'\n\n'+progRulesTxt()+(t?'\n\n'+t:'');}
   function smpLead(c){return smpMode(c)==='none'?'아래 규칙을 반드시 지켜 써라':smpMode(c)==='pick'&&smpChosen(c).length?'아래 규칙을 반드시 지키고, FC가 고른 샘플 1의 형식·포맷을 기준으로 써라':'아래 규칙을 반드시 지키고, 샘플의 형식·방법·표현을 따라 써라';}
   /* API·회사 AI에는 올려 둔 샘플 슬라이드 그림도 2장까지 같이 보낸다 (복사·붙여넣기는 글로만) */
   async function refImgs(o){if(isPaste())return [];var L=SHREF.concat(MYREF).filter(function(r){return r.img;});L.sort(function(x,y){return ((y.opts||[]).indexOf(o.id)>-1)-((x.opts||[]).indexOf(o.id)>-1);});var out=[];for(var i=0;i<L.length&&out.length<2;i++){try{var rs=await fetch(L[i].img);if(rs.ok)out.push(await rs.blob());}catch(e){}}return out;}
@@ -5101,17 +5116,19 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var P=ok(r&&r.pros),C=ok(r&&r.cons);if(!P.length&&!C.length)return false;
     /* AI마다 개수가 달라도 결과 모양이 같도록: 2개보다 적으면 포털이 찾은 항목으로 채운다 */
     var fill=function(L,Dd){var t=L.map(function(x){return x[0];});Dd.forEach(function(x){if(L.length<2&&t.indexOf(x[0])<0)L.push(x);});return L;};
+    var v1=vOld(c),R1=analyze(v1,o),nP=P.length+C.length;P=vetPC(P,1,v1,o,R1);C=vetPC(C,0,v1,o,R1);
     P=fill(P,PC.P);C=fill(C,PC.C);
     var cc=String((r&&r.conclusion)||''),W=aiCheck(P.concat(C).map(function(x){return x.join(' ');}).concat([cc]),JSON.stringify(D.data)+JSON.stringify(PC));
     if(extra)W=W.concat(extra);
-    c.ai1={opt:o.id,P:P,C:C,conclusion:cc,by:provName(),at:nowStr(),warn:W};st.arcNext=1;return true;}
+    var cut=nP-P.length-C.length;if(cut>0)W.push('계약에 없는 담보·금액을 쓴 항목 '+cut+'개는 뺐습니다');
+    c.ai1={opt:o.id,sig:kSig(v1),P:P,C:C,conclusion:cc,by:provName(),at:nowStr(),warn:W};st.arcNext=1;return true;}
   /* 1단계: 내 AI로 보장분석 — 포털이 계산한 숫자 + 규칙을 보내고, 유리·불리·결론 문장을 받는다 */
   async function aiAnalyze1(c){
     var btn=document.getElementById('ai1Btn'),note=document.getElementById('ai1Note');
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
     if(!cap.sample&&!PRE){toast(errMsg({code:cap.why})+' 규칙으로 정리한 기본 결과를 그대로 씁니다.');return;}
     if(btn)btn.disabled=true;if(note)note.textContent=provName()+'에게 포털 보장분석 규칙과 분석 숫자를 보내는 중…';
-    var build=function(){return ana1Head(c)+'\n\n아래 데이터만 근거로 기존 계약의 유리한 부분과 불리한 부분을 정리하라. 분석관점(옵션)의 중심 영역(관점중심=true)을 각 목록의 앞쪽에 두고 더 자세히 쓴다. 샘플이 있으면 그 고객·숫자는 문체 참고용일 뿐 이 고객 분석에 옮겨 쓰지 마라. "포털이먼저찾은" 항목은 참고하되 빠진 것이 있으면 보태고, 틀린 것은 빼라. JSON 하나로만 답하라: '+ANA1_FMT+'\n\n데이터:\n'+JSON.stringify(ana1Data(c).data);};
+    var build=function(){return ana1Head(c)+'\n\n아래 데이터만 근거로 기존 계약의 유리한 부분과 불리한 부분을 정리하라. 분석관점(옵션)의 중심 영역(관점중심=true)을 각 목록의 앞쪽에 두고, 각 항목 설명에 고른 분석관점과 어떻게 이어지는지 한 마디 넣는다. 현재=0(보장 공백)인 영역은 유리한 부분에 절대 쓰지 말고 불리한 부분(공백)으로만 쓴다. 담보 이름과 금액은 「계약」의 담보에 적힌 것만 그대로 쓰고, 없는 담보(예: 암 진단비만 있는데 암 주요치료비·항암 치료비)를 지어내지 마라. 세일즈북·샘플·기사 속 담보와 금액은 이 고객 계약이 아니다. 샘플이 있으면 그 고객·숫자는 문체 참고용일 뿐 이 고객 분석에 옮겨 쓰지 마라. "포털이먼저찾은" 항목은 참고하되 빠진 것이 있으면 보태고, 틀린 것은 빼라. JSON 하나로만 답하라: '+ANA1_FMT+'\n\n데이터:\n'+JSON.stringify(ana1Data(c).data);};
     try{
       var IMG=await refImgs(opt(c)),oo={modelTier:'default',smp:smpFor(c,1),smpFn:function(){return smpFor(c,1);},rebuild:build,pkg:{kind:'ai1',cid:c.id,cname:c.name,label:'1단계 기계약 보장분석'}};if(IMG.length)oo.images=IMG;
       var r=await askJ(build(),oo);
@@ -5147,9 +5164,31 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return w;
   }
   function aiWarn(w){return w&&w.length?'<span class="warnline" style="display:block;margin-top:4px;color:#b45309">⚠ AI 답 점검: '+w.map(esc).join(' / ')+'</span>':'';}
+  /* AI 유리·불리 답의 근거 점검 (v7.7): 지금 계약 자료가 바뀌면(kSig 다름) 예전 AI 답은 쓰지 않는다.
+     이 고객 계약에 없는 담보 영역을 「유리」로 쓰거나, 계약에 없는 금액(만원)을 쓴 항목은 뺀다 */
+  function kSig(v){var t=useK(v).map(function(k){return (k.insurer||'')+'|'+(k.product||'')+'|'+(k.items||[]).map(function(i){return nmKey(i.name)+':'+n(i.amt);}).join(',');}).join(';');
+    var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+'.'+h;}
+  function pcArea(t){var m=String(t||'').match(/^\s*\[([^\]]+)\]/);if(!m)return null;var x=m[1].replace(/\s/g,'');
+    var hit=AREAS.filter(function(a){return a!=='기타'&&a.replace(/\s/g,'')===x;})[0];if(hit)return hit;
+    hit=AREAS.filter(function(a){var y=a.replace(/\s/g,'');return a!=='기타'&&(y.indexOf(x)===0||x.indexOf(y)===0);})[0];return hit||null;}
+  function vetPC(L,isPro,v,o,R){
+    var ok={},add=function(x){x=Math.round(n(x));if(x>0)ok[x]=1;};
+    useK(v).forEach(function(k){(k.items||[]).forEach(function(i){add(i.amt);});});
+    var byA={};useK(v).forEach(function(k){(k.items||[]).forEach(function(i){var a=i.area||'기타';(byA[a]=byA[a]||[]).push(Object.assign({_ins:k.insurer},i));});});
+    AREAS.forEach(function(a){var x=R.A[a];add(x.old);add(x.oldSum);mergeNm(byA[a]||[]).forEach(function(m){add(m.amt);});});
+    var nw=(o.list||[o]).map(function(q){return newsTxt(q)||'';}).join(' ').replace(/(\d),(?=\d{3})/g,'$1');
+    return (L||[]).filter(function(x){var t=String(x[0])+' '+String(x[1]||''),a=pcArea(x[0]);
+      if(isPro&&a&&!R.A[a].oldN)return false;
+      var base=/기준|권장|부족|모자/.test(t),bad=false;
+      t.replace(/(\d),(?=\d{3})/g,'$1').replace(/(\d+(?:\.\d+)?)\s*만\s*원/g,function(_,d){var q=Math.round(+d);
+        if(ok[q]||nw.indexOf(d)>-1)return _;if(base&&AREAS.some(function(a2){return BASE[a2]&&(BASE[a2]===q||BASE[a2]-R.A[a2].old===q);}))return _;bad=true;return _;});
+      return !bad;});
+  }
   /* 기계약의 유리한 부분 / 불리한 부분 (규칙으로 뽑음, 숫자는 분석값 그대로) */
   function prosCons(v,o,R){
-    if(v.ai1&&v.ai1.opt===o.id&&(v.ai1.P||[]).length)return {P:v.ai1.P,C:v.ai1.C,ai:v.ai1};
+    if(v.ai1&&v.ai1.opt===o.id&&v.ai1.sig===kSig(v)&&(v.ai1.P||[]).length){var vp=vetPC(v.ai1.P,1,v,o,R),vc=vetPC(v.ai1.C,0,v,o,R),rb=v.ai1._rb||(v.ai1._rb=prosCons(Object.assign({},v,{ai1:null}),o,R));
+      var fl=function(L,D){var t=L.map(function(x){return x[0];});D.forEach(function(x){if(L.length<2&&t.indexOf(x[0])<0)L.push(x);});return L;};
+      return {P:fl(vp,rb.P),C:fl(vc,rb.C),ai:v.ai1};}
     var P=[],C=[],K=useK(v),all=[];K.forEach(function(k){(k.items||[]).forEach(function(it){all.push({it:it,k:k});});});
     function nm(L){return L.slice(0,3).map(function(x){return shortNm(x.it.name);}).join(', ')+(L.length>3?' 외 '+(L.length-3)+'개':'');}
     AREAS.forEach(function(a){var t=R.A[a].old,b=BASE[a];if(a==='기타')return;
@@ -5165,6 +5204,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var dk=K.filter(function(k){return Object.keys(dupSet(k)).length&&!k.dupOk;});if(dk.length)C.push(['같은 담보 중복','계약 '+dk.length+'건에 같은 담보가 두 번 이상 있음 — 보험료 중복 여부 확인']);
     var dx=R.old.filter(function(it){return /진단/.test(it.name);}).length,tx=R.old.filter(function(it){return /주요치료|항암|치료비/.test(it.name);}).length;
     if(dx>=2&&!tx)C.push(['진단비 위주 구성','진단 때 한 번 받는 일시금 중심 — 치료가 길어질 때의 치료비 보장이 약함']);
+    /* 고른 분석 관점(옵션)의 중심 영역 항목을 앞에 두고 표시 */
+    var fo=function(L){var f=[],r=[];L.forEach(function(x){var hit=(o.areas||[]).some(function(a){return x[0].indexOf('['+a+']')===0;});if(hit){if(!/관점 중심/.test(x[1]))x=[x[0],x[1]+' — 선택한 분석 관점 중심 영역'];f.push(x);}else r.push(x);});return f.concat(r);};
+    P=fo(P);C=fo(C);
     if(!P.length)P.push(['기본 보장 유지 중','가입된 계약을 바탕으로 점검했습니다']);
     if(!C.length)C.push(['큰 약점 없음','권장 기준 대비 눈에 띄는 공백이 없습니다']);
     return {P:P,C:C};
@@ -5218,7 +5260,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* 화면 3: 1단계 기계약 보장분석 */
   function viewAnalysis1(c){
     var o=opt(c),v=vOld(c),R=analyze(v,o),PC=prosCons(v,o,R),K=useK(v);
-    var h='<div class="aiwho"><b>⑤ 기계약 분석 출력·저장</b> — 지금 가입한 보험만으로 무엇이 든든하고 무엇이 비어 있는지 정리하고, 리포트를 PDF·PPT·엑셀로 저장합니다. 제안안은 묶음②에서 붙입니다.</div>'+pickSum(c,9);
+    var h='<div class="aiwho"><b>⑤ 기계약 분석 출력·저장</b> — 지금 가입한 보험만으로 무엇이 든든하고 무엇이 비어 있는지 정리하고, 리포트를 PDF·PPT·엑셀로 저장합니다. 제안안은 묶음②에서 붙입니다.</div>'+pickSum(c,9)+'<details class="panel prg"><summary><b>이 분석에 적용되는 운영 규칙</b> <span class="note">모든 FC에게 똑같이 적용됩니다</span></summary>'+progRulesHtml()+'</details>';
     if(!K.length)return h+noKPanel(c,v);
     h+='<div class="kpis"><div><span>기존 월보험료</span><b>'+fmt(R.prem.old)+'<small>원</small></b><em>계약 '+K.length+'건</em></div><div><span>담보</span><b>'+R.cnt.old+'<small>개</small></b><em>'+AREAS.filter(function(a){return R.A[a].old;}).length+'개 영역</em></div><div class="t"><span>점검 결과</span><b>유리 '+PC.P.length+' · 불리 '+PC.C.length+'</b><em>아래 정리 참고</em></div></div>';
     h+='<div class="panel ai1"><div class="row"><b>내 AI로 보장분석</b><span class="note">'+(PC.ai?'✓ '+esc(PC.ai.by)+'가 포털 규칙으로 정리 ('+esc(PC.ai.at)+')'+aiWarn(PC.ai.warn):'지금은 포털 규칙으로 자동 정리한 결과입니다. 버튼을 누르면 내 AI('+esc(provName())+')가 같은 규칙으로 다시 정리합니다.')+'</span><span class="sp"></span><button class="btn sm" data-a="ai1" id="ai1Btn">'+(PC.ai?'다시 분석':'보장분석 실행')+'</button>'+(PC.ai?'<button class="btn sm ghost" data-a="ai1off">규칙 기본 결과로</button>':'')+pkgBtns()+'</div><p class="note" id="ai1Note">어떤 AI를 쓰든 숫자·표·출력물 모양은 포털이 정하고, AI는 유리·불리·결론 <b>문장</b>만 씁니다. 문장은 관리자가 정한 <b>보장분석 규칙</b>과 샘플을 함께 보내 맞추고, 받은 답은 포털이 다시 점검합니다(자료에 없는 숫자·금지 표현·개수).</p></div>';
@@ -6519,7 +6561,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   },
   getOpts:function(){return JSON.parse(JSON.stringify(st.opts));},
   optTitle:function(id){var o=(st.opts||[]).concat(DEF_OPTS).filter(function(x){return x.id===id;})[0];return o?o.title:'';},
-  getRules:function(){return AI_RULES;},defRules:function(){return AI_RULES_DEF;},
+  getRules:function(){return AI_RULES;},progRules:function(){return progRulesHtml();},defRules:function(){return AI_RULES_DEF;},
   getRefs:function(){return {refs:SHREF.map(function(x){return {id:x.id,title:x.title,opts:x.opts||[],src:x.src||'',img:x.img,ts:x.ts};}),ver:SHVER};},
   openRefs:function(adm){st.from5=!isSide(st.step)?st.step:3;st.step=6;st.refAdm=!!adm;},
   mount:function(el,user,toastFn){
