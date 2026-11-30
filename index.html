@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.2">
+<meta name="kif-build" content="2026-11-30.3">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4303,6 +4303,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var other=fileNames(f.name).filter(function(x){return !sameName(x,c.name);})[0];
       if(other){if(!f.warn)f.warn='자료 속 이름('+other+')이 이 고객('+c.name+')과 다릅니다. 이 고객 자료가 맞는지 확인하세요.';(c.contracts||[]).forEach(function(k){if(k.src===f.id&&!k.nameWarn)k.nameWarn=other;});}});
     slimInfo(c);
+    /* v7.2: 예전 분류 오류 한 번만 바로잡기 — 「비급여 표적항암」 등 정액 담보가 실손으로, 「…장해」가 기타로 들어간 것 */
+    if(!c._area72){(c.contracts||[]).forEach(function(k){(k.items||[]).forEach(function(it){var nm=String(it.name||'');
+      if(it.area==='실손의료비'&&/비급여/.test(nm)&&!/실손/.test(nm)&&/항암|표적|약물|방사선|수술|진단|치료비|일당/.test(nm))it.area=classify(nm);
+      else if(it.area==='기타'&&/장해/.test(nm)&&!/납입면제/.test(nm))it.area='사망·후유장해';});});c._area72=1;}
     if(!c.ts)c.ts=0;return c;
   }
   function logText(c){return (c.logs||[]).map(function(l){return '['+l.at+'] '+l.text;}).join('\n');}
@@ -4312,7 +4316,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function classify(name,sec){
     var s=(sec||'')+' ';var t=String(name||'');
     if(/납입면제/.test(t))return '납입면제';
-    if(/실손|입원의료비|통원의료비|비급여|질병의료비|상해의료비/.test(t))return '실손의료비';
+    /* 「비급여 표적항암·비급여 주사치료비」 같은 정액 담보는 실손이 아니다 (v7.2) */
+    if(/실손|입원의료비|통원의료비|질병의료비|상해의료비/.test(t)||/비급여/.test(t)&&!/항암|표적|약물|방사선|수술|진단|치료비|일당/.test(t))return '실손의료비';
+    if(/장해/.test(t)&&!/납입면제/.test(t))return '사망·후유장해';
     if(/장기요양|치매/.test(t))return '장기요양·치매';
     if(/간병|간호/.test(t))return '간호·간병';
     if(/순환계|혈전용해/.test(t))return '순환계 주요치료비';
@@ -4369,13 +4375,50 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function scrub(t){return window.KIFAI&&KIFAI.scrub?KIFAI.scrub(t):String(t||'');}
 
   /* ---------------- 분석 ---------------- */
+  /* ---- 영역별 「대표 보장금액」 계산 기준 (v7.2, 2026-11-30 사용자 결정: 프로그램 운영 기준) ----
+     영역 안 담보를 모두 더하지 않는다. 「한 번의 질병·사고로 실제로 받을 수 있는 가장 큰 금액」을 보여 준다.
+     ① 질병으로 받는 경우와 상해로 받는 경우를 따로 계산해 큰 쪽 (상해사망+질병사망을 함께 더하지 않음)
+     ② 한 계약 안에서 「둘 중 하나만 받는」 담보는 가장 큰 1개만: 수술 1~5종, N대·119대·특정질병 수술, 질병별 수술,
+        항암 약물치료(표적·면역·급여/비급여)·방사선치료(양성자·중입자·세기조절)는 종류마다 1개, 유사암↔일반암, 뇌↔심장, 사망↔후유장해
+     ③ 함께 받는 담보(기본 질병수술비+종별+N대, 일반암+고액암, 뇌혈관+뇌졸중+뇌출혈, 입원일당 여러 개)는 더한다
+     ④ 계약이 여러 건이면 계약마다 받으므로 더한다. 실손의료비는 비례보상이라 가장 큰 한도 1개
+     ⑤ 같은 계약이 두 번 읽혔거나(보험사·상품·담보가 같음) 한 계약 안에 똑같은 담보가 두 번이면 한 번만 센다(FC가 「실제 중복 가입」 확인하면 모두 셈)
+     후유장해 금액은 장해율 100% 기준. 연간 반복 담보는 1회(1년) 기준. 원래 단순 합계는 A[a].oldSum 에 남겨 둔다 */
+  var REP_RULE='현재 보장 = 한 번의 질병·사고로 받을 수 있는 대표(최대) 금액 · 종별·질병별·치료 종류별로 하나만 받는 담보는 가장 큰 1개 · 후유장해 100% 기준 · 연간 반복 담보는 1회 기준 · 실손은 가장 큰 한도 1개 · 중복으로 읽힌 담보 제외';
+  function repSlot(a,nm){
+    var t=String(nm||'').replace(/유사암\s*(제외|포함)/g,'').replace(/\s/g,'');
+    if(a==='사망·후유장해')return [/장해/.test(t)?'장해':'사망',''];
+    if(a==='수술비'){
+      if(/[1-5]종|[1-5]-[1-5]종|[1-5]~[1-5]종/.test(t))return ['','종'];
+      if(/\d+대|N대|특정|부인과|호흡기|다빈치|로봇/.test(t))return ['','N대'];
+      if(/암|뇌|심장|심혈관|순환계|혈관|허혈|관상|이식|백내장|추간판|척추|관절/.test(t))return ['','질병별'];
+      return ['',''];}
+    if(a==='암 진단비'){if(/유사암|소액암|갑상선|제자리|경계성|기타피부|피부암/.test(t))return ['소액',''];if(/고액|특정암|10대|하이클래스|재진단|전이/.test(t))return ['일반','고액'];return ['일반',''];}
+    if(a==='항암 치료비'){if(/방사선|양성자|중입자|세기조절|토모|사이버나이프/.test(t))return ['','방사선'];return ['','약물'];}
+    if(a==='뇌·심장 진단비')return [/심|허혈|부정맥|관상|협심/.test(t)?'심장':'뇌',''];
+    return ['',''];
+  }
+  function repAmt(a,list){
+    if(!list.length)return 0;
+    if(a==='실손의료비'||a==='납입면제')return list.reduce(function(m,it){return Math.max(m,n(it.amt));},0);
+    function one(sc){var byK={};list.forEach(function(it){var ty=tyOf(it);if(sc==='질병'&&ty==='상해'||sc==='상해'&&ty==='질병')return;(byK[it._kid]=byK[it._kid]||[]).push(it);});
+      var tot=0;Object.keys(byK).forEach(function(k){var B={};byK[k].forEach(function(it){var r=repSlot(a,it.name),b=B[r[0]]=B[r[0]]||{sum:0,mx:{}},v=n(it.amt);if(r[1])b.mx[r[1]]=Math.max(b.mx[r[1]]||0,v);else b.sum+=v;});
+        var best=0;Object.keys(B).forEach(function(b){var v=B[b].sum;Object.keys(B[b].mx).forEach(function(s){v+=B[b].mx[s];});best=Math.max(best,v);});tot+=best;});
+      return tot;}
+    return Math.max(one('질병'),one('상해'));
+  }
+  /* 같은 계약이 두 번 읽힌 것(보험사·상품·담보 구성이 같음)과 한 계약 안의 똑같은 담보(확인 안 한 것)를 걸러 낸다 */
+  function repDedup(K){var seen={},out=[];K.forEach(function(k){var sig=String(k.kind||'')+'|'+String(k.insurer||'').replace(/\s/g,'')+'|'+String(k.product||'').replace(/\s/g,'')+'|'+(k.items||[]).map(dupKey).sort().join(',');
+      if((k.items||[]).length&&seen[sig]){out.push({k:k,dup:true});return;}seen[sig]=1;out.push({k:k,dup:false});});return out;}
   function analyze(c,opt){
-    var A={};AREAS.forEach(function(a){A[a]={old:0,neu:0,oldN:0,neuN:0};});
-    var prem={old:0,neu:0},cnt={old:0,neu:0},old=[],neu=[];
-    useK(c).forEach(function(k){
-      var w=k.kind==='신규'?'neu':'old';prem[w]+=n(k.premium);
-      (k.items||[]).forEach(function(it){var a=A[it.area]?it.area:'기타';A[a][w]+=n(it.amt);A[a][w+'N']++;cnt[w]++;var cp={};for(var q in it)cp[q]=it[q];cp._ins=k.insurer||'';cp._prd=k.product||'';(w==='neu'?neu:old).push(cp);});
+    var A={};AREAS.forEach(function(a){A[a]={old:0,neu:0,oldN:0,neuN:0,oldSum:0,neuSum:0};});
+    var prem={old:0,neu:0},cnt={old:0,neu:0},old=[],neu=[],dupK=0,dupI=0,repL={old:{},neu:{}};
+    repDedup(useK(c)).forEach(function(x){var k=x.k;
+      var w=k.kind==='신규'?'neu':'old';if(x.dup){dupK++;return;}prem[w]+=n(k.premium);var seenI={};
+      (k.items||[]).forEach(function(it){var a=A[it.area]?it.area:'기타';A[a][w+'Sum']+=n(it.amt);A[a][w+'N']++;cnt[w]++;var cp={};for(var q in it)cp[q]=it[q];cp._ins=k.insurer||'';cp._prd=k.product||'';cp._kid=k.id||(k.insurer+'|'+k.product);(w==='neu'?neu:old).push(cp);
+        var dk=dupKey(it);if(!k.dupOk&&dk.charAt(0)!=='|'&&seenI[dk]){cp._dup=1;dupI++;return;}seenI[dk]=1;(repL[w][a]=repL[w][a]||[]).push(cp);});
     });
+    AREAS.forEach(function(a){var o=repL.old[a]||[],nn=repL.neu[a]||[];A[a].old=repAmt(a,o);A[a].neu=nn.length?Math.max(0,repAmt(a,o.concat(nn))-A[a].old):0;});
     var focus=opt?opt.areas:[];
     /* 동시 지급 시나리오: 단계별로 기존·신규에서 가장 큰 담보 1개씩 (가정) */
     var STG=[['① 진단 확정',/진단/],['② 수술',/수술/],['③ 중환자실 입원',/중환자실/],['④ 약물 치료',/약물/],['⑤ 방사선 치료',/방사선/],['⑥ 혈전용해 치료',/혈전/]];
@@ -4399,7 +4442,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       old.forEach(function(it){if(af.indexOf(it.area)>-1&&/주요치료비|항암|혈전/.test(it.name)&&!EXR.test(String(it.name).replace(/유사암(제외|포함)/g,'')))oneOld+=n(it.amt);});
     }
     var years=[1,2,3,5,10].map(function(y){return [y,ann*y,ann*y+ann10*Math.min(y,10),oneOld];});
-    return {A:A,prem:prem,cnt:cnt,focus:focus,scen:scen,sOld:sOld,sNeu:sNeu,ann:ann,ann10:ann10,years:years,annItems:annItems,old:old,neu:neu};
+    return {dupK:dupK,dupI:dupI,A:A,prem:prem,cnt:cnt,focus:focus,scen:scen,sOld:sOld,sNeu:sNeu,ann:ann,ann10:ann10,years:years,annItems:annItems,old:old,neu:neu};
   }
   function verdict(a,v){var b=BASE[a];var t=v.old+v.neu;if(!b)return t?['있음','ok']:['없음','muted'];if(t>=b)return v.neu&&v.old<b?['보강 후 충분','ok']:['충분','ok'];return t?['부족','warn']:['없음','warn'];}
   function histCheck(c){
@@ -4428,6 +4471,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var unc=c.contracts.filter(function(k){return !k.confirmed;});
     if(unc.length)P('warn','AI가 읽은 계약 '+unc.length+'건을 아직 확인하지 않았습니다. 가입설계서와 숫자를 대조하세요.',{s:2,tk:ki(function(k){return !k.confirmed;})});
     var noAmt=0,noCyc=0,fa=null,fc=null;c.contracts.forEach(function(k,i){k.items.forEach(function(it,j){if(!n(it.amt)){noAmt++;if(!fa)fa={s:2,tk:i,ti:j,tg:'amt'};}if(!it.cycle){noCyc++;if(!fc)fc={s:2,tk:i,ti:j,tg:'cycle'};}});});
+    if(R&&(R.dupK||R.dupI))P('info','같은 계약이 두 번 읽혔거나('+(R.dupK||0)+'건) 한 계약 안에 똑같은 담보가 있어('+(R.dupI||0)+'개) 보장 금액 계산에서 한 번만 셌습니다. 실제로 두 번 가입했다면 계약 화면에서 「실제 중복 가입」을 확인하세요.',{s:2});
     if(noAmt)P('warn','가입금액이 비어 있는 담보 '+noAmt+'개 — 금액을 확인하세요.',fa);
     if(noCyc)P('info','지급주기가 비어 있는 담보 '+noCyc+'개 — 최초1회·연간1회·매회 여부를 약관으로 확인하세요.',fc);
     if(opt){
@@ -4983,7 +5027,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     h+='<div class="cols"><div class="panel"><h3>보장 지도 <span class="note">굵은 줄 = 옵션 중심 영역</span></h3>'+bars(R,R.focus)+'</div>';
     h+='<div class="panel"><h3>확인·수정할 부분 <span class="note">버튼을 누르면 고칠 곳으로 이동</span></h3><ul class="list chk">'+checks(c,o,R).map(function(x){return '<li><span class="pill '+(x[0]==='ok'?'ok':x[0]==='warn'?'warn':'')+'">'+(x[0]==='ok'?'완료':x[0]==='warn'?'확인':'참고')+'</span><span class="t">'+esc(x[1])+(x[2]?'<br><button class="chkgo" data-a="goChk"'+goAttr(x[2])+'>'+STEPN[x[2].s]+' 화면에서 '+(x[0]==='warn'?'확인·수정':'보기')+' ▸</button>':'')+'</span></li>';}).join('')+'</ul>'+
       '<h3 style="margin-top:14px">같은 유형의 다른 제안서 <span class="note">보기만 · 이 고객 분석에는 안 들어감</span></h3><ul class="list">'+refs(c,o)+'</ul></div></div>';
-    h+='<div class="panel"><h3>영역별 보장 비교 <span class="note">단위: 만원 · 기준은 예시값</span></h3><div class="tbl"><table><thead><tr><th>보장영역</th><th>상해·질병 담보</th><th class="r">기존</th><th class="r">신규</th><th class="r">합산</th><th class="r">기준(예시)</th><th>판정</th></tr></thead><tbody>';
+    h+='<div class="panel"><h3>영역별 보장 비교 <span class="note">단위: 만원 · 기준은 예시값</span></h3><p class="note">'+esc(REP_RULE)+'</p><div class="tbl"><table><thead><tr><th>보장영역</th><th>상해·질병 담보</th><th class="r">기존</th><th class="r">신규</th><th class="r">합산</th><th class="r">기준(예시)</th><th>판정</th></tr></thead><tbody>';
     AREAS.forEach(function(a){var v=R.A[a];if(!(v.old+v.neu)&&R.focus.indexOf(a)<0)return;var vd=verdict(a,v);
       var tc={};R.old.concat(R.neu).forEach(function(it){if(it.area===a){var t=tyOf(it);tc[t]=(tc[t]||0)+1;}});
       h+='<tr class="'+(R.focus.indexOf(a)>-1?'fx':'')+'"><td>'+a+'</td><td class="tyc">'+(TYS.filter(function(t){return tc[t];}).map(function(t){return '<span class="ty '+tyCls(t)+'">'+t+' '+tc[t]+'</span>';}).join(' ')||'<span class="note">—</span>')+'</td><td class="r">'+fmt(v.old)+'</td><td class="r">'+(v.neu?'+'+fmt(v.neu):'—')+'</td><td class="r"><b>'+fmt(v.old+v.neu)+'</b></td><td class="r">'+(BASE[a]?fmt(BASE[a]):'—')+'</td><td><span class="pill '+vd[1]+'">'+(!(v.old+v.neu)?'보장 공백':vd[0])+'</span></td></tr>';});
@@ -5064,7 +5108,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       분석관점:(o.list||[o]).map(function(q){return {옵션:q.title,설명:q.desc,중심영역:q.areas,관련기사:newsTxt(q)};}),
       계약:useK(v).map(function(k){return {보험사:k.insurer,상품:k.product,만기납기:k.term,월보험료:n(k.premium),담보:(k.items||[]).map(function(it){return [it.name,it.amt==null?null:n(it.amt),it.term||'',it.cycle||''];})};}),
       영역별:AREAS.filter(function(a){return a!=='기타'&&(R.A[a].old||BASE[a]||o.areas.indexOf(a)>-1);}).map(function(a){var vv=R.A[a];return {영역:a,현재:vv.old,권장기준예시:BASE[a]||null,판정:vv.old?verdict(a,vv)[0]:'보장 공백',관점중심:o.areas.indexOf(a)>-1};}),
-      월보험료합계:R.prem.old,포털이먼저찾은유리:PC.P,포털이먼저찾은불리:PC.C}};}
+      영역별현재_계산기준:REP_RULE+' (합계가 아님 — 이 금액을 다시 더하거나 담보 금액을 합산해 말하지 마라)',월보험료합계:R.prem.old,포털이먼저찾은유리:PC.P,포털이먼저찾은불리:PC.C}};}
   /* 받은 1단계 답을 점검해 c.ai1에 넣는다 (어떤 길로 왔든 같은 기준) */
   function ana1Apply(c,r,extra){
     var D=ana1Data(c),o=D.o,PC=D.PC;
@@ -5502,19 +5546,18 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       '<p class="cvf" style="top:calc(var(--u)*486)">※ 본 자료는 가입설계서 기준 비교용 참고자료이며, 보장 여부·지급 조건은 각 상품 약관이 우선합니다. 동시지급·누적 예시는 이해를 돕기 위한 가정입니다.</p></section></div>';
     pg++;
     needsFor(c,o,'영역').forEach(function(x){h+=slide('REFERENCE',esc(x.title)+' <small>한국보험금융</small>','',refBody(x,c,o,R),refSlide(x),'nd');});
-    /* 부록: 담보별 상세 비교 (장을 나눠서) */
-    var rows=[];AREAS.forEach(function(a){var o1=dSort(R.old.filter(function(it){return it.area===a;}),mO),n1=dSort(R.neu.filter(function(it){return it.area===a;}),mN);if(!o1.length&&!n1.length)return;
-      rows.push([1,'<tr class="ksec"><td colspan="6">▌ '+a+'</td></tr>']);
-      o1.forEach(function(it){rows.push([mO?1.55:1,'<tr><td>'+tyTag(it)+esc(it.name)+srcLine(it,mO)+'</td><td class="r">'+fmt(n(it.amt))+'</td><td>—</td><td class="r">—</td><td>'+esc(it.term||'')+'</td><td>'+esc(it.cycle||'')+'</td></tr>']);});
-      n1.forEach(function(it){rows.push([mN?1.55:1,'<tr class="add"><td>—</td><td class="r">—</td><td>'+tyTag(it)+esc(it.name)+srcLine(it,mN)+'</td><td class="r">'+fmt(n(it.amt))+'</td><td>'+esc(it.term||'')+'</td><td>'+esc(it.cycle||'')+'</td></tr>']);});
-      rows.push([1,'<tr class="sum"><td>'+a+' 합계</td><td class="r">'+fmt(R.A[a].old)+'</td><td></td><td class="r">'+fmt(R.A[a].neu)+'</td><td colspan="2">합산 '+fmt(R.A[a].old+R.A[a].neu)+'</td></tr>']);});
-    if(B&&B.drop.length){rows.push([1,'<tr class="ksec"><td colspan="6">▌ 정리(삭제)하는 기존 담보 — After에서 빠짐</td></tr>']);B.drop.forEach(function(x){rows.push([1,'<tr class="del"><td>'+tyTag(x.it)+esc(x.it.name)+(x.all?' (계약 해지)':'')+'</td><td class="r">'+fmt(n(x.it.amt))+'</td><td>—</td><td class="r">—</td><td>'+esc(x.it.term||'')+'</td><td>'+esc(x.it.cycle||'')+'</td></tr>']);});}
-    rows.push([1,'<tr class="sum"><td>월 보험료 합계(원)</td><td class="r">'+fmt(R.prem.old)+'</td><td></td><td class="r">'+fmt(R.prem.neu)+'</td><td colspan="2">합산 '+fmt(R.prem.old+R.prem.neu)+'</td></tr>']);
-    var chunks=[],cur=[],w=0;rows.forEach(function(r){if(w+r[0]>18.5&&cur.length){chunks.push(cur);cur=[];w=0;}cur.push(r[1]);w+=r[0];});if(cur.length){if(cur.length<=3&&chunks.length)chunks[chunks.length-1]=chunks[chunks.length-1].concat(cur);else chunks.push(cur);}
-    chunks.forEach(function(ch,i){h+=slide(i?'':'APPENDIX','담보별 상세 비교'+(chunks.length>1?' ('+(i+1)+'/'+chunks.length+')':'')+(mO||mN?' <small>여러 계약: 담보 › 회사 순</small>':''),'',
-      '<table class="kt2 xs"><thead><tr><th>기존 담보명</th><th class="r">기존(만)</th><th>신규 담보명</th><th class="r">신규(만)</th><th>보장기간</th><th>지급주기</th></tr></thead><tbody>'+ch.join('')+'</tbody></table>',i===chunks.length-1?'노란색 행 = 신규 가입으로 추가되는 담보 · 상해/질병 = 담보 이름 기준 구분':'');});
+    /* 부록: 담보 요약 (v7.2 — 담보 한 줄씩 나열하던 여러 장을 영역별 한 줄, 한 장으로 줄임. 담보 전체 목록은 분석표 엑셀·PDF) */
+    var sr=AREAS.filter(function(a){return a!=='기타'&&(R.A[a].oldN||R.A[a].neuN);}).map(function(a){var x=R.A[a];
+      return '<tr><td><b>'+a+'</b></td><td>'+topItems(R.old,a,2)+'</td><td class="r">'+(x.oldN?fmt(x.old):'—')+'</td><td class="add">'+topItems(R.neu,a,2)+'</td><td class="r">'+(x.neu?'+'+fmt(x.neu):'—')+'</td><td class="r"><b>'+fmt(x.old+x.neu)+'</b></td></tr>';}).join('');
+    if(B&&B.drop.length)sr+='<tr class="del"><td><b>정리(삭제)</b></td><td colspan="5">'+B.drop.slice(0,6).map(function(x){return esc(cutNm(x.it.name))+' '+fmt(n(x.it.amt));}).join(' · ')+(B.drop.length>6?' 외 '+(B.drop.length-6)+'개':'')+' — After에서 빠짐</td></tr>';
+    sr+='<tr class="sum"><td>월 보험료(원)</td><td></td><td class="r">'+fmt(R.prem.old)+'</td><td></td><td class="r">'+fmt(R.prem.neu)+'</td><td class="r">'+fmt(R.prem.old+R.prem.neu)+'</td></tr>';
+    h+=slide('APPENDIX','담보 요약 — 영역별 대표 금액','','<table class="kt2 xs"><thead><tr><th>보장영역</th><th>기존 주요 담보</th><th class="r">기존(만)</th><th>신규 주요 담보</th><th class="r">신규 추가(만)</th><th class="r">합산(만)</th></tr></thead><tbody>'+sr+'</tbody></table>',esc(REP_RULE)+' · 담보 전체 목록은 분석표(엑셀·PDF)');
     return h;
   }
+  function cutNm(t){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>20?t.slice(0,19)+'…':t;}
+  /* 영역 안 담보를 금액 큰 순으로 몇 개만 (중복으로 빠진 담보는 뺌) */
+  function topItems(list,a,k){var L=list.filter(function(it){return it.area===a&&!it._dup;}).sort(function(x,y){return n(y.amt)-n(x.amt);});if(!L.length)return '—';
+    return L.slice(0,k).map(function(it){return esc(cutNm(it.name))+' '+fmt(n(it.amt));}).join(' · ')+(L.length>k?' <small>외 '+(L.length-k)+'개</small>':'');}
   /* ---- 1단계 기계약 보장분석 리포트: 2단계 제안서와 같은 16:9 틀 ---- */
   function report1Html(c,o,R,PC){
     var K=useK(c),mO=K.length>1,d=today().replace(/-/g,'.'),no=0,pg=0;
@@ -5542,7 +5585,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     /* 영역별 점검 */
     var rows=AREAS.filter(function(a){return a!=='기타'&&(R.A[a].old||o.areas.indexOf(a)>-1||BASE[a]);});
     h+=slide('CHECK','영역별 보장 점검 — 권장 기준(예시)과 비교','','<table class="kt2"><thead><tr><th>보장영역</th><th class="r">현재 보장(만원)</th><th class="r">권장 기준(예시)</th><th>판정</th></tr></thead><tbody>'+
-      rows.map(function(a){var v=R.A[a],vd=verdict(a,v),z=!v.old;return '<tr'+(o.areas.indexOf(a)>-1?' class="fx"':'')+'><td>'+esc(a)+(o.areas.indexOf(a)>-1?' ●':'')+'</td><td class="r">'+fmt(v.old)+'</td><td class="r">'+(BASE[a]?fmt(BASE[a]):'—')+'</td><td>'+(z?'<b class="r">보장 공백</b>':vd[1]==='warn'?'<b class="r">'+vd[0]+'</b>':esc(vd[0]))+'</td></tr>';}).join('')+'</tbody></table>','● = 선택한 분석 관점의 중심 영역 · 권장 기준은 교육용 예시값입니다.');
+      rows.map(function(a){var v=R.A[a],vd=verdict(a,v),z=!v.old;return '<tr'+(o.areas.indexOf(a)>-1?' class="fx"':'')+'><td>'+esc(a)+(o.areas.indexOf(a)>-1?' ●':'')+'</td><td class="r">'+fmt(v.old)+'</td><td class="r">'+(BASE[a]?fmt(BASE[a]):'—')+'</td><td>'+(z?'<b class="r">보장 공백</b>':vd[1]==='warn'?'<b class="r">'+vd[0]+'</b>':esc(vd[0]))+'</td></tr>';}).join('')+'</tbody></table>','● = 선택한 분석 관점의 중심 영역 · 권장 기준은 교육용 예시값 · '+esc(REP_RULE));
     /* 유리 · 불리 */
     h+=slide('PROS & CONS','유리한 부분과 불리한 부분','','<div class="g2"><div class="kc s tall"><span class="cl">유리한 부분 · 유지할 가치</span><ul class="kl">'+PC.P.slice(0,6).map(function(x){return '<li><b>'+esc(x[0])+'</b> — '+esc(x[1])+'</li>';}).join('')+'</ul></div>'+
       '<div class="kc gp tall"><span class="cl">불리한 부분 · 조정·보완할 곳</span><ul class="kl">'+PC.C.slice(0,6).map(function(x){return '<li><b>'+esc(x[0])+'</b> — '+esc(x[1])+'</li>';}).join('')+'</ul></div></div>','다음 단계에서 불리한 부분을 중심으로 조정·보완안을 Before/After로 보여 드립니다.');
@@ -5553,12 +5596,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       '<div class="cvb g big"><span>기존 월 보험료</span><b>'+fmt(R.prem.old)+' 원</b></div><p class="cvf" style="top:calc(var(--u)*486)">※ 본 자료는 첨부한 계약 자료 기준 참고자료이며, 보장 여부·지급 조건은 각 상품 약관이 우선합니다.</p></section></div>';
     pg++;
     needsFor(c,o,'영역').forEach(function(x){h+=slide('REFERENCE',esc(x.title)+' <small>한국보험금융</small>','',refBody(x,c,o,R),refSlide(x),'nd');});
-    /* 부록: 담보 상세 */
-    var tr=[];AREAS.forEach(function(a){var L=dSort(R.old.filter(function(it){return it.area===a;}),mO);if(!L.length)return;tr.push([1,'<tr class="ksec"><td colspan="4">▌ '+a+'</td></tr>']);
-      L.forEach(function(it){tr.push([mO?1.55:1,'<tr><td>'+tyTag(it)+esc(it.name)+srcLine(it,mO)+'</td><td class="r">'+fmt(n(it.amt))+'</td><td>'+esc(it.term||'')+'</td><td>'+esc(it.cycle||'')+'</td></tr>']);});
-      tr.push([1,'<tr class="sum"><td>'+a+' 합계</td><td class="r">'+fmt(R.A[a].old)+'</td><td colspan="2"></td></tr>']);});
-    var ch=[],cu=[],w=0;tr.forEach(function(r){if(w+r[0]>18.5&&cu.length){ch.push(cu);cu=[];w=0;}cu.push(r[1]);w+=r[0];});if(cu.length)ch.push(cu);
-    ch.forEach(function(x,i){h+=slide(i?'':'APPENDIX','기존 담보 상세'+(ch.length>1?' ('+(i+1)+'/'+ch.length+')':''),'','<table class="kt2 xs"><thead><tr><th>담보명</th><th class="r">가입금액(만)</th><th>보장기간</th><th>지급주기</th></tr></thead><tbody>'+x.join('')+'</tbody></table>','');});
+    /* 부록: 담보 요약 (v7.2 — 영역별 한 줄, 한 장) */
+    var sr=AREAS.filter(function(a){return a!=='기타'&&R.A[a].oldN;}).map(function(a){var x=R.A[a];
+      return '<tr><td><b>'+a+'</b></td><td class="r">'+x.oldN+'개</td><td>'+topItems(R.old,a,3)+'</td><td class="r"><b>'+fmt(x.old)+'</b></td></tr>';}).join('');
+    h+=slide('APPENDIX','기존 담보 요약 — 영역별 대표 금액','','<table class="kt2 xs"><thead><tr><th>보장영역</th><th class="r">담보</th><th>주요 담보 (금액 큰 순)</th><th class="r">대표 금액(만)</th></tr></thead><tbody>'+sr+'</tbody></table>',esc(REP_RULE)+' · 담보 전체 목록은 분석표(엑셀·PDF)');
     return h;
   }
   /* 옵션 부각 장: 영역 표 + 점검 포인트 + 관련 최근 기사 */
@@ -5795,7 +5836,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function mxDate(v){if(typeof v==='number'&&v>20000){var d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.'+String(d.getUTCDate()).padStart(2,'0');}return String(v||'').trim();}
   /* 정리표의 줄 이름은 「진단」이 빠진 경우가 많아(뇌졸중·급성심근경색·고액암 등) 먼저 맞춰 본다 */
   function mxArea(t,grp){
-    if(/실손|비급여/.test(t))return '실손의료비';
+    if(/실손/.test(t)||/비급여/.test(t)&&!/항암|표적|약물|방사선|수술|진단|치료비|일당/.test(t))return '실손의료비';
     if(/장해/.test(t))return '사망·후유장해';
     if(/주요\s*치료비|혈전용해/.test(t))return /암/.test(t)?'암 주요치료비':'순환계 주요치료비';
     if(/방사선|약물치료|항암|표적|양성자|호르몬|세기조절/.test(t))return '항암 치료비';
@@ -6166,7 +6207,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       o1.forEach(function(i){var r=rn(x);row(x,[['','td'],[tyOf(i),tyCls(tyOf(i))],[nm(i,mO),'tdw'],[n(i.amt),'num'],['—','c'],['—','c'],[n(i.amt),'num','E'+r],['—','c'],[i.term||'','c'],[i.cycle||'','c']]);});
       n1.forEach(function(i){var r=rn(x);row(x,[['','add'],[tyOf(i),tyCls(tyOf(i))+'A'],['—','addC'],['—','addC'],[nm(i,mN),'addW'],[n(i.amt),'addN'],[n(i.amt),'addN','G'+r],[i.prem==null?'—':i.prem,i.prem==null?'addC':'addN'],[i.term||'','addC'],[i.cycle||'','addC']]);});
       var f1=rn(x)-1,v=R.A[a];
-      row(x,[[a+' 합계','sumL'],['','sum'],['','sum'],[v.old,'sumN','SUM(E'+f0+':E'+f1+')'],['','sum'],[v.neu,'sumN','SUM(G'+f0+':G'+f1+')'],[v.old+v.neu,'sumN','SUM(H'+f0+':H'+f1+')'],['','sum'],['','sum'],['','sum']]);});
+      row(x,[[a+' 대표 금액','sumL'],['','sum'],['','sum'],[v.old,'sumN'],['','sum'],[v.neu,'sumN'],[v.old+v.neu,'sumN'],['','sum'],['','sum'],['','sum']]);});
     var r2=rn(x);row(x,[['월 보험료 합계 (원)','sumL'],['','sum'],['','sum'],[R.prem.old,'sumN'],['','sum'],[R.prem.neu,'sumN'],[R.prem.old+R.prem.neu,'sumN','E'+r2+'+G'+r2],['','sum'],['','sum'],['','sum']]);
     /* 3. 옵션 부각 */
     x=sh('옵션 부각',[22,12,12,12,14,34]);
@@ -6181,7 +6222,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       if(SI.noBase.length)row(x,[['※ '+SI.noBase.join('·')+' 권장 기준은 추후 교육 콘텐츠로 적용 예정','note']],6);});
     /* 4. 영역별 비교 */
     x=sh('영역별 비교',[20,8,8,8,11,11,11,11,13,8]);
-    row(x,[['영역별 비교 · 옵션: '+o.title+'  (단위: 만원)','title']],10);row(x,[[o.desc,'note']],10);
+    row(x,[['영역별 비교 · 옵션: '+o.title+'  (단위: 만원)','title']],10);row(x,[[o.desc,'note']],10);row(x,[[REP_RULE,'note']],10);
     row(x,[['보장영역','h'],['상해','h'],['질병','h'],['공통','h'],['기존','hO'],['신규','hN'],['합산','hS'],['기준(예시)','h'],['판정','h'],['옵션 중심','h']]);
     AREAS.forEach(function(a){var v=R.A[a],t=v.old+v.neu;if(!t&&o.areas.indexOf(a)<0)return;var tc={};R.old.concat(R.neu).forEach(function(it){if(it.area===a){var y=tyOf(it);tc[y]=(tc[y]||0)+1;}});var r=rn(x),fx=o.areas.indexOf(a)>-1;
       row(x,[[a,t?(fx?'labF':'lab'):'gapL'],[tc['상해']||0,'num'],[tc['질병']||0,'num'],[tc['공통']||0,'num'],[v.old,'num'],[v.neu,'num'],[t,'numB','F'+r+'+G'+r],[BASE[a]||'—',BASE[a]?'num':'c'],[t?verdict(a,v)[0]:'보장 공백',t?'c':'gap'],[fx?'●':'','c']]);});
@@ -6212,9 +6253,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     row(x,[['보장영역','h'],['상해/질병','h'],['담보명','hO'],['가입금액','hO'],['보험료','h'],['보장기간','h'],['지급주기','hC'],['보험사·상품','h']]);
     AREAS.forEach(function(a){var L=dSort(R.old.filter(function(i){return i.area===a;}),K.length>1);if(!L.length)return;row(x,[['▌ '+a,'sec']],8);var g0=rn(x);
       L.forEach(function(i){row(x,[['','td'],[tyOf(i),tyCls(tyOf(i))],[i.name,'tdw'],[n(i.amt),'num'],[i.prem==null||i.prem===''?'—':n(i.prem),i.prem==null||i.prem===''?'c':'num'],[i.term||'','c'],[i.cycle||'','c'],[(i._ins||'')+' '+(i._prd||''),'tdw']]);});
-      var g1=rn(x)-1;row(x,[[a+' 합계','sumL'],['','sum'],['','sum'],[R.A[a].old,'sumN','SUM(E'+g0+':E'+g1+')'],['','sum'],['','sum'],['','sum'],['','sum']]);});
+      var g1=rn(x)-1;row(x,[[a+' 대표 금액','sumL'],['','sum'],['','sum'],[R.A[a].old,'sumN'],['','sum'],['','sum'],['','sum'],['','sum']]);});
     x=sh('영역별 점검',[22,14,14,16,10]);
-    row(x,[['영역별 보장 점검 · 분석 관점: '+o.title+' (단위: 만원)','title']],5);
+    row(x,[['영역별 보장 점검 · 분석 관점: '+o.title+' (단위: 만원)','title']],5);row(x,[[REP_RULE,'note']],5);
     row(x,[['보장영역','h'],['현재 보장','hO'],['기준(예시)','h'],['판정','h'],['관점 중심','h']]);
     AREAS.forEach(function(a){var v=R.A[a];if(a==='기타'||(!v.old&&o.areas.indexOf(a)<0&&!BASE[a]))return;var fx=o.areas.indexOf(a)>-1;row(x,[[a,v.old?(fx?'labF':'lab'):'gapL'],[v.old,'num'],[BASE[a]||'—',BASE[a]?'num':'c'],[v.old?verdict(a,v)[0]:'보장 공백',v.old&&verdict(a,v)[1]!=='warn'?'c':'gap'],[fx?'●':'','c']]);});
     return S;
