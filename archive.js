@@ -39,7 +39,7 @@ var B={
   cssAll:function(){return tx('css','readonly',function(s){return s.getAll();}).then(function(L){var o={};(L||[]).forEach(function(x){o[x.k]=x.v;});return o;}).catch(function(){return lsGet(LSCSS,{});});}
 };
 
-function list(){return B.all().then(function(L){return (L||[]).map(function(x){return {id:x.id,src:x.src,cid:x.cid,cname:x.cname,kind:x.kind,title:x.title,at:x.at};}).sort(function(a,b){return b.at-a.at;});});}
+function list(){return B.all().then(function(L){return (L||[]).map(function(x){return {id:x.id,src:x.src,cid:x.cid,cname:x.cname,kind:x.kind,title:x.title,at:x.at,ver:x.ver||1,vers:x.vers||[{v:x.ver||1,at:x.at}]};}).sort(function(a,b){return b.at-a.at;});});}
 function get(id){return B.all().then(function(L){return (L||[]).filter(function(x){return x.id===id;})[0]||null;});}
 
 /* 보관: html=본문, wrap=감쌀 class, css=그 화면의 스타일 전체 */
@@ -48,12 +48,17 @@ function add(o){
   var css=String(o.css||''),ck=css?sig(css):'',s=sig(o.html);
   return B.all().then(function(L){
     L=L||[];
-    var same=L.filter(function(x){return x.src===o.src&&x.cid===o.cid&&x.kind===o.kind;}).sort(function(a,b){return b.at-a.at;});
-    if(same[0]&&same[0].sig===s){var u=Object.assign({},same[0],{at:Date.now(),cname:o.cname||same[0].cname});return B.put(u).then(function(){return {item:u,dup:true};});}
-    var it={id:uid(),src:o.src,cid:String(o.cid),cname:o.cname||'',kind:o.kind||'자료',title:o.title||o.kind||'자료',at:Date.now(),html:o.html,wrap:o.wrap||'',css:ck,sig:s,bg:o.bg||''};
+    /* v2.0 (2026-11-30 사용자: 「내 자료함에 저장하고 버전을 기록해 줘」): 같은 고객·같은 자료(종류+제목)는 새로 쌓지 않고
+       같은 칸에 덮어쓰며 버전 번호(v1, v2 …)와 날짜를 기록한다. 내용이 바뀌지 않았으면 버전을 올리지 않는다. */
+    var tt=o.title||o.kind||'자료',cid=String(o.cid);
+    var same=L.filter(function(x){return x.src===o.src&&x.cid===cid&&x.kind===o.kind&&(x.title||x.kind)===tt;}).sort(function(a,b){return b.at-a.at;});
+    if(same[0]&&same[0].sig===s){return Promise.resolve({item:same[0],dup:true});}
+    var pv=same[0],ver=pv?(pv.ver||1)+1:1,now=Date.now(),vers=(pv?(pv.vers||[{v:pv.ver||1,at:pv.at}]):[]).concat([{v:ver,at:now}]).slice(-30);
+    var it={id:pv?pv.id:uid(),src:o.src,cid:cid,cname:o.cname||'',kind:o.kind||'자료',title:tt,at:now,html:o.html,wrap:o.wrap||'',css:ck,sig:s,bg:o.bg||'',ver:ver,vers:vers,made:pv?(pv.made||pv.at):now};
     var p=css?B.cssPut(ck,css):Promise.resolve();
     return p.then(function(){return B.put(it);}).then(function(){
-      var old=same.slice(KEEP-1);
+      /* 예전 방식으로 같은 자료가 여러 개 쌓여 있던 것은 최신 1개(지금 덮어쓴 것)만 남긴다 */
+      var old=same.slice(1);
       return Promise.all(old.map(function(x){return B.del(x.id);}));
     }).then(function(){return {item:it,dup:false};});
   });
@@ -80,7 +85,7 @@ function docOf(it){
     return '<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc((it.cname||'고객')+'님 '+it.title)+'</title>'+
       '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">'+
       '<style>'+css+'\nbody{background:'+(it.bg||'#eef1f6')+';padding:20px;margin:0}.arc-stamp{max-width:960px;margin:0 auto 12px;font:13px/1.5 sans-serif;color:#5c6b72}.no-print,.pp-notewrap button,.pp-range{pointer-events:none}@media print{.arc-stamp{display:none}body{padding:0;background:#fff}}</style></head><body>'+
-      '<div class="arc-stamp">보관본 · '+esc(new Date(it.at).toLocaleString('ko-KR'))+' · '+esc(it.src==='adv'?'AI보장분석 고급형':'AI보장분석 기본형')+' — 숫자는 보관한 때 기준입니다</div>'+
+      '<div class="arc-stamp">보관본 v'+(it.ver||1)+' · '+esc(new Date(it.at).toLocaleString('ko-KR'))+' · '+esc(it.src==='adv'?'AI보장분석 고급형':'AI보장분석 기본형')+' — 숫자는 보관한 때 기준입니다</div>'+
       '<div class="'+esc(it.wrap)+'">'+it.html+'</div></body></html>';
   });
 }
@@ -119,7 +124,7 @@ function mountBox(el,toast){
     '<input class="in" id="arcQ" type="search" placeholder="고객 이름 검색" style="max-width:220px" aria-label="고객 이름 검색" autocomplete="off">'+
     '<button class="btn sm" data-arcsrc="">전체</button><button class="btn sm ghost" data-arcsrc="basic">기본형</button><button class="btn sm ghost" data-arcsrc="adv">고급형</button>'+
     '<span class="sp" style="flex:1"></span><span class="note" id="arcCnt"></span></div>'+
-    '<p class="note" style="margin:8px 0 0">리포트·제안서 화면에서 <b>「자료함에 보관」</b>을 누를 때만 그때 모습이 여기에 남습니다(인쇄·PDF·PPT 저장은 다운로드 폴더에만 저장). 고객·종류마다 최근 '+KEEP+'개까지 보관하고, 이 기기에만 있습니다(다른 PC로 옮기려면 「내 정보 · 자료 보관」의 저장 파일에 함께 들어갑니다).</p></div>'+
+    '<p class="note" style="margin:8px 0 0">리포트·제안서를 <b>인쇄·PDF·PPT 저장</b>하거나, AI 분석 결과가 나오거나, <b>「자료함에 보관」</b>을 누르면 그때 모습이 여기에 저장됩니다. <b>같은 고객·같은 자료는 새로 쌓지 않고 덮어쓰며 버전(v1, v2 …)과 날짜를 기록</b>합니다. 고객·종류마다 최근 '+KEEP+'개까지 보관하고, 이 기기에만 있습니다(다른 PC로 옮기려면 「내 정보 · 자료 보관」의 저장 파일에 함께 들어갑니다).</p></div>'+
     '<div id="arcList"></div>';
   var qi=el.querySelector('#arcQ'),cntEl=el.querySelector('#arcCnt'),out=el.querySelector('#arcList');
   var seq=0;
@@ -140,9 +145,10 @@ function mountBox(el,toast){
       }
       order.forEach(function(k){var g=G[k];
         h+='<div class="panel"><h3>'+esc(g.cname||'(이름 없음)')+'님 <span class="pill '+(g.src==='adv'?'new':'')+'">'+(g.src==='adv'?'고급형':'기본형')+'</span><span class="note">보관본 '+g.items.length+'개</span></h3>'+
-          '<div class="tbl"><table><thead><tr><th>보관한 때</th><th>자료</th><th class="r">열기</th></tr></thead><tbody>'+
+          '<div class="tbl"><table><thead><tr><th>마지막 저장</th><th>자료</th><th>버전 기록</th><th class="r">열기</th></tr></thead><tbody>'+
           g.items.map(function(x,i){var latest=!g.items.slice(0,i).some(function(y){return y.kind===x.kind;});
-            return '<tr><td>'+esc(new Date(x.at).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</td><td><b>'+esc(x.title)+'</b>'+(latest?' <span class="pill ok">최신</span>':' <span class="note">이전</span>')+'</td>'+
+            return '<tr><td>'+esc(new Date(x.at).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</td><td><b>'+esc(x.title)+'</b> <span class="pill ok">v'+(x.ver||1)+'</span>'+(latest?'':' <span class="note">이전</span>')+'</td>'+
+              '<td class="note" style="font-size:.8rem;line-height:1.5">'+(x.vers||[]).slice(-4).reverse().map(function(z){var t=new Date(z.at);return 'v'+z.v+' · '+t.getFullYear()+'.'+String(t.getMonth()+1).padStart(2,'0')+'.'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}).join('<br>')+((x.vers||[]).length>4?'<br>…':'')+'</td>'+
               '<td class="r" style="white-space:nowrap"><button class="btn sm" data-arcopen="'+esc(x.id)+'">보기·인쇄</button> <button class="btn sm ghost" data-arcdel="'+esc(x.id)+'" title="이 보관본 지우기">삭제</button></td></tr>';}).join('')+
           '</tbody></table></div></div>';
       });

@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.15">
+<meta name="kif-build" content="2026-11-30.16">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1454,7 +1454,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   window.addEventListener('beforeunload',function(e){if(names().length||KS.busy){e.preventDefault();e.returnValue='';return '';}});
 })();
 </script>
-<script src="archive.js?v=20261130a"></script>
+<script src="archive.js?v=20261130b"></script>
 <script src="ai-connect.js?v=20261109a"></script>
 <script src="policy.js?v=20261109a"></script>
 <script src="scriptlib.js?v=20261130b"></script>
@@ -4893,8 +4893,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var gd=document.getElementById('aiGuide');if(gd)gd.addEventListener('toggle',function(){st.gOpen=gd.open;});
     var wa=document.getElementById('wzAdv');if(wa)wa.addEventListener('toggle',function(){st.advOpen=wa.open;});
     var wm=document.getElementById('wzMore');if(wm)wm.addEventListener('toggle',function(){st.wzOpen=wm.open;});
-    /* v8.4 (2026-11-30 사용자 결정 「자동 보관 끄기」): 인쇄·PDF·PPT·HTML·AI 결과는 내 자료함에 자동으로 넣지 않는다. 「자료함에 보관」을 누를 때만 보관 */
-    st.arcNext=0;
+    if(st.arcNext&&c&&(st.step===3||st.step===4)){st.arcNext=0;arcBasic(c,true);}
   }
   /* 마법사형 진행 막대 (v6.7, 2026-11-24): 1차·2차 상담을 한 걸음씩. 단계 탭·안내서는 「전체 단계」 안에 접어 둔다 */
   var WZ1=[[1,'고객 정보','고객 이름·생년월일·성별을 적고 맨 아래 「저장하고 다음」을 누르세요.'],[2,'기존 계약','증권·보장분석표를 올리면 AI가 읽습니다. 계약을 하나씩 펼쳐 숫자를 대조하고 「확인 완료」 → 맨 아래 「저장하고 다음」.'],[9,'상담 관점','이번 상담에서 강조할 관점을 고르고 「다음」을 누르세요. 샘플은 자동으로 맡겨집니다(바꾸려면 「고급 설정」).'],[3,'분석 출력','「보장분석 실행」 후 리포트·분석표를 확인하고 인쇄·PDF·PPT·엑셀로 저장합니다. 끝나면 2차 상담으로 넘어갑니다.']],
@@ -4944,7 +4943,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       '</div><div class="gg"><span>저장·관리</span>상담 기록과 고객별 분석·제안서 찾기</div><div class="gc">'+
       card('📝','상담 기록 확인','왼쪽 고객 이름을 누르면 <b>① 고객 정보</b> 화면 맨 아래 <b>「⑤ 상담 기록」</b>에 최초 상담·2차·3차… 순서로 쌓입니다. 「전체 고객 목록」 표에서 고객마다 <b>상담 기록 건수·최근 상담일</b>을 한눈에 봅니다.','상담 일시와 내용을 적고 「기록 추가」. 「저장」만 눌러도 적어 둔 내용이 기록으로 남습니다.',1)+
       card('↻','작업 이어서 하기','입력한 고객 정보·계약·옵션·분석 결과는 고객 목록에 자동 저장됩니다. 다음에 고객 이름만 누르면 하던 단계부터 이어서 할 수 있고, 위 단계 탭의 ✓가 끝낸 단계를 보여 줍니다.','이름 검색 칸으로 고객을 빨리 찾을 수 있습니다.',0)+
-      card('📂','지난 분석본·제안서 (내 자료함)','PDF·PPT·「자료함에 보관」을 누르면 그때 화면이 <b>「내 자료함」</b>에 날짜별로 남습니다(고객별·종류별 최근 5개). 각 단계 위쪽 「📂 지난 분석본」 목록에서도 바로 열 수 있습니다.','','arcbox')+
+      card('📂','지난 분석본·제안서 (내 자료함)','PDF·PPT·인쇄를 하거나 「자료함에 보관」을 누르면 그때 화면이 <b>「내 자료함」</b>에 날짜별로 남습니다(고객별·종류별 최근 5개). 각 단계 위쪽 「📂 지난 분석본」 목록에서도 바로 열 수 있습니다.','','arcbox')+
       card('⬇','저장한 파일','PDF·PPT·엑셀은 PC·휴대폰의 <b>다운로드 폴더</b>에 저장됩니다. 카카오톡 대화방에서 파일로 첨부해 고객에게 보내면 됩니다.','파일 이름에 고객 이름과 날짜가 붙습니다.',null)+
       card('💾','백업·다른 기기로 옮기기','고객 자료와 자료함은 <b>지금 쓰는 기기의 브라우저</b>에만 저장됩니다. <b>「내 정보 · 자료 보관」 → 「고객 자료 보관」</b>에서 파일 한 개로 저장해 두고, 다른 기기에서 그 파일을 불러오면 그대로 옮겨집니다.','브라우저 기록(쿠키·사이트 데이터)을 지우면 자료가 사라지니, 자주 파일로 보관하세요.','me')+
       '</div></div></details>';
@@ -6562,8 +6561,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     KIFARC.list().then(function(L){
       L=L.filter(function(x){return x.src==='basic'&&x.cid===String(c.id);});
       var d=function(t){var x=new Date(t);return (x.getMonth()+1)+'/'+x.getDate()+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');};
-      var o=L.length?'<option value="">📂 지난 분석본 '+L.length+'개 — 골라서 보기</option>'+L.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(d(x.at)+' · '+x.title)+'</option>';}).join('')+'<option value="__box">→ 내 자료함 전체 보기</option>'
-        :'<option value="">📂 이 고객의 지난 분석본 없음 (「자료함에 보관」을 누를 때만 남습니다)</option>';
+      var o=L.length?'<option value="">📂 지난 분석본 '+L.length+'개 — 골라서 보기</option>'+L.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(d(x.at)+' · v'+(x.ver||1)+' · '+x.title)+'</option>';}).join('')+'<option value="__box">→ 내 자료함 전체 보기</option>'
+        :'<option value="">📂 이 고객의 지난 분석본 없음 (인쇄·PDF·「자료함에 보관」 때 남습니다)</option>';
       Array.prototype.forEach.call(S,function(sel){sel.innerHTML=o;sel.disabled=!L.length;
         sel.onchange=function(){var v=sel.value;sel.value='';if(!v)return;
           if(v==='__box'){var g=document.querySelector('[data-go="arcbox"]');if(g)g.click();return;}
@@ -6573,8 +6572,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function arcBasic(c,say){
     var el=document.getElementById('rpt');if(!el||!c||!window.KIFARC||(st.step!==3&&st.step!==4))return;
     var o=opt(c),kind=(st.step===3?'1단계 기계약 ':'2단계 Before/After ')+(rvScr()?'설명 스크립트':rvSheet()?'분석표':st.step===3?'분석 리포트':'제안서');
-    KIFARC.add({src:'basic',cid:c.id,cname:c.name,kind:kind,title:kind+(o&&o.title?' · '+o.title:''),html:el.innerHTML,wrap:'rpt',css:rptCss()})
-      .then(function(r){arcPick(c);if(say&&r)toast(r.dup?'자료함의 최신 보관본과 같아 시간만 고쳤습니다.':'내 자료함에 보관했습니다.');})
+    var F0=(!rvSheet()&&!rvScr())?curF(c):null;
+    KIFARC.add({src:'basic',cid:c.id,cname:c.name,kind:kind,title:kind+(F0?' · '+F0.name:'')+(o&&o.title?' · '+o.title:''),html:el.innerHTML,wrap:'rpt',css:rptCss()})
+      .then(function(r){arcPick(c);if(r&&r.item)toast(r.dup?'내 자료함: 바뀐 내용이 없어 v'+(r.item.ver||1)+' 그대로입니다.':'내 자료함에 v'+(r.item.ver||1)+'로 저장했습니다'+((r.item.ver||1)>1?' (이전 버전에 덮어씀)':'')+'.');})
       .catch(function(e){if(say)toast('보관하지 못했습니다: '+(e&&e.message||'저장 공간 부족'));});
   }
   function saveHtml(c){
@@ -6884,20 +6884,20 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(a==='saveDocs'||a==='docsNext'||a==='adjNext'){gatherDocs(c);c.contracts.forEach(function(k){k.items.forEach(function(it){if(it.area==='기타')it.area=classify(it.name);});});touch(c);if(a==='docsNext')st.step=9;if(a==='adjNext')st.step=10;render();toast('저장했습니다.');return;}
     if(a==='tpl'){saveTpl();return;}
     if(/^(pdfRpt|pdfSheet|pptRpt|saveXlsx)$/.test(a)&&c&&(st.step===3||st.step===4)){c[st.step===3?'out1':'out2']=1;touch(c);}
-    if(a==='pptRpt'){pptReport(dataC(c),b);return;}
-    if(a==='pdfRpt'){pdfReport(dataC(c),b);return;}
-    if(a==='pdfSheet'){pdfSheet(dataC(c),b);return;}
+    if(a==='pptRpt'){arcBasic(c);pptReport(dataC(c),b);return;}
+    if(a==='pdfRpt'){arcBasic(c);pdfReport(dataC(c),b);return;}
+    if(a==='pdfSheet'){arcBasic(c);pdfSheet(dataC(c),b);return;}
     if(a==='arcSave'){arcBasic(c,true);return;}
     if(a==='aiText'){aiText(c);return;}
     if(a==='ai1'){aiAnalyze1(c);return;}
     if(a==='ai1off'){c.ai1=null;touch(c);render();toast('포털 규칙으로 정리한 기본 결과로 돌렸습니다.');return;}
-    if(a==='print'){printPage();window.print();return;}
+    if(a==='print'){arcBasic(c);printPage();window.print();return;}
     if(a==='rview'){st.rview=b.dataset.v==='sheet'?'sheet':b.dataset.v==='script'?'script':'rpt';if(b.dataset.f)st.rfmt=b.dataset.f;render();return;}
     if(a==='rfmt'){st.rfmt=b.dataset.f;render();return;}
-    if(a==='pdfAll'){pdfAll(dataC(c),b);return;}
+    if(a==='pdfAll'){arcBasic(c);pdfAll(dataC(c),b);return;}
     if(a==='scrCopy'){var se=document.getElementById('rpt'),stx=se?se.innerText:'';var okc=function(){toast('설명 스크립트 글을 복사했습니다. 메모장·카톡에 붙여넣을 수 있습니다.');};
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(stx).then(okc,function(){toast('복사하지 못했습니다. 「출력(인쇄)」을 써 주세요.');});else toast('이 브라우저는 자동 복사를 지원하지 않습니다.');return;}
-    if(a==='saveHtml'){saveHtml(dataC(c));return;}
+    if(a==='saveHtml'){arcBasic(c);saveHtml(dataC(c));return;}
     if(a==='saveXlsx'){saveXlsx(dataC(c),b);return;}
     if(a==='saveOpt'){gatherOpts();save(KEY_O,st.opts);pushOpts();render();toast('옵션을 저장했습니다.');return;}
     if(a==='resetOpt'){st.opts=JSON.parse(JSON.stringify(DEF_OPTS));save(KEY_O,st.opts);pushOpts();render();toast('처음 10가지로 되돌렸습니다.');return;}
