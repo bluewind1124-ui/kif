@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.10">
+<meta name="kif-build" content="2026-11-30.11">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -728,6 +728,7 @@ tr.fx td{background:var(--gold-soft)}
 .ofl{display:grid;gap:10px;margin:6px 0 8px}.ofc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}.ofc.off{opacity:.6}
 .ofp{margin:4px 0 6px;padding-left:1.6em;display:grid;gap:3px}.ofp li{display:flex;align-items:center;gap:4px}.ofp li span{flex:1;font-size:.88rem}.ofp .btn{padding:2px 8px;min-height:0}
 .scr-fp{gap:6px;margin-bottom:8px}
+.sfl{display:grid;gap:8px;margin:8px 0}.sfr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--kgold);background:var(--gold-soft);border-radius:8px;padding:10px 12px}.sfr .sfn{color:var(--kgold);white-space:nowrap}.sfr .sft{flex:1;min-width:160px;font-weight:700}.sfr select{max-width:100%;flex:1 1 240px}
 .slw{container-type:inline-size;width:100%}
 .sl{--u:calc(100cqw / 960);position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#fff;color:#16252E;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;border:1px solid #e1e6e8;box-shadow:var(--shadow);line-height:1.45}
 .sl *{box-sizing:border-box}
@@ -5018,7 +5019,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function smpPanel(c){
     var m=smpMode(c),rec=smpPick(selIds(c),2).map(function(s){return s.id;}),sel=smpIdsOf(c);
     var M=[['auto','맡기기 (자동)','지정하지 않으면 포털이 고른 옵션에 맞는 샘플 후보를 골라 주고, AI가 이 고객에게 가장 맞는 형식을 골라 씁니다.'],
-      ['pick','샘플 직접 고르기','아래에서 고른 샘플의 형식·포맷(구성 순서, 장 제목, 문장 길이)을 기준으로 씁니다. 최대 3개, 먼저 고른 것이 기준(샘플 1)입니다.'],
+      ['pick','샘플 직접 고르기','아래에서 고른 샘플의 형식·포맷(구성 순서, 장 제목, 문장 길이)을 기준으로 씁니다. 최대 3개, <b>고른 샘플마다 출력물이 하나씩 따로</b> 만들어집니다(샘플 1·2·3 각각의 형식으로).'],
       ['none','샘플 사용 안 함','샘플 없이 포털 기본 규칙만으로 씁니다.']];
     var h='<div class="panel" id="smpPanel"><h3>보장분석 샘플 사용 <span class="note">제안서 문장을 쓸 때 AI가 따를 형식</span></h3><div class="optg smpm">'+M.map(function(x){var on=m===x[0];return '<label class="optc'+(on?' on':'')+'"><input type="radio" name="smpMode" value="'+x[0]+'"'+(on?' checked':'')+'><span class="ck" aria-hidden="true">'+(on?'✓':'')+'</span><b>'+x[1]+'</b><span class="d">'+x[2]+'</span></label>';}).join('')+'</div>';
     var L=SMP.filter(function(s){return s.on!==false&&String(s.text||'').trim();});
@@ -5103,7 +5104,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function smpMode(c){var m=c&&(stg2()&&c.smp2?c.smp2.mode:c.smpMode);return m==='pick'||m==='none'?m:'auto';}
   function smpIdsOf(c){return (c&&(stg2()&&c.smp2?c.smp2.ids:c.smpIds))||[];}
   function smpSet(c,mode,ids){if(stg2()){var o=c.smp2||{mode:smpMode(c),ids:smpIdsOf(c).slice()};if(mode!=null)o.mode=mode;if(ids)o.ids=ids;c.smp2=o;}else{if(mode!=null)c.smpMode=mode;if(ids)c.smpIds=ids;}c.optSet=1;}
-  function smpChosen(c){var ids=smpIdsOf(c);return ids.map(function(id){return SMP.filter(function(s){return s.id===id&&s.on!==false&&smpOk(s);})[0];}).filter(Boolean).slice(0,3);}
+  /* v8.0: 샘플별 출력물 — AI를 샘플마다 따로 돌릴 때 그 샘플 하나만 「샘플 1」로 보낸다 */
+  var SMP_ONLY=null;
+  function smpChosen(c){if(SMP_ONLY)return [SMP_ONLY];var ids=smpIdsOf(c);return ids.map(function(id){return SMP.filter(function(s){return s.id===id&&s.on!==false&&smpOk(s);})[0];}).filter(Boolean).slice(0,3);}
   function smpFor(c,stage){var m=smpMode(c);if(m==='none')return [];if(m==='pick'){var L=smpChosen(c);if(L.length)return L;}return smpPick(selIds(c),stage);}
   function smpText(ids,stage,c){
     if(c&&smpMode(c)==='none')return '[보장분석 샘플 없음 — FC가 이 고객은 샘플 없이 쓰기로 했다. 위 규칙만 따라 쉬운 말로 쓴다]';
@@ -5168,10 +5171,15 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(btn)btn.disabled=true;if(note)note.textContent=provName()+'에게 포털 보장분석 규칙과 분석 숫자를 보내는 중…';
     var build=function(){return ana1Head(c)+'\n\n아래 데이터만 근거로 기존 계약의 유리한 부분과 불리한 부분을 정리하라. 분석관점(옵션)의 중심 영역(관점중심=true)을 각 목록의 앞쪽에 두고, 각 항목 설명에 고른 분석관점과 어떻게 이어지는지 한 마디 넣는다. 현재=0(보장 공백)인 영역은 유리한 부분에 절대 쓰지 말고 불리한 부분(공백)으로만 쓴다. 담보 이름과 금액은 「계약」의 담보에 적힌 것만 그대로 쓰고, 없는 담보(예: 암 진단비만 있는데 암 주요치료비·항암 치료비)를 지어내지 마라. 세일즈북·샘플·기사 속 담보와 금액은 이 고객 계약이 아니다. improve(보완 방향)는 「보완근거」마다 하나씩, 「보완근거」 순서(고른 관점 순서)를 그대로 지키고 고른 관점을 하나도 빠뜨리지 마라(암만 말하면 안 된다). 제목은 반드시 [영역]으로 시작: 먼저 이 고객의 지금 계약 상태(지금계약)를 말하고, 이어서 자료핵심(스크립트 자료실·세일즈북 근거)으로 왜 그 담보로 보완하면 좋은지 쓴다(예: 암은 한 번 받는 진단금보다 치료할 때마다 반복해 받는 담보, 실손 축소로 수술비 중요성 커짐). 고객이 이미 그 담보를 가졌다고 쓰지 마라. 샘플이 있으면 그 고객·숫자는 문체 참고용일 뿐 이 고객 분석에 옮겨 쓰지 마라. "포털이먼저찾은" 항목은 참고하되 빠진 것이 있으면 보태고, 틀린 것은 빼라. JSON 하나로만 답하라: '+ANA1_FMT+'\n\n데이터:\n'+JSON.stringify(ana1Data(c).data);};
     try{
-      var IMG=await refImgs(opt(c)),oo={modelTier:'default',smp:smpFor(c,1),smpFn:function(){return smpFor(c,1);},rebuild:build,pkg:{kind:'ai1',cid:c.id,cname:c.name,label:'1단계 기계약 보장분석'}};if(IMG.length)oo.images=IMG;
-      var r=await askJ(build(),oo);
-      if(!ana1Apply(c,r))throw {code:'bad_json'};
-      touch(c);render();toast(provName()+'가 포털 규칙으로 보장분석을 정리했습니다.');
+      var IMG=await refImgs(opt(c)),SL=(smpMode(c)==='pick'&&!isPaste())?smpChosen(c).slice(0,OUTF_MAX):[],runs=SL.length>1?SL:[null],done=0;
+      if(runs[0])c.ai1s={};
+      for(var ri=0;ri<runs.length;ri++){SMP_ONLY=runs[ri];
+        if(runs[ri]&&note)note.textContent=provName()+'가 샘플 '+(ri+1)+'/'+runs.length+' 「'+runs[ri].title+'」 형식으로 쓰는 중…';
+        var oo={modelTier:'default',smp:smpFor(c,1),smpFn:function(){return smpFor(c,1);},rebuild:build,pkg:{kind:'ai1',cid:c.id,cname:c.name,label:'1단계 기계약 보장분석'+(runs[ri]?' · 샘플 '+(ri+1):'')}};if(IMG.length)oo.images=IMG;
+        try{var r=await askJ(build(),oo);if(ana1Apply(c,r)){done++;if(runs[ri]){c.ai1._smp=runs[ri].id;c.ai1s[runs[ri].id]=c.ai1;}}else if(!runs[ri])throw {code:'bad_json'};}
+        catch(e1){if(!runs[ri])throw e1;}finally{SMP_ONLY=null;}}
+      if(runs[0]){if(!done)throw {code:'bad_json'};c.ai1=c.ai1s[runs[0].id]||c.ai1;}
+      touch(c);render();toast(runs[0]?provName()+'가 고른 샘플 '+runs.length+'개 중 '+done+'개 형식으로 각각 정리했습니다. 출력 화면 탭에서 샘플별로 보세요.':provName()+'가 포털 규칙으로 보장분석을 정리했습니다.');
     }catch(e){if(note)note.textContent=errMsg(e)+' 규칙으로 정리한 기본 결과를 그대로 씁니다.';if(btn)btn.disabled=false;}
   }
   /* ---- 1단계·2단계 데이터 보기 ----
@@ -5360,7 +5368,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       h+='<tr class="'+(R.focus.indexOf(a)>-1?'fx':'')+'"><td>'+a+'</td><td class="r"><b>'+fmt(vv.old)+'</b></td><td class="r">'+(BASE[a]?fmt(BASE[a]):'—')+'</td><td><span class="pill '+vd[1]+'">'+(!vv.old?'보장 공백':vd[0])+'</span></td></tr>';});
     h+='</tbody></table></div></div>'+itemsPanel(v);
     h+=rptBar(c,'1단계 기계약 보장분석 리포트',o.title)+'<p class="note" id="rptNote">숫자는 분석표에서 계산한 값입니다. 인쇄는 저장한 PDF를 열어서 하면 가장 깔끔합니다.</p></div>';
-    RPTMK=function(F){return fmtReport(1,v,o,R,PC,F);};
+    RPTMK=function(F){var a=smpAi1(v,F);if(a===undefined)return fmtReport(1,v,o,R,PC,F);var vx=Object.assign({},v,{ai1:a});return fmtReport(1,vx,o,R,prosCons(vx,o,R),F);};
     h+=rptBody(c,rvSheet()||rvScr()?'':RPTMK(outCur(c,1)));
     return h+'<div class="ai-act"><button class="btn" data-a="step" data-s="8">2차 상담으로: 제안안 입력 ▸</button></div>';
   }
@@ -5462,7 +5470,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var h='<div class="aiwho"><b>⑨ 제안서 출력·저장</b> — 기존 계약은 이랬는데(Before), 컨설팅 후 조정 계약은 이렇게 됩니다(After). PDF·PPT·엑셀로 저장합니다.</div>'+pickSum(c,10)+rptBar(c,'Before/After 제안서',o.title)+
       '<p class="note" id="rptNote">'+(c.ai&&c.ai.opt===o.id&&c.ai.s2?(c.ai.by?esc(c.ai.by)+'가 ':'AI가 ')+'다듬은 문구입니다. 숫자는 분석표에서 계산한 값입니다.'+aiWarn(c.ai.warn):'기본 문구입니다. 숫자는 분석표에서 계산한 값입니다.')+' 인쇄는 저장한 PDF를 열어서 하면 가장 깔끔합니다.<br>샘플: <b>'+smpSum(c)+'</b> <button class="chkgo" data-a="step" data-s="10">바꾸기 ▸</button></p></div>';
     h+=newsPanel(c,o);
-    RPTMK=function(F){return fmtReport(2,v,o,R,T,F);};
+    RPTMK=function(F){var a=smpAi2(c,o,F);return fmtReport(2,v,o,R,a===undefined?T:(a||defText(v,o,R)),F);};
     h+=rptBody(c,rvSheet()||rvScr()?'':RPTMK(outCur(c,2)));
     return h;
   }
@@ -5744,12 +5752,31 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function outList(stage){return OUTF.filter(function(f){return f.stage===stage&&f.on!==false&&(f.pages||[]).length;});}
   function outIds(c,stage){return (c&&(stage===2?c.outs2:c.outs))||[];}
   /* 고른 출력물(최대 3개). 안 골랐으면 그 차수의 기본(표준) 1개 */
-  function outsOf(c,stage){var A=outList(stage),S=outIds(c,stage).map(function(id){return A.filter(function(f){return f.id===id;})[0];}).filter(Boolean).slice(0,OUTF_MAX);
+  /* v8.0 (2026-11-30 사용자 요청 「샘플 3개를 골랐으면 출력물도 3개」): 샘플 직접 고르기면 고른 샘플마다 출력물 1개.
+     샘플마다 모양(형태)을 하나씩 짝지음 — FC가 고른 것(c.smpFmt) → 관리자가 샘플에 정한 것(s.fmt) → 자동(엑셀=상세형, 글·MD=요약형, PDF·PPT=표준형, 겹치면 안 쓴 형태) */
+  /* 출력물의 샘플에 맞는 AI 답: undefined = 지금 그대로, null = 아직 그 샘플로 쓴 AI 답 없음(포털 규칙 문장) */
+  function smpAi1(v,F){if(!F||!F.smp)return undefined;var m=v.ai1s&&v.ai1s[F.smp];if(m&&m.sig===kSig(v))return m;return F.smpIdx===0?undefined:null;}
+  function smpAi2(c,o,F){if(!F||!F.smp)return undefined;var m=c.ais&&c.ais[F.smp];if(m&&m.opt===o.id&&m.s2)return m;return F.smpIdx===0?undefined:null;}
+  function smpOuts(c,stage){if(smpMode(c)!=='pick')return null;var L=smpChosen(c);if(!L.length)return null;var A=outList(stage);if(!A.length)return null;
+    var my=(c.smpFmt&&c.smpFmt[stage])||{},used=[];
+    return L.slice(0,OUTF_MAX).map(function(sm,i){var by=function(id){return A.filter(function(f){return f.id===id;})[0];};
+      var f=by(my[sm.id])||by(sm.fmt&&sm.fmt[stage]);
+      if(!f){var t=String(sm.type||'').toUpperCase(),want=/XLS|엑셀/.test(t)?'det':/MD|TXT|글/.test(t)?'sum':'std';
+        var pref=A.filter(function(x){return x.id.indexOf(want)>-1||(want==='det'&&/deep/.test(x.id));})[0]||A.filter(function(x){return x.def;})[0]||A[0];
+        f=used.indexOf(pref.id)<0?pref:(A.filter(function(x){return used.indexOf(x.id)<0;})[0]||pref);}
+      used.push(f.id);
+      return Object.assign({},f,{id:f.id+'~'+sm.id,base:f.id,smp:sm.id,smpIdx:i,stitle:sm.title,name:'샘플'+(i+1)+' · '+f.name});});}
+  function outsOf(c,stage){var SO=smpOuts(c,stage);if(SO)return SO;var A=outList(stage),S=outIds(c,stage).map(function(id){return A.filter(function(f){return f.id===id;})[0];}).filter(Boolean).slice(0,OUTF_MAX);
     if(!S.length){var d=A.filter(function(f){return f.def;})[0]||A[0];if(d)S=[d];}return S;}
   function outCur(c,stage){var S=outsOf(c,stage);return S.filter(function(f){return f.id===st.rfmt;})[0]||S[0]||null;}
   function pgName(stage,k){var p=(OUT_PG[stage]||[]).filter(function(x){return x[0]===k;})[0];return p?p[1]:k;}
   /* ③④·⑦⑧ 화면: 출력물 형태 고르기 */
-  function outPanel(c,stage){var A=outList(stage),sel=outsOf(c,stage).map(function(f){return f.id;}),mine=outIds(c,stage).length;
+  function outPanel(c,stage){var SO=smpOuts(c,stage);
+    if(SO){var A2=outList(stage);return '<div class="panel" id="outPanel"><h3>'+(stage===2?'⑧-2':'④-2')+' 출력물 — 고른 샘플마다 1개씩 <span class="note">지금 '+SO.length+'개가 따로 만들어집니다</span></h3>'+
+      '<p class="note">샘플을 직접 골라서 <b>샘플 1·2·3마다 출력물이 하나씩</b> 만들어집니다. 각 출력물의 문장은 그 샘플의 형식(구성 순서·장 제목·문장 길이)을 따라 AI가 따로 쓰고, 모양(장 구성·디자인)은 아래에서 고릅니다. 출력 화면의 「AI 분석」을 누르면 샘플 수만큼 AI가 차례로 씁니다.</p>'+
+      '<div class="sfl">'+SO.map(function(f){return '<div class="sfr th-'+esc(f.theme)+'"><b class="sfn">샘플 '+(f.smpIdx+1)+'</b><span class="sft">'+esc(f.stitle)+'</span><span class="osw" aria-hidden="true"><i></i><i></i><i></i></span><select class="in" data-smpfmt="'+esc(f.smp)+'" aria-label="샘플 '+(f.smpIdx+1)+' 출력물 모양">'+A2.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===f.base?' selected':'')+'>'+esc(x.name)+' — '+x.pages.length+'가지 장 · '+esc(OUT_TH[x.theme]||'')+'</option>';}).join('')+'</select></div>';}).join('')+'</div>'+
+      '<p class="note">샘플을 「맡기기」나 「사용 안 함」으로 바꾸면 아래 「출력물 형태」를 최대 '+OUTF_MAX+'개 직접 고르는 방식이 됩니다.</p></div>';}
+    var A=outList(stage),sel=outsOf(c,stage).map(function(f){return f.id;}),mine=outIds(c,stage).length;
     return '<div class="panel" id="outPanel"><h3>'+(stage===2?'⑧-2':'④-2')+' 출력물 형태 <span class="note">최대 '+OUTF_MAX+'개 · 고른 형태마다 따로 만들어집니다 · 지금 '+sel.length+'개'+(mine?'':' (기본)')+'</span></h3>'+
       '<p class="note">형태마다 <b>장 구성과 디자인이 다릅니다</b>. 2~3개를 고르면 출력 화면에 형태별 탭이 생기고, PDF·PPT도 형태마다 따로 저장됩니다. 샘플(위)은 AI가 쓰는 <b>문장</b>에, 형태(여기)는 출력물 <b>모양</b>에 쓰입니다.</p>'+
       '<div class="optg outg">'+A.map(function(f){var k=sel.indexOf(f.id),on=k>-1;
@@ -6639,6 +6666,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var data={고객:c.name,나이성별:ageSex(c),옵션:o.title,옵션설명:o.desc,중심영역:o.areas.map(function(a){return {영역:a,기존:R.A[a].old,신규:R.A[a].neu,합산:R.A[a].old+R.A[a].neu,기준예시:BASE[a]||null};}),
       월보험료:{Before:vA._B.R0.prem.old,유지기존:R.prem.old,신규:R.prem.neu,After:R.prem.old+R.prem.neu},정리한담보:vA._B.drop.map(function(x){return x.it.name+' '+n(x.it.amt)+'만';}),동시지급:R.scen.length?{기존:R.sOld,신규:R.sNeu}:null,연간반복:(R.ann+R.ann10)?{연간:R.ann,십년한도:R.ann10,누적:R.years}:null,가족력:c.famHx,상담내용:c.memo,
       옵션별:(o.list||[o]).map(function(q){var S=spotInfo(q,R);return {옵션:q.title,보장공백:S.gap,기준미달:S.weak,점검포인트:q.points||[],관련기사:newsTxt(q)};})};
+    var runOne=async function(){
     try{
       var r=await askJ('너는 보험 제안서를 쓰는 FC의 조수다. '+smpLead(c)+(smpMode(c)==='none'?'':'(샘플의 고객·숫자는 옮겨 쓰지 마라)')+'.\n'+aiGuide(selIds(c),2,c)+'\n\n'+OUT2+'\n\nBefore(기존 그대로)와 After(조정한 기존 + 신계약)를 비교하는 관점으로 쓴다. 아래 분석 데이터만 근거로, 옵션 설명에 적힌 방향대로 고객용 제안서 문구를 한국어로 써라. 숫자는 데이터에 있는 값만 쓰고 새 숫자를 만들지 마라(단위: 만원, 보험료는 원). 과장·단정 표현(무조건, 반드시 받습니다 등) 금지. 고른 옵션을 가장 강조한다: 포인트의 절반 이상은 고른 옵션의 중심 영역에 대한 것으로 옵션 순서대로 쓰고(옵션마다 최소 한 개), 결론에도 고른 옵션을 짚어라. 보장공백 영역은 "[보장 공백]"으로 분명히 짚어라. 관련기사는 규칙 8대로만 쓴다. JSON 하나로만 답하라: {"points":["핵심 포인트 4~5개, 각 1~2문장, [키워드]로 시작 가능"],"conclusion":"한 줄 결론 1~2문장"}\n\n데이터:\n'+JSON.stringify(data),{modelTier:'default',smp:smpFor(c,2),pkg:{kind:'ai',cid:c.id,cname:c.name,label:'2단계 제안서 문구'}});
       if(r&&r.points&&r.points.length){var pts=r.points.slice(0,6).map(String),cc2=String(r.conclusion||''),W2=aiCheck(pts.concat([cc2]),JSON.stringify(data)+JSON.stringify(defText(vA,o,R)));
@@ -6646,6 +6674,15 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         c.ai={opt:o.id,s2:1,points:pts,conclusion:cc2,warn:W2,by:provName()};st.arcNext=1;touch(c);render();toast(W2.length?'AI 문구로 바꿨습니다. 화면의 「AI 답 점검」을 확인하세요.':'AI 문구로 바꿨습니다.');return;}
       throw {code:'x'};
     }catch(e){if(note)note.textContent=errMsg(e)+' 기본 문구를 그대로 씁니다.';if(btn)btn.disabled=false;}
+    };
+    /* v8.0: 샘플을 직접 2~3개 골랐으면 샘플마다 따로 써서 c.ais[샘플id]에 둔다 (출력물도 샘플마다 1개) */
+    var SL2=(smpMode(c)==='pick'&&!isPaste())?smpChosen(c).slice(0,OUTF_MAX):[];
+    if(SL2.length<2){await runOne();return;}
+    var ais={},ok2=0;
+    for(var si=0;si<SL2.length;si++){SMP_ONLY=SL2[si];var before=c.ai;
+      try{if(note)note.textContent='AI가 샘플 '+(si+1)+'/'+SL2.length+' 「'+SL2[si].title+'」 형식으로 문구를 쓰는 중…';await runOne();}finally{SMP_ONLY=null;}
+      if(c.ai&&c.ai!==before&&c.ai.s2){c.ai._smp=SL2[si].id;ais[SL2[si].id]=c.ai;ok2++;}}
+    if(ok2){c.ais=ais;c.ai=ais[SL2[0].id]||c.ai;touch(c);render();toast('고른 샘플 '+SL2.length+'개 중 '+ok2+'개 형식으로 제안서 문구를 각각 썼습니다. 탭에서 샘플별로 보세요.');}
   }
 
   /* ---------------- 이벤트 ---------------- */
@@ -6746,6 +6783,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       if(t.dataset.kc!=null){ca.contracts[+t.dataset.kc].cancel=!t.checked;}else{var pr=t.dataset.kd.split(':');ca.contracts[+pr[0]].items[+pr[1]].drop=!t.checked;}
       touch(ca);var yy=window.scrollY;render();window.scrollTo(0,yy);return;}
     if(st.step===1&&/^(smpMode|smpSel|aiOpt)$/.test(t.name||'')){var c1=cust(),lg=document.getElementById('fLog'),lv=lg?lg.value:'';if(lg)lg.value='';if(c1)gatherInfo(c1);setTimeout(function(){var l2=document.getElementById('fLog');if(l2&&lv)l2.value=lv;},0);}
+    if(t.dataset&&t.dataset.smpfmt){var c5=cust();if(!c5)return;var sg5=stg2()?2:1;c5.smpFmt=c5.smpFmt||{};c5.smpFmt[sg5]=c5.smpFmt[sg5]||{};c5.smpFmt[sg5][t.dataset.smpfmt]=t.value;touch(c5);var y5=window.scrollY;render();window.scrollTo(0,y5);return;}
     if(t.name==='outSel'){var c4=cust();if(!c4)return;outToggle(c4,stg2()?2:1,t.value,t.checked);touch(c4);var y4=window.scrollY;render();window.scrollTo(0,y4);return;}
     if(t.name==='smpMode'){var c3=cust();if(!c3)return;smpSet(c3,t.value);if(t.value==='pick'&&!smpIdsOf(c3).length)smpSet(c3,null,smpPick(selIds(c3),2).slice(0,1).map(function(s){return s.id;}));touch(c3);var y3=window.scrollY;render();window.scrollTo(0,y3);return;}
     if(t.name==='smpSel'){var c4=cust();if(!c4)return;var si=smpIdsOf(c4).filter(function(id){return SMP.some(function(s){return s.id===id;});}),j=si.indexOf(t.value);
