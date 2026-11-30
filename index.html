@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.6">
+<meta name="kif-build" content="2026-11-30.7">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4304,6 +4304,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var other=fileNames(f.name).filter(function(x){return !sameName(x,c.name);})[0];
       if(other){if(!f.warn)f.warn='자료 속 이름('+other+')이 이 고객('+c.name+')과 다릅니다. 이 고객 자료가 맞는지 확인하세요.';(c.contracts||[]).forEach(function(k){if(k.src===f.id&&!k.nameWarn)k.nameWarn=other;});}});
     slimInfo(c);
+    if(syncK(c))c._mig=1;
     /* v7.2: 예전 분류 오류 한 번만 바로잡기 — 「비급여 표적항암」 등 정액 담보가 실손으로, 「…장해」가 기타로 들어간 것 */
     if(!c._area72){(c.contracts||[]).forEach(function(k){(k.items||[]).forEach(function(it){var nm=String(it.name||'');
       if(it.area==='실손의료비'&&/비급여/.test(nm)&&!/실손/.test(nm)&&/항암|표적|약물|방사선|수술|진단|치료비|일당/.test(nm))it.area=classify(nm);
@@ -5813,7 +5814,12 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function isSide(x){return x===5||x===6;}
   function gather(){var c=cust();if(st.step===5){gatherOpts();return;}if(!c)return;if(st.step===1)gatherInfo(c);if(st.step===2||st.step===8)gatherDocs(c);}
-  function touch(c){c.updated=today();c.ts=Date.now();persist();pushC(c);}
+  /* v7.6 (2026-11-30 사용자: 「기존계약 자료를 수정·삭제·추가하면 거기에 맞춰 연동」): 첨부 자료가 지워진 계약과
+     보험사·상품·담보가 모두 빈 계약은 확인표·분석에서 자동으로 지운다. 직접 입력한 계약(src 없음)은 내용이 있으면 남긴다 */
+  function syncK(c){if(!c||!Array.isArray(c.contracts))return 0;var F={};(c.files||[]).forEach(function(f){F[f.id]=1;});var n0=c.contracts.length;
+    c.contracts=c.contracts.filter(function(k){if(k.src&&!F[k.src])return false;var it=(k.items||[]).filter(function(i){return String(i.name||'').trim()||n(i.amt);});if(/^(보험사|보험회사|회사명?|상품명?|피보험자|구분)$/.test(String(k.insurer||'').replace(/\s/g,''))&&!String(k.product||'').trim())return false;return !!(String(k.insurer||'').trim()||String(k.product||'').trim()||it.length);});
+    return n0-c.contracts.length;}
+  function touch(c){syncK(c);c.updated=today();c.ts=Date.now();persist();pushC(c);}
 
   /* ---------------- 파일 읽기 ---------------- */
   function hdr(v){return String(v==null?'':v).replace(/\s/g,'');}
@@ -6076,7 +6082,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
     var queue=isPaste(),q=0;
     for(var i=0;i<files.length;i++){
-      var f=files[i],rec={id:uid(),kind:kind,name:f.name,size:f.size,type:(f.name.split('.').pop()||'').toLowerCase(),at:nowStr(),read:''};c.files.push(rec);MEM[rec.id]=f;
+      var f=files[i],rec={id:uid(),kind:kind,name:f.name,size:f.size,type:(f.name.split('.').pop()||'').toLowerCase(),at:nowStr(),read:''};
+      /* 같은 이름 자료를 다시 올리면 예전 자료와 거기서 읽은 계약을 지우고 새로 읽는다(덮어쓰기) */
+      var same=c.files.filter(function(x){return x.kind===kind&&x.name===f.name;}).map(function(x){return x.id;});
+      if(same.length){c.files=c.files.filter(function(x){return same.indexOf(x.id)<0;});c.contracts=c.contracts.filter(function(k){return same.indexOf(k.src)<0;});same.forEach(function(id){delete MEM[id];});}
+      c.files.push(rec);MEM[rec.id]=f;
       /* 복사·붙여넣기 방식: AI 창을 파일마다 띄우지 않고, 다 올린 뒤 'AI에게 읽히기'로 한 번에 읽힌다 (엑셀 양식은 바로 읽음) */
       if(queue){
         if(/xlsx|xls|csv/.test(rec.type)&&window.XLSX){try{var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),res=parseWB(wb,kind);if(res.contracts.length){var mx=res.contracts.some(function(k){return k.kind==='신규';})&&res.contracts.some(function(k){return k.kind!=='신규';});addParsed(c,res.contracts,rec,'엑셀 읽기 완료('+res.how+')',kind,false,mx);continue;}}catch(e){}}
