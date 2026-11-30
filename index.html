@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.5">
+<meta name="kif-build" content="2026-11-30.6">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4327,7 +4327,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(/항암|표적|중입자|양성자/.test(t))return '항암 치료비';
     if(/뇌|심장|심근|허혈|부정맥/.test(t)&&/진단/.test(t))return '뇌·심장 진단비';
     if(/암/.test(t)&&/진단/.test(t)||/생검/.test(t))return '암 진단비';
-    if(/수술/.test(t))return '수술비';
+    if(/수술|이식술/.test(t))return '수술비';
     if(/입원|격리실|일당/.test(t))return '입원·격리실';
     if(/사망|후유장해/.test(t))return '사망·후유장해';
     if(sec){for(var i=0;i<AREAS.length;i++){var a=AREAS[i].split('·')[0].replace(/ /g,'');if(s.replace(/ /g,'').indexOf(a)>-1)return AREAS[i];}}
@@ -4380,10 +4380,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
      담보는 종류·지급 조건이 달라 한 영역으로 합치면 의미가 없다. 화면·출력물은 영역마다 담보를 하나씩(담보명·금액) 나열한다.
      권장 기준 판정만은 그 영역에서 가장 큰 담보 1개로 한다(이름이 같은 담보가 여러 계약에 있으면 둘 다 받으므로 더함).
      실손은 가장 큰 한도 1개. 같은 계약이 두 번 읽혔거나 한 계약 안 똑같은 담보는 한 번만. 원래 단순 합계는 A[a].oldSum */
-  var REP_RULE='영역 안 담보는 합치지 않고 담보별로 표시 · 판정은 그 영역에서 가장 큰 담보 1개 기준(같은 담보가 여러 계약에 있으면 더함) · 중복으로 읽힌 담보 제외';
+  var REP_RULE='영역 안 담보는 합치지 않고 담보별로 표시 · 판정은 그 영역에서 가장 큰 담보 1개 기준(같은 담보가 여러 계약에 있으면 회사별로 표시하고 금액은 더함) · 중복으로 읽힌 담보 제외';
   function nmKey(t){return String(t||'').replace(/\s/g,'');}
   /* 영역 안 담보를 이름별로 묶음(여러 계약의 같은 담보는 금액을 더하고 건수 표시) */
-  function mergeNm(list){var M={},o=[];list.forEach(function(it){var k=nmKey(it.name)||String(it.name);if(!M[k]){M[k]={name:it.name,amt:0,n:0,cycle:it.cycle||'',ty:tyOf(it)};o.push(M[k]);}M[k].amt+=n(it.amt);M[k].n++;});return o;}
+  function mergeNm(list){var M={},o=[];list.forEach(function(it){var k=nmKey(it.name)||String(it.name);if(!M[k]){M[k]={name:it.name,amt:0,n:0,cycle:it.cycle||'',ty:tyOf(it),parts:[]};o.push(M[k]);}M[k].amt+=n(it.amt);M[k].n++;M[k].parts.push([insShort(it._ins),n(it.amt)]);});return o;}
+  function insShort(t){t=String(t||'').replace(/\s|\(.*?\)/g,'').replace(/(손해보험|화재해상보험|화재보험|해상화재|화재|해상|생명보험|생명|손보)$/,'');return t.slice(0,4);}
   function repAmt(a,list){
     if(!list.length)return 0;
     if(a==='실손의료비'||a==='납입면제')return list.reduce(function(m,it){return Math.max(m,n(it.amt));},0);
@@ -5539,12 +5540,12 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     cks.forEach(function(ch,i){h+=slide(i?'':'APPENDIX','담보별 비교 — 기존 · 신규'+(cks.length>1?' ('+(i+1)+'/'+cks.length+')':''),'','<table class="kt2 xs"><thead><tr><th style="width:13%">보장영역</th><th>기존 담보 (만원)</th><th>신규 담보 (만원)</th><th style="width:10%">판정</th></tr></thead><tbody>'+ch.join('')+'</tbody></table>',i===cks.length-1?esc(REP_RULE)+' · 담보 전체 목록은 분석표(엑셀·PDF)':'');});
     return h;
   }
-  function cutNm(t){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>20?t.slice(0,19)+'…':t;}
+  function cutNm(t){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>28?t.slice(0,27)+'…':t;}
   /* 영역 안 담보를 금액 큰 순으로 몇 개만 (중복으로 빠진 담보는 뺌) */
   /* 영역 안 담보를 담보별로 「담보명 금액」 짧게 나열 (같은 이름은 묶고 건수 표시, 금액 큰 순) */
   function itemChips(list,a,k){var L=mergeNm(list.filter(function(it){return it.area===a&&!it._dup;})).sort(function(x,y){return y.amt-x.amt;});if(!L.length)return '—';
     var S=k&&L.length>k?L.slice(0,k):L;
-    return '<span class="ich">'+S.map(function(x){return '<i>'+esc(cutNm(x.name))+' <b>'+fmt(x.amt)+'</b>'+(x.n>1?'<small>×'+x.n+'건</small>':'')+'</i>';}).join('')+(S.length<L.length?'<i class="more">외 '+(L.length-S.length)+'개</i>':'')+'</span>';}
+    return '<span class="ich">'+S.map(function(x){return '<i>'+esc(cutNm(x.name))+' '+(x.n>1?x.parts.map(function(q){return '<small>'+esc(q[0])+'</small> <b>'+fmt(q[1])+'</b>';}).join(' / '):'<b>'+fmt(x.amt)+'</b>')+'</i>';}).join('')+(S.length<L.length?'<i class="more">외 '+(L.length-S.length)+'개</i>':'')+'</span>';}
   /* ---- 1단계 기계약 보장분석 리포트: 2단계 제안서와 같은 16:9 틀 ---- */
   function report1Html(c,o,R,PC){
     var K=useK(c),mO=K.length>1,d=today().replace(/-/g,'.'),no=0,pg=0;
@@ -5833,6 +5834,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var out=[],raw=typeof v==='number'?String(v):String(v||'').replace(/\s+/g,' ').trim();if(!raw)return out;
     var parts=typeof v==='number'?[raw]:raw.split(/\s*\/\s*/).filter(Boolean);
     parts.forEach(function(p,i){
+      /* v7.5: 「교통상해 1,000 X 장해율」처럼 금액 뒤에 「X 장해율」이 붙은 칸도 이름·금액으로 읽는다 */
+      var mx=p.match(/^(.*?[가-힣A-Za-z)])\s*(\d[\d,\.]*\s*(?:억|천만|만)?)\s*원?\s*([xX×]\s*\S.*)$/);
+      if(mx&&/[가-힣A-Za-z]/.test(mx[1])){out.push({name:label+' · '+mx[1].trim()+' ('+mx[3].replace(/^[xX×]\s*/,'× ').trim()+')',amt:mxAmt(mx[2]),src:p});return;}
       var m=p.match(/^(.*?[가-힣A-Za-z)][^\d]*?)\s*(\d[\d,\.]*\s*(?:억|천만|만)?)\s*(?:원)?$/);
       if(parts.length>1&&m&&/[가-힣A-Za-z]/.test(m[1])&&!/^[xX×+]/.test(m[1].trim()))out.push({name:label+' · '+m[1].trim(),amt:mxAmt(m[2]),src:p});
       else{var a=mxAmt(p),pure=/^[\d,\.]+\s*(억|천만|만)?$/.test(p);out.push({name:label+(pure?(parts.length>1?' ('+(i+1)+')':''):' ('+p+')'),amt:a,src:p});}
@@ -5843,7 +5847,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var out=[];
     for(var s=0;s<wb.SheetNames.length;s++){
       var ws=wb.Sheets[wb.SheetNames[s]],rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
-      (ws['!merges']||[]).forEach(function(m){var v=(rows[m.s.r]||[])[m.s.c];if(v===''||v==null)return;for(var r=m.s.r;r<=m.e.r;r++)for(var c=m.s.c;c<=m.e.c;c++){if(r===m.s.r&&c===m.s.c)continue;if(!rows[r])rows[r]=[];rows[r][c]={m:v};}});
+      /* v7.5: 시트가 A1이 아닌 곳(예: B2)에서 시작하면 rows 번호와 병합칸 번호가 어긋나 담보 이름이 한 줄씩 밀렸다 → 시작 위치만큼 빼서 맞춘다 */
+      var R0=ws['!ref']?XLSX.utils.decode_range(ws['!ref']).s:{r:0,c:0};
+      (ws['!merges']||[]).forEach(function(m0){var m={s:{r:m0.s.r-R0.r,c:m0.s.c-R0.c},e:{r:m0.e.r-R0.r,c:m0.e.c-R0.c}};var v=(rows[m.s.r]||[])[m.s.c];if(v===''||v==null)return;for(var r=m.s.r;r<=m.e.r;r++)for(var c=m.s.c;c<=m.e.c;c++){if(r<0||c<0||r===m.s.r&&c===m.s.c)continue;if(!rows[r])rows[r]=[];rows[r][c]={m:v};}});
       var V=function(r,c){var x=(rows[r]||[])[c];return x&&typeof x==='object'&&'m' in x?x.m:x;},own=function(r,c){var x=(rows[r]||[])[c];return x&&typeof x==='object'?'':x;};
       var hr=-1;for(var r0=0;r0<Math.min(rows.length,12)&&hr<0;r0++){if((rows[r0]||[]).filter(function(x){return hdr(x)==='보장분석';}).length)hr=r0;}
       if(hr<0)continue;
