@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.11">
+<meta name="kif-build" content="2026-11-30.12">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4439,6 +4439,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         var dk=dupKey(it);if(!k.dupOk&&dk.charAt(0)!=='|'&&seenI[dk]){cp._dup=1;dupI++;return;}seenI[dk]=1;(repL[w][a]=repL[w][a]||[]).push(cp);});
     });
     AREAS.forEach(function(a){var o=repL.old[a]||[],nn=repL.neu[a]||[];A[a].old=repAmt(a,o);A[a].neu=nn.length?Math.max(0,repAmt(a,o.concat(nn))-A[a].old):0;});
+    /* 수술비 규칙(2026-11-30 사용자): 종별 수술비(1~5종)·질병별 수술비 중 하나라도 없으면 금액과 상관없이 「부족」 */
+    var so=repL.old['수술비']||[],sn=repL.neu['수술비']||[];A['수술비'].mOld=surgMiss(so);A['수술비'].mAll=surgMiss(so.concat(sn));
     var focus=opt?opt.areas:[];
     /* 동시 지급 시나리오: 단계별로 기존·신규에서 가장 큰 담보 1개씩 (가정) */
     var STG=[['① 진단 확정',/진단/],['② 수술',/수술/],['③ 중환자실 입원',/중환자실/],['④ 약물 치료',/약물/],['⑤ 방사선 치료',/방사선/],['⑥ 혈전용해 치료',/혈전/]];
@@ -4464,7 +4466,12 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var years=[1,2,3,5,10].map(function(y){return [y,ann*y,ann*y+ann10*Math.min(y,10),oneOld];});
     return {dupK:dupK,dupI:dupI,A:A,prem:prem,cnt:cnt,focus:focus,scen:scen,sOld:sOld,sNeu:sNeu,ann:ann,ann10:ann10,years:years,annItems:annItems,old:old,neu:neu};
   }
-  function verdict(a,v){var b=BASE[a];var t=v.old+v.neu;if(!b)return (t||v.oldN||v.neuN)?['있음','ok']:['없음','muted'];if(t>=b)return v.neu&&v.old<b?['보강 후 충분','ok']:['충분','ok'];return t?['부족','warn']:['없음','warn'];}
+  var SURG_JONG=/[1-5]\s*[~\-–]\s*[1-5]\s*종|[1-5]\s*종\s*수술|종\s*수술/,SURG_DIS=/\d+\s*대\s*(질병|질환)|N\s*대|질병\s*수술|질환\s*수술|대질병/i;
+  function surgMiss(L){var m=[],K=function(it){return String(it.name||'').replace(/\s/g,'');};
+    if(!L.some(function(it){return SURG_JONG.test(K(it))&&n(it.amt);}))m.push('종별 수술비(1~5종)');
+    if(!L.some(function(it){var x=K(it);return !SURG_JONG.test(x)&&/(\d+|N)대(질병|질환)|질병수술|질환수술|대질병/i.test(x)&&n(it.amt);}))m.push('질병별 수술비');return m;}
+  function surgM(v){var m=v.neu?v.mAll:v.mOld;return Array.isArray(m)?m:[];}
+  function verdict(a,v){var b=BASE[a];var t=v.old+v.neu;if(a==='수술비'&&t&&surgM(v).length)return ['부족','warn'];if(!b)return (t||v.oldN||v.neuN)?['있음','ok']:['없음','muted'];if(t>=b)return v.neu&&v.old<b?['보강 후 충분','ok']:['충분','ok'];return t?['부족','warn']:['없음','warn'];}
   function histCheck(c){
     var t=new Date(),out=[];
     (c.history||[]).forEach(function(h){
@@ -5081,6 +5088,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     '세일즈북·스크립트 자료실·샘플·기사는 설명과 문체 참고용이다. 그 안의 담보와 금액을 이 고객의 가입 내용으로 쓰지 않는다.',
     '기존계약 자료를 지우거나 같은 이름으로 다시 올리면 계약·담보 확인표도 그대로 따라 바뀐다. 지운 자료에서 남은 계약·빈 계약은 자동 삭제. [P]',
     '보완 방향은 모든 보장 영역에 대해, 먼저 이 고객의 지금 계약 상태를 말하고 스크립트 자료실(세일즈북·기사) 근거로 어떤 담보로 보완하면 좋은지 쓴다(예: 암은 1회 진단금보다 치료마다 반복 지급, 실손 축소로 수술비 중요성 증가). 자료실에 없는 영역은 포털 기본 안내를 쓴다. [P: 영역별 자동 생성]',
+    '수술비는 종별 수술비(1~5종)나 질병별 수술비(N대·119대 질병수술비 등) 중 하나라도 없으면 금액이 기준 이상이어도 「충분」이 아니라 「부족」으로 판정한다. [P]',
     '「비급여 표적항암」처럼 정해진 금액을 주는 담보는 실손의료비가 아니다. 「…장해」는 사망·후유장해로 분류한다. [P]'];
   function progRulesTxt(){return '[프로그램 고정 규칙 — 반드시 지킨다]\n'+PROG_RULES.map(function(r,i){return (i+1)+'. '+r.replace(/\s*\[P[^\]]*\]/,'');}).join('\n');}
   function progRulesHtml(){return '<ol class="prgl">'+PROG_RULES.map(function(r){var m=r.match(/\[P(?::\s*([^\]]*))?\]/);return '<li>'+esc(r.replace(/\s*\[P[^\]]*\]/,''))+(m?' <span class="pill ok" title="AI 답과 상관없이 프로그램이 직접 지킵니다">자동'+(m[1]?' · '+esc(m[1]):'')+'</span>':'')+'</li>';}).join('')+'</ol>';}
@@ -5224,7 +5232,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     AREAS.forEach(function(a){var x=R.A[a];add(x.old);add(x.oldSum);mergeNm(byA[a]||[]).forEach(function(m){add(m.amt);});});
     var nw=(o.list||[o]).map(function(q){return newsTxt(q)||'';}).join(' ').replace(/(\d),(?=\d{3})/g,'$1');
     return (L||[]).filter(function(x){var t=String(x[0])+' '+String(x[1]||''),a=pcArea(x[0]);
-      if(isPro&&a&&!R.A[a].oldN)return false;
+      if(isPro&&a&&!R.A[a].oldN)return false;if(isPro&&a==='수술비'&&surgM(R.A[a]).length)return false;
       var base=/기준|권장|부족|모자/.test(t),bad=false;
       t.replace(/(\d),(?=\d{3})/g,'$1').replace(/(\d+(?:\.\d+)?)\s*만\s*원/g,function(_,d){var q=Math.round(+d);
         if(ok[q]||nw.indexOf(d)>-1)return _;if(base&&AREAS.some(function(a2){return BASE[a2]&&(BASE[a2]===q||BASE[a2]-R.A[a2].old===q);}))return _;bad=true;return _;});
@@ -5283,7 +5291,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var P=[],C=[],K=useK(v),all=[];K.forEach(function(k){(k.items||[]).forEach(function(it){all.push({it:it,k:k});});});
     function nm(L){return L.slice(0,3).map(function(x){return shortNm(x.it.name);}).join(', ')+(L.length>3?' 외 '+(L.length-3)+'개':'');}
     AREAS.forEach(function(a){var t=R.A[a].old,b=BASE[a];if(a==='기타')return;
-      if(b&&t>=b)P.push(['['+a+'] 권장 기준 이상',fmt(t)+'만원 보유 (기준 예시 '+fmt(b)+'만원)']);
+      if(b&&t>=b&&!(a==='수술비'&&surgM(R.A[a]).length))P.push(['['+a+'] 권장 기준 이상',fmt(t)+'만원 보유 (기준 예시 '+fmt(b)+'만원)']);
+      else if(a==='수술비'&&t&&surgM(R.A[a]).length)C.push(['[수술비] '+surgM(R.A[a]).join('·')+' 없음','지금 수술비는 '+fmt(t)+'만원 있지만 '+surgM(R.A[a]).join('·')+'가 없어 「부족」으로 봅니다 — 수술 종류·질병마다 따로 받는 담보 확인']);
       else if(b&&t)C.push(['['+a+'] 권장 기준보다 부족',fmt(t)+'만원 / 기준 예시 '+fmt(b)+'만원 — '+fmt(b-t)+'만원 모자람']);
       else if(!t&&(o.areas.indexOf(a)>-1||/암 진단비|뇌·심장 진단비|실손의료비|수술비/.test(a)))C.push(['['+a+'] 보장 없음(공백)','가입된 담보가 없습니다'+(o.areas.indexOf(a)>-1?' — 선택한 분석 관점의 중심 영역':'')]);});
     var rep=all.filter(function(x){return /연간|매회|매년|반복/.test((x.it.cycle||'')+x.it.name);});if(rep.length)P.push(['해마다·치료 때마다 반복 지급',rep.length+'개 담보 ('+nm(rep)+')']);
@@ -5310,7 +5319,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function scrHtml(c){
     if(!window.KIFSCR)return '<div class="panel"><p class="note">설명 스크립트 도구를 불러오지 못했습니다. 새로고침해 주세요.</p></div>';
     var v=dataC(c),o=opt(c),R=analyze(v,o),stage=st.step===4?2:1;
-    var rows=AREAS.filter(function(a){var x=R.A[a];return a!=='기타'&&(x.old||x.neu||BASE[a]||o.areas.indexOf(a)>-1);}).map(function(a){var x=R.A[a],y=stage===2?x:{old:x.old,neu:0};return {area:a,old:x.old,neu:y.neu,base:BASE[a]||0,label:verdict(a,y)[0]};});
+    var rows=AREAS.filter(function(a){var x=R.A[a];return a!=='기타'&&(x.old||x.neu||BASE[a]||o.areas.indexOf(a)>-1);}).map(function(a){var x=R.A[a],y=stage===2?x:{old:x.old,neu:0,mOld:x.mOld};return {area:a,old:x.old,neu:y.neu,base:BASE[a]||0,label:verdict(a,y)[0]};});
     /* v7.9: 스크립트는 고른 출력물 형태의 장 순서를 따른다. 형태가 2~3개면 위 단추로 어느 출력물에 맞출지 고른다 */
     var FS=outsOf(c,stage),F=outCur(c,stage),fm=F?{name:F.name,pages:F.pages.map(function(k){return pgName(stage,k);}),brief:F.pages.length<=6}:null;
     var pick=FS.length>1?'<div class="row scr-fp"><b>어느 출력물에 맞춘 대본?</b>'+FS.map(function(f){return '<button type="button" class="btn sm'+(F&&f.id===F.id?'':' ghost')+'" data-a="rfmt" data-f="'+esc(f.id)+'">'+esc(f.name)+'</button>';}).join('')+'</div>':'';
@@ -5827,7 +5836,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* 새로 생긴 장 (형태에 따라 붙는 장) */
   function fSlide(c,stage,sec,tag,title,sub,body,foot,cls){
     return '<div class="slw" data-sec="'+sec+'"><section class="sl '+(cls||'')+'">'+(tag?'<div class="kk">00&nbsp; '+tag+'</div>':'')+(title?'<h2 class="kt">'+title+'</h2>':'')+(sub?'<p class="ks">'+sub+'</p>':'')+'<div class="kb'+(sub?' lo':'')+'">'+body+'</div>'+(foot?'<p class="kf">'+foot+'</p>':'')+'<span class="kpg">'+esc(c.name)+(stage===2?'님 보험 비교분석':'님 기계약 보장분석')+' · 0</span></section></div>';}
-  function vdCls(a,x,two){var v=two?x:{old:x.old,neu:0,oldN:x.oldN,neuN:0},vd=verdict(a,v),z=!(v.old+v.neu)&&!v.oldN&&!v.neuN;return z?['보장 공백','r']:vd[1]==='warn'?[vd[0],'w']:[vd[0],'g'];}
+  function vdCls(a,x,two){var v=two?x:{old:x.old,neu:0,oldN:x.oldN,neuN:0,mOld:x.mOld},vd=verdict(a,v),z=!(v.old+v.neu)&&!v.oldN&&!v.neuN;return z?['보장 공백','r']:vd[1]==='warn'?[vd[0],'w']:[vd[0],'g'];}
   function xSecs(stage,c,o,R,PC){var X={},L=o.list||[o],two=stage===2;
     var ar=AREAS.filter(function(a){var x=R.A[a];return a!=='기타'&&(x.oldN||x.neuN||o.areas.indexOf(a)>-1||BASE[a]);});
     X.sum1=function(){var cells=ar.slice(0,12).map(function(a){var vd=vdCls(a,R.A[a],false);return '<div class="fcell '+vd[1]+(o.areas.indexOf(a)>-1?' fx':'')+'"><span class="fa">'+esc(a)+(o.areas.indexOf(a)>-1?' ●':'')+'</span><b class="fv">'+esc(vd[0])+'</b><span class="fi">'+(R.A[a].oldN?itemChips(R.old,a,2):'가입 담보 없음')+'</span></div>';}).join('');
