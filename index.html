@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-11-30.16">
+<meta name="kif-build" content="2026-11-30.17">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -991,6 +991,15 @@ tr.grp td{background:var(--gold-soft);font-weight:700;font-size:.82rem}
   .rpt .slw:last-child{break-after:auto;page-break-after:auto}
   .rpt .sl{border:0;box-shadow:none}
   .demo,.top,.gnb,.side{display:none}
+  /* v8.6 인쇄 전용 칸: 화면은 빼고 출력물만, 장마다 한 쪽 */
+  html.kifprint body>*:not(#printHost){display:none!important}
+  html.kifprint #printHost{display:block;position:static;width:auto;visibility:visible}
+  html.kifprint #printHost *{visibility:visible}
+  #printHost .slw,#printHost .xsh{break-inside:avoid;page-break-inside:avoid}
+  #printHost .fmtw.a4 .slw{break-after:auto;page-break-after:auto;margin-bottom:4mm}
+  #printHost .fmtw.a4 .slw:has(.cv){break-after:auto}
+  #printHost.rvscr tr,#printHost.rvscr li,#printHost.rvscr .scr-s,#printHost.rvscr .scr-a,#printHost.rvscr .scr-l,#printHost.rvscr .scr-t{break-inside:avoid;page-break-inside:avoid}
+  #printHost.rvscr h3,#printHost.rvscr h4,#printHost.rvscr .scr-sh,#printHost.rvscr .scr-ah{break-after:avoid;page-break-after:avoid}
 }
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--navy);color:#fff;padding:10px 18px;border-radius:30px;font-size:.9rem;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion:no-preference){.tile{transition:transform .12s,border-color .12s}.tile:hover{transform:translateY(-2px)}}
@@ -5360,9 +5369,22 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return pick+KIFSCR.script({name:c.name,stage:stage,title:o.title,focus:o.areas||[],opts:(o.list||[o]).map(function(q){return q.id;}),prem:R.prem,rows:rows,fmt:fm}).html;
   }
   /* 인쇄 방향을 화면 모양대로: 16:9 장표(리포트·제안서)는 A4 가로, 분석표는 A4 세로 (v6.2) — Ctrl+P로 인쇄해도 같게 */
-  function printPage(){var el=document.getElementById('rpt');if(!el)return;var land=!!el.querySelector('.sl')&&!el.querySelector('.xsh');
+  /* v8.6 (2026-11-30 사용자: 「어떤 페이지든 한 가지 내용은 한 장에, 인쇄 보기하면 잘려 나온다」):
+     인쇄할 때 출력물을 따로 담은 인쇄 전용 칸(#printHost)만 찍는다(나머지 화면은 빼서 빈 쪽이 생기지 않게).
+     장(슬라이드·문서 장·분석표 시트)마다 실제 인쇄 폭에서 높이를 재어 한 쪽보다 길면 그 장만 줄여(zoom) 한 쪽에 넣는다.
+     발표·엑셀 모양 = A4 가로, A4 문서 모양·분석표·스크립트 = A4 세로 */
+  function printPage(){var el=document.getElementById('rpt');if(!el)return;
+    var doc=!!el.querySelector('.fmtw.a4'),land=!!el.querySelector('.sl')&&!el.querySelector('.xsh')&&!doc;
+    var M=land?6:10,pw=((land?297:210)-2*M)*96/25.4,ph=((land?210:297)-2*M)*96/25.4-6;
     var t=document.getElementById('kifPrintPage');if(!t){t=document.createElement('style');t.id='kifPrintPage';document.head.appendChild(t);}
-    t.textContent='@media print{@page{size:A4 '+(land?'landscape':'portrait')+';margin:'+(land?'6mm':'10mm')+'}}';}
+    t.textContent='@media print{@page{size:A4 '+(land?'landscape':'portrait')+';margin:'+M+'mm}}';
+    printClear();
+    var h=document.createElement('div');h.id='printHost';h.className=el.className;h.innerHTML=el.innerHTML;
+    h.style.cssText='position:absolute;left:-30000px;top:0;width:'+pw.toFixed(1)+'px;visibility:hidden';document.body.appendChild(h);
+    h.querySelectorAll('.slw,.xsh').forEach(function(b){var hh=b.getBoundingClientRect().height;if(hh>ph)b.style.zoom=Math.max(.35,ph/hh).toFixed(3);});
+    h.style.cssText='';document.documentElement.classList.add('kifprint');}
+  function printClear(){var h=document.getElementById('printHost');if(h)h.remove();document.documentElement.classList.remove('kifprint');}
+  window.addEventListener('afterprint',printClear);
   window.addEventListener('beforeprint',printPage);
   function rptName(){return st.step===3?'분석 리포트':'제안서';}
   function rptBar(c,title,pill){var sh=rvSheet(),sc=rvScr(),FS=outsOf(c,st.step===4?2:1),CF=outCur(c,st.step===4?2:1),nm=sc?'설명 스크립트':sh?'분석표':rptName()+(CF?' · '+CF.name:'');
