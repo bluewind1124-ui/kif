@@ -457,6 +457,50 @@ function pasteAsk(q,scanned,step,parse,check,want){
     });
   });
 }
+/* ---------- 웹 검색 (v9.0, 2026-12-07): 내 AI 키의 검색 기능으로 최근 기사 찾기 ----------
+   Claude = web_search 도구(web_search_20250305), ChatGPT = Responses API web_search, Gemini = google_search 그라운딩.
+   AI가 쓴 글이 아니라 "검색 도구가 실제로 돌려준 주소 목록(sources)"을 함께 돌려주므로, 부르는 쪽에서
+   목록에 없는 링크(지어낸 기사)를 버릴 수 있다. 키가 없거나 붙여넣기·회사 AI면 {code:'no_search'}. */
+function canSearch(){var c=cfg(),p=c.prov;return c.mode==='ai'&&(p==='claude'||p==='openai'||p==='gemini')&&!!c.keys[p];}
+async function searchWeb(prompt,opt){
+  opt=opt||{};var c=cfg(),p=c.prov,key=c.keys[p],mdl=model(c,p),src=[],txt='',r,j;
+  if(!canSearch())throw {code:'no_search'};
+  var add=function(u,t,a){u=String(u||'').trim();if(/^https?:\/\//i.test(u))src.push({url:u,title:String(t||''),age:String(a||'')});};
+  var chk=async function(r){if(r.status===401||r.status===403)throw {code:'bad_key'};if(r.status===429)throw {code:'rate_limited'};if(r.status===404)throw {code:'bad_model'};
+    if(!r.ok){var et='';try{et=(await r.json()).error;et=et&&(et.message||et);}catch(e){}throw {code:'api_error',message:String(et||r.status)};}return r.json();};
+  try{
+    if(p==='claude'){
+      var hd={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+      var msgs=[{role:'user',content:prompt}];
+      var tool={type:'web_search_20250305',name:'web_search',max_uses:opt.maxUses||4,user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}};
+      for(var k=0;k<3;k++){
+        r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify({model:mdl,max_tokens:4000,messages:msgs,tools:[tool]})});
+        j=await chk(r);
+        (j.content||[]).forEach(function(b){
+          if(b.type==='web_search_tool_result'&&Array.isArray(b.content))b.content.forEach(function(x){add(x.url,x.title,x.page_age);});
+          if(b.type==='text'){txt+=b.text;(b.citations||[]).forEach(function(ci){add(ci.url,ci.title,'');});}});
+        if(j.stop_reason!=='pause_turn')break;
+        msgs=[{role:'user',content:prompt},{role:'assistant',content:j.content}];txt='';
+      }
+    }else if(p==='openai'){
+      var body={model:mdl,input:prompt,tools:[{type:'web_search',user_location:{type:'approximate',country:'KR',timezone:'Asia/Seoul'}}],include:['web_search_call.action.sources']};
+      r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)});
+      if(r.status===400){delete body.include;r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)});}
+      j=await chk(r);
+      (j.output||[]).forEach(function(o){
+        if(o.type==='web_search_call'&&o.action&&Array.isArray(o.action.sources))o.action.sources.forEach(function(s){add(s.url,s.title,'');});
+        if(o.type==='message')(o.content||[]).forEach(function(ct){if(ct.type==='output_text'){txt+=ct.text;(ct.annotations||[]).forEach(function(a){if(a.type==='url_citation')add(a.url,a.title,'');});}});});
+    }else{
+      r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mdl)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}]})});
+      j=await chk(r);var cd=j.candidates&&j.candidates[0];
+      txt=(cd&&cd.content&&(cd.content.parts||[]).map(function(x){return x.text||'';}).join(''))||'';
+      ((cd&&cd.groundingMetadata&&cd.groundingMetadata.groundingChunks)||[]).forEach(function(g){if(g.web)add(g.web.uri,g.web.title,'');});
+    }
+  }catch(e){if(e&&e.code)throw e;throw {code:'network'};}
+  var data=null;try{data=readAns(txt,null,null,true);}catch(e){}
+  return {prov:p,text:txt,data:data,sources:src};
+}
 /* prompt + 읽은 자료 → JSON. 어떤 AI를 쓰든 같은 모양의 답 */
 async function ask(prompt,mat){
   var c=cfg(),p=c.prov;mat=mat||{text:'',images:[],scanned:[]};if(mat.text)mat.text=scrub(mat.text);
@@ -590,5 +634,5 @@ function fdBox(){
 var folder={name:FD_NAME,ok:fdOk,get:fdGet,label:fdLabel,pick:fdPick,write:fdWrite,clear:fdClear,perm:fdPerm,err:fdErr};
 if(document.readyState!=='loading')addCss();else document.addEventListener('DOMContentLoaded',addCss);
 window.addEventListener('storage',function(e){if(e.key===AIK)fire();});
-window.KIFAI={scrub:scrub,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
+window.KIFAI={scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
 })();
