@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-07.1">
+<meta name="kif-build" content="2026-12-07.2">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -624,7 +624,7 @@ details.wz-cons>summary{cursor:pointer;padding:2px 0}
 textarea.in{resize:vertical;font-family:inherit;line-height:1.5}
 .ed td{padding:4px 6px;white-space:normal}
 .ed .in{padding:6px 8px;font-size:.9rem;min-width:90px}
-.ed .in.w5{min-width:60px;width:70px}.ed .in.w6{min-width:80px;width:100px}.ed .in.w7{min-width:100px;width:130px}.ed .in.wn{min-width:240px}
+.ed th.tck,.ed td.tck{width:28px;text-align:center;padding-left:4px;padding-right:4px}.ed td.tck input,.ed th.tck input{width:17px;height:17px;cursor:pointer}.tbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--line,#dde3ec);border-radius:10px;background:var(--soft,#f6f8fb)}.tbar .tval{width:200px;max-width:100%}.tchip small{opacity:.7}.tsum b{font-weight:700}.ed .in.w5{min-width:60px;width:70px}.ed .in.w6{min-width:80px;width:100px}.ed .in.w7{min-width:100px;width:130px}.ed .in.wn{min-width:240px}
 .ed .in.r{text-align:right}
 .xb{border:0;background:transparent;color:var(--muted);font-size:1rem;padding:4px 8px}
 .xb:hover{color:var(--warn)}
@@ -5020,15 +5020,15 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var anyOpen=st.openK&&Object.keys(st.openK).some(function(x){return st.openK[x];}),autoK=anyOpen?-1:idx.filter(function(i){return !c.contracts[i].confirmed;})[0];
       idx.forEach(function(ki){var k=c.contracts[ki],okey=k.id||('i'+ki);
       if(whos.length>1&&(k.who||'')!==prevW){prevW=k.who||'';h+='<div class="kwho">피보험자 <b>'+esc(prevW||'(이름 없음)')+'</b>'+(prevW&&!sameName(prevW,c.name)?' <span class="note">이 고객('+esc(c.name)+')이 아닌 가족 계약은 "이 고객 자료 맞음"을 누르기 전까지 분석에서 빠집니다.</span>':'')+'</div>';}
-      h+='<details class="kbox'+(k.confirmed?'':' unc')+'" data-ki="'+ki+'" data-okey="'+esc(okey)+'"'+((st.openK&&st.openK[okey])||ki===autoK?' open':'')+'><summary><span class="pill '+(k.kind==='신규'?'new':'')+'">'+esc(k.kind)+'</span><b>'+esc(k.insurer||'보험사')+'</b> '+esc(k.product||'')+'<span class="note">'+(function(){var sf=c.files.filter(function(f){return f.id===k.src;})[0];return sf?' · 출처: '+esc(sf.name):(k.src?' · 원래 자료는 지워짐(필요 없으면 계약 삭제)':' · 직접 입력');})()+' · 담보 '+k.items.length+'개 · 월 '+fmt(n(k.premium))+'원</span>'+(k.confirmed?'':'<span class="pill warn">확인 필요</span>')+(k.nameWarn?'<span class="pill '+(k.nameOk?'':'warn')+'">'+(k.nameOk?'이 고객 자료로 확인됨':'다른 이름: '+esc(k.nameWarn)+' · 분석 제외')+'</span>':'')+(function(){var n2=Object.keys(dupSet(k)).length;return n2?'<span class="pill '+(k.dupOk?'':'warn')+'">'+(k.dupOk?'중복 담보 확인됨':'중복 확인 '+n2+'종')+'</span>':'';})()+'</summary>'+
+      h+='<details class="kbox'+(k.confirmed?'':' unc')+'" data-ki="'+ki+'" data-okey="'+esc(okey)+'"'+((st.openK&&st.openK[okey])||ki===autoK?' open':'')+'><summary><span class="pill '+(k.kind==='신규'?'new':'')+'">'+esc(k.kind)+'</span><b>'+esc(k.insurer||'보험사')+'</b> '+esc(k.product||'')+'<span class="note">'+(function(){var sf=c.files.filter(function(f){return f.id===k.src;})[0];return sf?' · 출처: '+esc(sf.name):(k.src?' · 원래 자료는 지워짐(필요 없으면 계약 삭제)':' · 직접 입력');})()+' · 담보 '+k.items.length+'개 · 월 '+fmt(n(k.premium))+'원</span>'+termSum(k,1)+(k.confirmed?'':'<span class="pill warn">확인 필요</span>')+(k.nameWarn?'<span class="pill '+(k.nameOk?'':'warn')+'">'+(k.nameOk?'이 고객 자료로 확인됨':'다른 이름: '+esc(k.nameWarn)+' · 분석 제외')+'</span>':'')+(function(){var n2=Object.keys(dupSet(k)).length;return n2?'<span class="pill '+(k.dupOk?'':'warn')+'">'+(k.dupOk?'중복 담보 확인됨':'중복 확인 '+n2+'종')+'</span>':'';})()+'</summary>'+
         '<div class="fgrid kg"><label class="f">구분<select class="in" data-k="'+ki+'" data-f="kind"><option'+(k.kind==='기존'?' selected':'')+'>기존</option><option'+(k.kind==='신규'?' selected':'')+'>신규</option></select></label>'+
         ['insurer|보험사','product|상품명','period|보험기간','term|만기 / 납기','premium|월 보험료(원)','nature|보장 성격'].map(function(p){p=p.split('|');return '<label class="f">'+p[1]+'<input class="in" data-k="'+ki+'" data-f="'+p[0]+'" value="'+esc(k[p[0]])+'"></label>';}).join('')+'</div>'+
-        '<div class="tbl"><table class="ed"><thead><tr><th>보장영역</th><th>상해/질병</th><th>담보명</th><th class="r">가입금액(만원)</th><th class="r">보험료(원)</th><th>보장기간</th><th>지급주기</th><th></th></tr></thead><tbody>';
+        termBar(k,ki)+'<div class="tbl"><table class="ed"><thead><tr><th class="tck"><input type="checkbox" data-tall="'+ki+'" aria-label="담보 전체 선택" title="전체 선택"></th><th>보장영역</th><th>상해/질병</th><th>담보명</th><th class="r">가입금액(만원)</th><th class="r">보험료(원)</th><th>보장기간</th><th>지급주기</th><th></th></tr></thead><tbody>';
       var DS=dupSet(k),prevG=null;
       itemOrder(k.items,st.sort).forEach(function(ii){var it=k.items[ii],isD=DS[dupKey(it)];
         var gk=st.sort==='area'?it.area:st.sort==='ty'?tyOf(it):null;
-        if(gk!==null&&gk!==prevG){prevG=gk;h+='<tr class="grp"><td colspan="8">▌ '+esc(gk)+'</td></tr>';}
-        h+='<tr'+(isD?' class="dup'+(k.dupOk?' ok':'')+'" title="같은 담보명·금액이 '+isD+'번 있습니다"':'')+'><td><select class="in" data-k="'+ki+'" data-i="'+ii+'" data-g="area">'+AREAS.map(function(a){return '<option'+(a===it.area?' selected':'')+'>'+a+'</option>';}).join('')+'</select></td><td>'+tySel(ki,ii,it)+'</td><td><input class="in wn" data-k="'+ki+'" data-i="'+ii+'" data-g="name" value="'+esc(it.name)+'"></td><td><input class="in w6 r" data-k="'+ki+'" data-i="'+ii+'" data-g="amt" inputmode="decimal" value="'+esc(it.amt==null?'':it.amt)+'"></td><td><input class="in w6 r" data-k="'+ki+'" data-i="'+ii+'" data-g="prem" inputmode="numeric" value="'+esc(it.prem==null?'':it.prem)+'"></td><td><input class="in w5" style="min-width:11em" data-k="'+ki+'" data-i="'+ii+'" data-g="term" value="'+esc(it.term)+'"'+(it.term0&&it.term0!==it.term?' title="자료의 보장 종료 시점: '+esc(it.term0)+' → 자동 계산"':'')+'></td><td><input class="in w7" data-k="'+ki+'" data-i="'+ii+'" data-g="cycle" value="'+esc(it.cycle)+'"></td><td><button class="xb" data-a="delI" data-k="'+ki+'" data-i="'+ii+'" aria-label="담보 삭제">✕</button></td></tr>';
+        if(gk!==null&&gk!==prevG){prevG=gk;h+='<tr class="grp"><td colspan="9">▌ '+esc(gk)+'</td></tr>';}
+        h+='<tr'+(isD?' class="dup'+(k.dupOk?' ok':'')+'" title="같은 담보명·금액이 '+isD+'번 있습니다"':'')+'><td class="tck"><input type="checkbox" data-tk="'+ki+'" data-ti="'+ii+'" aria-label="이 담보 선택"></td><td><select class="in" data-k="'+ki+'" data-i="'+ii+'" data-g="area">'+AREAS.map(function(a){return '<option'+(a===it.area?' selected':'')+'>'+a+'</option>';}).join('')+'</select></td><td>'+tySel(ki,ii,it)+'</td><td><input class="in wn" data-k="'+ki+'" data-i="'+ii+'" data-g="name" value="'+esc(it.name)+'"></td><td><input class="in w6 r" data-k="'+ki+'" data-i="'+ii+'" data-g="amt" inputmode="decimal" value="'+esc(it.amt==null?'':it.amt)+'"></td><td><input class="in w6 r" data-k="'+ki+'" data-i="'+ii+'" data-g="prem" inputmode="numeric" value="'+esc(it.prem==null?'':it.prem)+'"></td><td><input class="in w5" style="min-width:11em" data-k="'+ki+'" data-i="'+ii+'" data-g="term" value="'+esc(it.term)+'"'+(it.term0&&it.term0!==it.term?' title="자료의 보장 종료 시점: '+esc(it.term0)+' → 자동 계산"':'')+'></td><td><input class="in w7" data-k="'+ki+'" data-i="'+ii+'" data-g="cycle" value="'+esc(it.cycle)+'"></td><td><button class="xb" data-a="delI" data-k="'+ki+'" data-i="'+ii+'" aria-label="담보 삭제">✕</button></td></tr>';
       });
       h+='</tbody></table></div><div class="row"><button class="btn sm ghost" data-a="addI" data-k="'+ki+'">+ 담보 추가</button>'+(k.confirmed?'':'<button class="btn sm" data-a="okK" data-k="'+ki+'">확인 완료</button>')+
         (k.nameWarn&&!k.nameOk?'<button class="btn sm" data-a="nameOk" data-k="'+ki+'">이 고객 자료 맞음</button>':'')+
@@ -5056,6 +5056,15 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return '<div class="pendbar"><button class="btn" data-a="aiReadAll" data-kind="'+kind+'"'+(ok.length&&!BUSY?'':' disabled')+'>AI에게 읽히기 ('+ok.length+'건 한 번에)</button>'+
       '<span class="note">자료를 모두 올린 뒤 누르세요. AI 창이 한 번만 뜹니다. 잘못 올린 자료는 먼저 삭제하세요.'+(P.length>ok.length?' <b class="bad">'+(P.length-ok.length)+'건은 새로고침으로 원본이 사라져 다시 첨부해야 합니다.</b>':'')+'</span></div>';
   }
+  /* v8.8 (2026-12-07 사용자 요청): 보장기간을 상품(계약)별로 먼저 보여 주고, 체크한 담보는 한 번 입력으로 동시에 바꾼다 */
+  function termGroups(k){var g={},o=[];(k.items||[]).forEach(function(it,ii){var t=String(it.term||'').trim()||'(비어 있음)';if(!g[t]){g[t]=[];o.push(t);}g[t].push(ii);});return o.map(function(t){return {t:t,ix:g[t]};});}
+  function termSum(k,short){var G=termGroups(k);if(!G.length)return '';
+    return '<span class="note tsum">보장기간: '+G.slice(0,short?4:99).map(function(x){return '<b>'+esc(x.t)+'</b> '+x.ix.length;}).join(' · ')+(short&&G.length>4?' 외':'')+'</span>';}
+  function termBar(k,ki){var G=termGroups(k);if(!(k.items||[]).length)return '';
+    return '<div class="tbar" data-tbar="'+ki+'"><b>보장기간</b><span class="note">누르면 그 담보들이 체크됩니다</span>'+G.map(function(x){return '<button class="btn sm ghost tchip" data-a="selT" data-k="'+ki+'" data-ix="'+x.ix.join(',')+'">'+esc(x.t)+' <small>'+x.ix.length+'개</small></button>';}).join('')+
+      '<span class="sp"></span><input class="in tval" data-tval="'+ki+'" placeholder="예: 100세, 90세, 20년, 종신" aria-label="체크한 담보의 보장기간"><button class="btn sm" data-a="bulkT" data-k="'+ki+'">체크한 담보에 적용</button><span class="note tcnt" data-tcnt="'+ki+'">체크 0개</span></div>';}
+  function tCount(ki){var box=root.querySelector('details.kbox[data-ki="'+ki+'"]');if(!box)return;var nck=box.querySelectorAll('input[data-tk]:checked').length,el=box.querySelector('[data-tcnt]');if(el)el.textContent='체크 '+nck+'개';
+    var all=box.querySelector('[data-tall]'),tot=box.querySelectorAll('input[data-tk]').length;if(all){all.checked=nck&&nck===tot;all.indeterminate=nck>0&&nck<tot;}}
   function tySel(ki,ii,it){var a=injType(it.name),v=TYS.indexOf(it.ty)>-1?it.ty:'';return '<select class="in tysel '+tyCls(v||a)+'" data-k="'+ki+'" data-i="'+ii+'" data-g="ty" aria-label="상해·질병 구분"><option value="">자동: '+a+'</option>'+TYS.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>';}).join('')+'</select>';}
   function sortSeg(){return '<span class="seg" role="group" aria-label="담보 정렬"><span class="note">정렬</span>'+[['orig','자료 순서'],['area','보장 종류별'],['ty','상해·질병별'],['amt','금액 큰 순']].map(function(m){return '<button class="'+(st.sort===m[0]?'on':'')+'" data-a="sortK" data-m="'+m[0]+'" aria-pressed="'+(st.sort===m[0])+'">'+m[1]+'</button>';}).join('')+'</span>';}
   function optCards(c){
@@ -6942,6 +6951,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(a==='delCust'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';return;}st.customers=st.customers.filter(function(x){return x.id!==c.id;});delC(c.id);st.cur=null;st.step=0;persist();render();toast('고객을 삭제했습니다.');return;}
     if(a==='addK'){gatherDocs(c);var nkid=uid();st.openK=st.openK||{};st.openK[nkid]=true;c.contracts.push({id:nkid,kind:b.dataset.kind||'기존',insurer:'',product:'',period:'',term:'',premium:0,nature:'',items:[{area:'기타',name:'',amt:null,prem:null,term:'',cycle:''}],confirmed:true});render();return;}
     if(a==='delK'){gatherDocs(c);if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';return;}c.contracts.splice(+b.dataset.k,1);touch(c);render();return;}
+    if(a==='selT'){var bx=b.closest('details.kbox'),ids=b.dataset.ix.split(','),on=!ids.every(function(i){var x=bx.querySelector('input[data-tk][data-ti="'+i+'"]');return x&&x.checked;});ids.forEach(function(i){var x=bx.querySelector('input[data-tk][data-ti="'+i+'"]');if(x)x.checked=on;});tCount(b.dataset.k);return;}
+    if(a==='bulkT'){var bk=+b.dataset.k,bx2=b.closest('details.kbox'),tv=(bx2.querySelector('[data-tval]')||{}).value||'',ck=[].slice.call(bx2.querySelectorAll('input[data-tk]:checked')).map(function(x){return +x.dataset.ti;});
+      tv=tv.trim();if(!ck.length){toast('바꿀 담보를 먼저 체크하세요. 위 보장기간 단추를 누르면 같은 보장기간 담보가 한 번에 체크됩니다.');return;}if(!tv){toast('보장기간을 입력하세요. 예: 100세, 20년, 종신');return;}
+      gatherDocs(c);var K2=c.contracts[bk];ck.forEach(function(i){var it=K2.items[i];if(it){it.term=tv;delete it._tc;}});touch(c);if(!st.openK)st.openK={};st.openK[K2.id||('i'+bk)]=true;var y2=window.scrollY;render();window.scrollTo(0,y2);
+      toast(ck.length+'개 담보의 보장기간을 바꿨습니다'+(K2.items.some(function(it,i){return ck.indexOf(i)>-1&&/갱신/.test(it.term);})?' (갱신형 담보는 갱신주기로 표시)':'')+'.');return;}
     if(a==='addI'){gatherDocs(c);c.contracts[+b.dataset.k].items.push({area:'기타',name:'',amt:null,prem:null,term:'',cycle:''});render();return;}
     if(a==='delI'){gatherDocs(c);c.contracts[+b.dataset.k].items.splice(+b.dataset.i,1);render();return;}
     if(a==='nameOk'){gatherDocs(c);c.contracts[+b.dataset.k].nameOk=true;touch(c);render();toast('이 고객 자료로 확인했습니다. 분석에 넣습니다.');return;}
@@ -6970,6 +6984,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function onChange(e){
     var t=e.target;
+    if(t.dataset&&t.dataset.tall!=null){var bx=t.closest('details.kbox');bx.querySelectorAll('input[data-tk]').forEach(function(x){x.checked=t.checked;});tCount(t.dataset.tall);return;}
+    if(t.dataset&&t.dataset.tk!=null){tCount(t.dataset.tk);return;}
     if(t.dataset&&(t.dataset.ofk||t.dataset.ofadd)&&outAdmChange(t))return;
     if(t.dataset&&t.dataset.kifres){var f=t.files&&t.files[0];t.value='';if(f)f.text().then(pkgImport);return;}
     if(t.dataset&&t.dataset.ref){var cc=cust();if(!cc)return;var off=(cc.refOff||[]).filter(function(x){return x!==t.dataset.ref;});if(!t.checked)off.push(t.dataset.ref);cc.refOff=off;touch(cc);render();return;}
