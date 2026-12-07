@@ -5212,7 +5212,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     '수술비는 종별 수술비(1~5종)나 질병별 수술비(N대·119대 질병수술비 등) 중 하나라도 없으면 금액이 기준 이상이어도 「충분」이 아니라 「부족」으로 판정한다. [P]',
     '계약일·납입기간·월 보험료를 확인할 수 있으면, 어느 출력물·샘플이든 「가입한 계약 한눈에」에 기납입 보험료와 향후 납입 보험료를 표시한다(지금 보험료 기준 추정). 확인할 수 없으면 공란. 갱신형은 갱신주기 = 납입기간으로 보고 「향후 납입 보험료 증가 · 만기까지 인상된 보험료 납입」 문구를 넣는다. [P]',
     '담보별 보장기간은 자료의 보험종기를 가입 시점(보험시기·계약일)과 피보험자 나이로 비교해 「~세 만기」 또는 「~년 만기」로 쓴다(9999-12-31은 종신). 담보명에 「갱신형」이 있으면 최초 보장종기 − 가입시기 = 갱신주기로 「~년 갱신」이라 쓴다. 담보 칸이 비면 계약의 보험기간·만기로 채운다. [P: 자동 계산]',
-    '담보별 보험료는 자료에 있으면 넣고, 없으면 칸을 비워 둔다(「모름」·「—」·0으로 채우지 않는다). [P]',
+    '담보별 보험료는 자료에 있으면 넣고, 없으면 칸을 비워 둔다(「모름」·「—」·0으로 채우지 않는다). 담보 일부만 정리했는데 그 담보 보험료가 없으면 After 보험료에서 빼지 않고, 보험료가 나오는 화면·출력물마다 「일부 담보 보험료 미반영」 알림을 붙인다(계약 전체 해지는 보험료 전부 뺌). [P]',
     '「비급여 표적항암」처럼 정해진 금액을 주는 담보는 실손의료비가 아니다. 「…장해」는 사망·후유장해로 분류한다. [P]',
     '신계약(제안서) 자료 하나는 제안 상품 하나로 읽는다. 같은 보험사·같은 상품명(괄호 표기만 다른 것)은 한 계약으로 합치고, 요약표·상세표·청약서에 반복된 담보는 한 번만 넣는다. 제안서 속 「비교안내 확인서」의 기존 계약은 신규에 넣지 않는다(자료 옆에 「기존 계약으로 보임」으로 따로 보여 줌). 30쪽이 넘는 자료는 담보 표가 있는 쪽을 골라 읽는다. [P]'];
   function progRulesTxt(){return '[프로그램 고정 규칙 — 반드시 지킨다]\n'+PROG_RULES.map(function(r,i){return (i+1)+'. '+r.replace(/\s*\[P[^\]]*\]/,'');}).join('\n');}
@@ -5317,17 +5317,19 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   /* ---- 1단계·2단계 데이터 보기 ----
      1단계(기계약 분석) = 기존 계약 전체.  2단계 After = 유지한 기존(삭제 담보·해지 계약 뺌) + 신계약.  Before = 1단계와 같음 */
+  /* v9.1 사용자 원칙: 담보 일부만 정리했는데 담보별 보험료가 없으면 계약 보험료에서 뺄 수 없다 → 보험료가 나오는 곳마다 알림(계약 전체 해지는 그대로 빠짐) */
+  function premNote(B){return B&&B.unk?'※ 일부 담보만 정리한 계약 '+B.unkK+'건은 담보별 보험료가 자료에 없어, 정리한 담보 '+B.unk+'개의 보험료를 After 보험료에서 빼지 못했습니다(After 보험료는 그만큼 실제보다 클 수 있음 · 계약 전체 해지는 반영됨). 실제 감액 후 보험료는 보험사 감액 설계로 확인하세요.':'';}
   function vOld(c){return Object.assign({},c,{contracts:(c.contracts||[]).filter(function(k){return k.kind!=='신규';}),_stage:1});}
   function vAfter(c){
-    var o=opt(c),R0=analyze(vOld(c),o),ks=[],drop=[],saved=0,unk=0,cancel=0;
+    var o=opt(c),R0=analyze(vOld(c),o),ks=[],drop=[],saved=0,unk=0,unkK=0,cancel=0;
     useK(c).forEach(function(k){
       if(k.kind==='신규'){ks.push(k);return;}
       if(k.cancel){cancel++;(k.items||[]).forEach(function(it){drop.push({it:it,k:k,all:1});});saved+=n(k.premium);return;}
       var dr=(k.items||[]).filter(function(it){return it.drop;});if(!dr.length){ks.push(k);return;}
-      var pm=n(k.premium);dr.forEach(function(it){drop.push({it:it,k:k});if(it.prem==null||it.prem===''){unk++;}else{pm-=n(it.prem);saved+=n(it.prem);}});
+      var pm=n(k.premium),u0=unk;dr.forEach(function(it){drop.push({it:it,k:k});if(it.prem==null||it.prem===''){unk++;}else{pm-=n(it.prem);saved+=n(it.prem);}});if(unk>u0)unkK++;
       ks.push(Object.assign({},k,{items:k.items.filter(function(it){return !it.drop;}),premium:Math.max(0,pm)}));
     });
-    return Object.assign({},c,{contracts:ks,_stage:2,_B:{R0:R0,drop:drop,saved:saved,unk:unk,cancel:cancel}});
+    return Object.assign({},c,{contracts:ks,_stage:2,_B:{R0:R0,drop:drop,saved:saved,unk:unk,unkK:unkK,cancel:cancel}});
   }
   function dataC(c){return st.step===3?vOld(c):st.step===4?vAfter(c):c;}
   function kTerm(it,k){return String((it.term||'')+' '+((k&&k.term)||''));}
@@ -5533,15 +5535,15 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     h+='<div class="panel"><h3>① 기존 계약 조정 <span class="note">체크 = 유지 · 체크를 끄면 정리(삭제)</span></h3><p class="note">계약을 통째로 해지하려면 계약 줄의 "계약 유지" 체크를 끄세요. 담보별 보험료가 적혀 있으면 After 보험료에 바로 반영됩니다.</p>';
     var any=false;
     c.contracts.forEach(function(k,ki){if(k.kind==='신규'||(k.nameWarn&&!k.nameOk))return;any=true;
-      h+='<div class="adjk'+(k.cancel?' off':'')+'"><div class="row"><label class="row" style="gap:6px"><input type="checkbox" data-kc="'+ki+'"'+(k.cancel?'':' checked')+'><b>계약 유지</b></label><b>'+esc(k.insurer||'보험사')+'</b> '+esc(k.product||'')+'<span class="sp"></span><span class="note">월 '+fmt(n(k.premium))+'원 · 담보 '+(k.items||[]).length+'개</span>'+(k.cancel?'<span class="pill warn">해지</span>':'')+'</div>';
+      h+='<div class="adjk'+(k.cancel?' off':'')+'"><div class="row"><label class="row" style="gap:6px"><input type="checkbox" data-kc="'+ki+'"'+(k.cancel?'':' checked')+'><b>계약 유지</b></label><b>'+esc(k.insurer||'보험사')+'</b> '+esc(k.product||'')+'<span class="sp"></span><span class="note">월 '+fmt(n(k.premium))+'원 · 담보 '+(k.items||[]).length+'개</span>'+(k.cancel?'<span class="pill warn">해지</span>':((k.items||[]).some(function(it){return it.drop&&(it.prem==null||it.prem==='');})?'<span class="pill warn" title="담보별 보험료가 자료에 없어 정리한 담보 보험료를 계약 보험료에서 빼지 못했습니다">일부 정리 · 보험료 차감 안 됨</span>':''))+'</div>';
       if(!k.cancel){h+='<div class="tbl"><table class="adjt"><thead><tr><th>유지</th><th>보장영역</th><th>담보명</th><th class="r">가입금액(만원)</th><th class="r">보험료(원)</th><th>보장기간·주기</th></tr></thead><tbody>';
         (k.items||[]).forEach(function(it,ii){h+='<tr class="'+(it.drop?'drop':'')+'"><td><input type="checkbox" data-kd="'+ki+':'+ii+'"'+(it.drop?'':' checked')+' aria-label="'+esc(it.name)+' 유지"></td><td>'+esc(it.area)+'</td><td>'+esc(it.name)+'</td><td class="r">'+(it.amt==null?'—':fmt(n(it.amt)))+'</td><td class="r">'+(it.prem==null||it.prem===''?'':fmt(n(it.prem)))+'</td><td>'+esc([it.term,it.cycle].filter(Boolean).join(' · '))+'</td></tr>';});
         h+='</tbody></table></div>';}
       h+='</div>';});
     if(!any)h+='<p class="note">기존 계약이 없습니다. 바로 신계약을 첨부하면 됩니다.</p>';
-    if(B.unk)h+='<p class="note bad">⚠ 정리한 담보 중 '+B.unk+'개는 담보 보험료가 없어 After 보험료에 빠지지 않았습니다. "기계약 자료" 화면에서 담보 보험료를 넣거나 실제 감액 후 보험료로 계약 보험료를 고치세요.</p>';
+    if(B.unk)h+='<p class="note bad">⚠ '+esc(premNote(B).replace(/^※ /,''))+' 담보 보험료를 알면 "기계약 자료" 화면에서 넣거나, 감액 후 보험료로 계약 보험료를 고치면 바로 반영됩니다.</p>';
     h+='</div>'+viewDocs(c,'신규');
-    h+='<div class="panel"><h3>③ Before / After 미리보기 <span class="note">단위: 만원 · 보험료 원</span></h3><div class="kpis"><div><span>Before 월보험료</span><b>'+fmt(bp)+'<small>원</small></b><em>기존 계약 그대로</em></div><div><span>정리·신규</span><b>−'+fmt(B.saved)+' / +'+fmt(X.R.prem.neu)+'</b><em>담보 '+B.drop.length+'개 정리 · 신규 '+X.R.cnt.neu+'개</em></div><div class="t"><span>After 월보험료</span><b>'+fmt(ap)+'<small>원</small></b><em>'+(ap>bp?'+'+fmt(ap-bp)+'원':ap<bp?'−'+fmt(bp-ap)+'원':'변동 없음')+'</em></div></div>'+
+    h+='<div class="panel"><h3>③ Before / After 미리보기 <span class="note">단위: 만원 · 보험료 원</span></h3><div class="kpis"><div><span>Before 월보험료</span><b>'+fmt(bp)+'<small>원</small></b><em>기존 계약 그대로</em></div><div><span>정리·신규</span><b>−'+fmt(B.saved)+' / +'+fmt(X.R.prem.neu)+'</b><em>담보 '+B.drop.length+'개 정리 · 신규 '+X.R.cnt.neu+'개</em></div><div class="t"><span>After 월보험료'+(B.unk?' ※':'')+'</span><b>'+fmt(ap)+'<small>원</small></b><em>'+(ap>bp?'+'+fmt(ap-bp)+'원':ap<bp?'−'+fmt(bp-ap)+'원':'변동 없음')+(B.unk?' · 일부 담보 보험료 미반영':'')+'</em></div></div>'+
       '<div class="tbl"><table><thead><tr><th>보장영역</th><th class="r">Before</th><th class="r">After</th><th class="r">변화</th></tr></thead><tbody>'+X.rows.map(function(r){return '<tr class="'+(r.fx?'fx':'')+'"><td>'+r.a+'</td><td class="r">'+fmt(r.b)+'</td><td class="r"><b>'+fmt(r.f)+'</b></td><td class="r '+(r.d>0?'up':r.d<0?'dn':'')+'">'+(r.d>0?'+'+fmt(r.d):r.d<0?'−'+fmt(-r.d):'—')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
     return h+'<div class="ai-act"><button class="btn" data-a="saveDocs">저장</button><button class="btn ghost" data-a="adjNext">저장하고 다음: 제안 관점 ▸</button></div>';
   }
@@ -5675,7 +5677,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(R.scen.length)P.push('[동시 지급] 같은 사건에서 기존 '+fmt(R.sOld)+'만 + 신규 '+fmt(R.sNeu)+'만 = 약 '+fmt(R.sOld+R.sNeu)+'만원이 차감 없이 겹쳐 지급될 수 있습니다(가정).');
     if(R.ann+R.ann10)P.push('[매년 반복] "연간 1회" 담보는 보험연도마다 다시 지급되어 3년 '+fmt(R.years[2][2])+'만, 5년 '+fmt(R.years[3][2])+'만원까지 누적될 수 있습니다(가정).');
     if(gapA.length)P.push('[보장 공백] '+gapA.join('·')+' 보장은 기존·신규 모두 없습니다. '+(o.list||[o]).filter(function(q){return q.areas.some(function(a){return gapA.indexOf(a)>-1;});}).map(function(q){return '"'+q.title+'"';}).join('·')+' 관점에서 따로 보완이 필요합니다.');
-    if(c._B){var B=c._B;if(B.drop.length)P.unshift('[조정] 기존 담보 '+B.drop.length+'개를 정리해'+(B.saved?' 월 '+fmt(B.saved)+'원을 줄이고,':'')+' 필요한 보장은 신계약으로 더합니다.');P.push('월 보험료는 Before '+fmt(B.R0.prem.old)+'원 → After '+fmt(R.prem.old+R.prem.neu)+'원(유지 기존 '+fmt(R.prem.old)+' + 신규 '+fmt(R.prem.neu)+')입니다.');}
+    if(c._B){var B=c._B;if(B.drop.length)P.unshift('[조정] 기존 담보 '+B.drop.length+'개를 정리해'+(B.saved?' 월 '+fmt(B.saved)+'원을 줄이고,':'')+' 필요한 보장은 신계약으로 더합니다.');P.push('월 보험료는 Before '+fmt(B.R0.prem.old)+'원 → After '+fmt(R.prem.old+R.prem.neu)+'원(유지 기존 '+fmt(R.prem.old)+' + 신규 '+fmt(R.prem.neu)+')입니다.'+(B.unk?' '+premNote(B):''));}
     else P.push('합산 월 보험료는 '+fmt(R.prem.old+R.prem.neu)+'원(기존 '+fmt(R.prem.old)+' + 신규 '+fmt(R.prem.neu)+')입니다.');
     var con='기존의 '+(top[0]||'보장')+' 중심 보장 위에 '+o.areas.slice(0,o.list?5:3).join('·')+' 보장이 더해집니다. '+(R.scen.length?'한 사건에서 여러 담보가 차감 없이 동시에 지급되고, ':'')+((R.ann+R.ann10)?'"연간 1회" 담보는 해마다 반복되므로 치료가 길어지고 재발할수록 합산 보장의 힘이 커집니다.':'"'+o.title+'" 관점에서 기존 보장의 빈틈이 채워집니다.')+(gapA.length?' 다만 '+gapA.join('·')+' 보장은 아직 비어 있어 보완을 권합니다.':'');
     return {points:P.slice(0,MAXP),conclusion:con};
@@ -5818,7 +5820,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var h=B?'<div class="slw" data-sec="cover"><section class="sl cv"><i class="kc1"></i><i class="kc2"></i>'+
       '<div class="cvk">보장 컨설팅 제안서 · '+d+'</div><h1 class="cvt">'+esc(c.name)+'님 보장 Before &amp; After</h1>'+
       '<p class="cvs"><b>Before → After</b>&nbsp;&nbsp;|&nbsp;&nbsp;'+esc(kw)+'</p>'+
-      '<div class="cvb" style="left:calc(var(--u)*64)"><span>Before 월보험료</span><b>'+fmt(bp)+' 원</b></div><div class="cvb" style="left:calc(var(--u)*334)"><span>After 월보험료</span><b>'+fmt(ap)+' 원</b></div><div class="cvb g" style="left:calc(var(--u)*604)"><span>'+(ap>bp?'보장 강화에 더하는 보험료':'월 보험료 변화')+'</span><b>'+(ap>bp?'+'+fmt(ap-bp):ap<bp?'−'+fmt(bp-ap):'0')+' 원</b></div>'+
+      '<div class="cvb" style="left:calc(var(--u)*64)"><span>Before 월보험료</span><b>'+fmt(bp)+' 원</b></div><div class="cvb" style="left:calc(var(--u)*334)"><span>After 월보험료'+(B&&B.unk?' ※ 일부 담보 보험료 미반영':'')+'</span><b>'+fmt(ap)+' 원</b></div><div class="cvb g" style="left:calc(var(--u)*604)"><span>'+(ap>bp?'보장 강화에 더하는 보험료':'월 보험료 변화')+'</span><b>'+(ap>bp?'+'+fmt(ap-bp):ap<bp?'−'+fmt(bp-ap):'0')+' 원</b></div>'+
       '<p class="cvf">피보험자: '+esc(c.name)+(ageSex(c)?' ('+esc(ageSex(c))+')':'')+'&nbsp;&nbsp;·&nbsp;&nbsp;Before = 기존 계약 그대로 · After = 조정한 기존 + 신계약&nbsp;&nbsp;·&nbsp;&nbsp;담당: '+esc(me.org)+' '+esc(me.name)+'<br>본 자료는 고객 이해를 돕기 위한 비교용 참고자료입니다</p></section></div>':'<div class="slw" data-sec="cover"><section class="sl cv"><i class="kc1"></i><i class="kc2"></i>'+
       '<div class="cvk">보장 분석 리포트 · '+d+'</div><h1 class="cvt">'+esc(c.name)+'님 보험 비교분석</h1>'+
       '<p class="cvs"><b>기존 · 신규 · 합산</b>&nbsp;&nbsp;|&nbsp;&nbsp;'+esc(kw)+'</p>'+
@@ -5831,7 +5833,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       SC='ba';h+=slide('BEFORE → AFTER','컨설팅 전과 후 — 이렇게 달라집니다','Before = 지금 계약 그대로 · After = 정리할 것은 정리하고, 필요한 보장을 더한 조정 계약',
         '<div class="g2l"><div><table class="kt2 xs"><thead><tr><th>보장영역</th><th class="r">Before</th><th class="r">After</th><th class="r">변화(만원)</th></tr></thead><tbody>'+
         ba.map(function(a){var b=R0.A[a].old,f=R.A[a].old+R.A[a].neu,df=f-b;return '<tr'+(o.areas.indexOf(a)>-1?' class="fx"':'')+'><td>'+esc(a)+'</td><td class="r">'+fmt(b)+'</td><td class="r"><b>'+fmt(f)+'</b></td><td class="r">'+(df>0?'<b class="g">+'+fmt(df)+'</b>':df<0?'<b class="r">−'+fmt(-df)+'</b>':'—')+'</td></tr>';}).join('')+
-        '<tr class="sum"><td>월 보험료(원)</td><td class="r">'+fmt(bp)+'</td><td class="r"><b>'+fmt(ap)+'</b></td><td class="r">'+(ap-bp>0?'+'+fmt(ap-bp):ap-bp<0?'−'+fmt(bp-ap):'—')+'</td></tr></tbody></table></div>'+
+        '<tr class="sum"><td>월 보험료(원)</td><td class="r">'+fmt(bp)+'</td><td class="r"><b>'+fmt(ap)+'</b></td><td class="r">'+(ap-bp>0?'+'+fmt(ap-bp):ap-bp<0?'−'+fmt(bp-ap):'—')+'</td></tr>'+(B&&B.unk?'<tr><td colspan="4" class="note" style="color:#b42318">'+esc(premNote(B))+'</td></tr>':'')+'</tbody></table></div>'+
         '<div class="kcol"><div class="kc gp"><span class="cl">정리(삭제)하는 기존 담보 '+dl.length+'개'+(B.saved?' · 월 −'+fmt(B.saved)+'원':'')+'</span><ul class="kl s">'+(dl.length?dl.slice(0,4).map(function(x){return '<li>'+esc(shortNm(x.it.name))+' '+man(n(x.it.amt))+(x.all?' (계약 해지)':'')+'</li>';}).join('')+(dl.length>4?'<li>외 '+(dl.length-4)+'개</li>':''):'<li>정리하는 담보 없음 — 기존 계약 모두 유지</li>')+'</ul></div>'+
         '<div class="kc n"><span class="cl">새로 더하는 담보 '+addI.length+'개 · 월 +'+fmt(R.prem.neu)+'원</span><ul class="kl s">'+(addI.length?addI.slice(0,4).map(function(it){return '<li>'+esc(shortNm(it.name))+' '+man(n(it.amt))+(it.cycle?' · '+esc(it.cycle):'')+'</li>';}).join('')+(addI.length>4?'<li>외 '+(addI.length-4)+'개</li>':''):'<li>신계약 없음</li>')+'</ul></div></div></div>',
         '※ 변화 = After − Before. 정리한 담보 중 보험료를 모르는 담보는 월 보험료 계산에서 빠졌을 수 있습니다.');}
@@ -5902,7 +5904,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var hw=o.areas.concat(['동시','해마다','매년 반복','일시금','보장 공백','반복']);
     h+='<div class="slw" data-sec="concl"><section class="sl cv cc"><i class="kc3"></i><i class="kc4"></i><div class="cvk" style="top:calc(var(--u)*79)">한 줄 결론</div>'+
       '<p class="cch">'+hiWords(c1,hw)+'</p>'+(c2?'<p class="ccs">'+hiWords(c2,hw)+'</p>':'')+
-      '<div class="cvb g big"><span>'+(B?'After 월 보험료 (Before '+fmt(bp)+'원)':'합산 월 보험료')+'</span><b>'+fmt(R.prem.old+R.prem.neu)+' 원</b></div>'+
+      '<div class="cvb g big"><span>'+(B?'After 월 보험료 (Before '+fmt(bp)+'원)'+(B.unk?' ※ 일부 담보 보험료 미반영':''):'합산 월 보험료')+'</span><b>'+fmt(R.prem.old+R.prem.neu)+' 원</b></div>'+
       '<p class="ccu"><b>함께 사용하기</b>&nbsp; 보장 지도·막대·누적 차트로 큰 그림을, 분석표(엑셀·PDF)로 담보별 숫자와 동시지급·누적 근거를 함께 보시면 설명이 자연스럽습니다.</p>'+
       '<p class="cvf" style="top:calc(var(--u)*486)">※ 본 자료는 가입설계서 기준 비교용 참고자료이며, 보장 여부·지급 조건은 각 상품 약관이 우선합니다. 동시지급·누적 예시는 이해를 돕기 위한 가정입니다.</p></section></div>';
     pg++;
@@ -5912,7 +5914,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var sr=AREAS.filter(function(a){return a!=='기타'&&(R.A[a].oldN||R.A[a].neuN);}).map(function(a){var x=R.A[a],vd=verdict(a,x);
       return [Math.max(LN(R.old,a),LN(R.neu,a)),'<tr><td><b>'+a+'</b></td><td>'+itemChips(R.old,a)+'</td><td class="add">'+(x.neuN?itemChips(R.neu,a):'—')+'</td><td>'+esc(vd[0])+'</td></tr>'];});
     if(B&&B.drop.length)sr.push([1,'<tr class="del"><td><b>정리(삭제)</b></td><td colspan="3">'+B.drop.slice(0,8).map(function(x){return esc(cutNm(x.it.name))+' '+fmt(n(x.it.amt));}).join(' · ')+(B.drop.length>8?' 외 '+(B.drop.length-8)+'개':'')+' — After에서 빠짐</td></tr>']);
-    sr.push([1,'<tr class="sum"><td>월 보험료(원)</td><td>기존 '+fmt(R.prem.old)+'</td><td>신규 '+fmt(R.prem.neu)+'</td><td>합산 '+fmt(R.prem.old+R.prem.neu)+'</td></tr>']);
+    sr.push([1,'<tr class="sum"><td>월 보험료(원)</td><td>기존 '+fmt(R.prem.old)+'</td><td>신규 '+fmt(R.prem.neu)+'</td><td>합산 '+fmt(R.prem.old+R.prem.neu)+'</td></tr>']);if(B&&B.unk)sr.push([1,'<tr class="del"><td colspan="4">'+esc(premNote(B))+'</td></tr>']);
     var cks=[],cu=[],w=0;sr.forEach(function(r){if(w+r[0]>15&&cu.length){cks.push(cu);cu=[];w=0;}cu.push(r[1]);w+=r[0];});if(cu.length)cks.push(cu);
     SC='appendix';cks.forEach(function(ch,i){h+=slide(i?'':'APPENDIX','담보별 비교 — 기존 · 신규'+(cks.length>1?' ('+(i+1)+'/'+cks.length+')':''),'','<table class="kt2 xs"><thead><tr><th style="width:13%">보장영역</th><th>기존 담보 (만원)</th><th>신규 담보 (만원)</th><th style="width:10%">판정</th></tr></thead><tbody>'+ch.join('')+'</tbody></table>',i===cks.length-1?esc(REP_RULE)+' · 담보 전체 목록은 분석표(엑셀·PDF)':'');});
     return h;
@@ -6885,7 +6887,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var rp=rn(bx);row(bx,[['월 보험료(원)','sumL'],[R0.prem.old,'sumN'],[R.prem.old+R.prem.neu,'sumN'],[R.prem.old+R.prem.neu-R0.prem.old,'sumN','D'+rp+'-C'+rp],['','sum']]);gap(bx);
       row(bx,[['■ 정리(삭제)하는 기존 담보 '+B.drop.length+'개','sec']],5);
       B.drop.forEach(function(x2){row(bx,[[x2.it.area,'td'],[x2.it.name+(x2.all?' (계약 해지)':''),'tdw'],[n(x2.it.amt),'num'],[x2.it.prem==null||x2.it.prem===''?'':n(x2.it.prem),'num'],[(x2.k.insurer||'')+' '+(x2.k.product||''),'tdw']]);});
-      if(!B.drop.length)row(bx,[['정리하는 담보 없음 — 기존 계약 모두 유지','td']],5);}
+      if(!B.drop.length)row(bx,[['정리하는 담보 없음 — 기존 계약 모두 유지','td']],5);
+      if(B.unk)row(bx,[[premNote(B),'tdw']],5);}
     /* 1. 종합요약 */
     var x=sh(c._B?'After 요약':'종합요약',[20,36,36,18]);
     row(x,[[c.name+'님 보험 비교분석 (기존 · 신규 · 합산)','title']],4);
