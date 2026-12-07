@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-07.2">
+<meta name="kif-build" content="2026-12-07.3">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -602,6 +602,35 @@ a.mat:hover{outline:2px solid var(--gold);outline-offset:1px}
 .wz-now{border-left:4px solid var(--kgold);background:rgba(184,134,43,.08);border-radius:0 8px 8px 0;padding:8px 12px}
 .wz-now b{font-size:1.02rem}
 .wz-now p{margin:2px 0 0;font-size:.9rem;color:var(--ink)}
+.wz-fl{position:fixed;left:calc(var(--side-w,0px) + 56px);right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:63;display:flex;align-items:center;gap:6px;max-width:980px;margin:0 auto;
+  background:rgba(15,34,64,.96);color:#fff;border:1px solid var(--kgold);border-radius:14px;padding:6px 8px;box-shadow:0 8px 24px -8px rgba(0,0,0,.45)}
+.wz-fl[hidden]{display:none}
+.wz-fl button{border:0;background:transparent;color:#dbe3ef;font-weight:800;font-size:.9rem;border-radius:9px;padding:7px 10px;white-space:nowrap;cursor:pointer}
+.wz-fl button:hover:not(:disabled){background:rgba(255,255,255,.1);color:#fff}
+.wz-fl button:disabled{opacity:.45;cursor:default}
+.wz-fl .wf-pv,.wz-fl .wf-nx{background:var(--kgold);color:#0f2240}
+.wz-fl .wf-pv:hover,.wz-fl .wf-nx:hover:not(:disabled){background:var(--kgold-2,#e2b65a);color:#0f2240}
+.wz-fl .wf-ph{font-size:.78rem;padding:5px 8px;border:1px solid rgba(255,255,255,.25)}
+.wz-fl .wf-ph.on{background:#fff;color:#0f2240;border-color:#fff}
+.wz-fl .wf-up{padding:7px 9px}
+.wf-st{list-style:none;margin:0;padding:0;display:flex;gap:4px;flex:1;min-width:0;justify-content:center}
+.wf-st button{display:flex;align-items:center;gap:6px;padding:5px 8px}
+.wf-st i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;font-size:.8rem}
+.wf-st button.d i{background:#16a34a}
+.wf-st button.c{background:rgba(205,155,52,.22);color:#fff}
+.wf-st button.c i{background:var(--kgold);color:#0f2240;box-shadow:0 0 0 3px rgba(205,155,52,.35)}
+.wf-n{font-size:.84rem}
+body.wzfl-on .ai-main{padding-bottom:64px}
+@media (max-width:1100px){.wf-st button:not(.c) .wf-n{display:none}}
+@media (max-width:860px){
+  .wz-fl{left:54px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:3px;padding:5px;border-radius:12px}
+  .wz-fl button{padding:7px 7px;font-size:.84rem}
+  .wz-fl .wf-ph,.wz-fl .wf-up{display:none}
+  .wf-st{gap:2px}.wf-st button{padding:4px 5px;gap:4px}
+  .wf-n{font-size:.78rem;max-width:5.5em;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:420px){.wf-st button.c .wf-n{display:none}.wz-fl .wf-pv,.wz-fl .wf-nx{font-size:.88rem;padding:8px 9px}}
+@media print{.wz-fl{display:none!important}body.wzfl-on .ai-main{padding-bottom:0}}
 .wz-more,.wz-adv{border:1px dashed var(--line-strong,#c9d1dd);border-radius:10px;padding:6px 12px;background:var(--surface)}
 .wz-more>summary,.wz-adv>summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:.9rem;padding:4px 0}
 .wz-mb{display:grid;gap:10px;padding:8px 0 4px}
@@ -4899,7 +4928,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     else if(st.step===2)h+=viewDocs(c,'기존');
     else h+=[0,viewInfo,0,viewAnalysis1,viewReport][st.step](c);
     h+=(st.step>0?'<div class="ai-back"><button class="btn sm ghost" data-a="step" data-s="'+pv+'">◂ 이전: '+SN[pv]+'</button></div>':'')+'</section></div>';
-    root.innerHTML=h;syncNote();arcPick(c);
+    h+=wzFloat(c,DN,pv,SN);
+    root.innerHTML=h;syncNote();arcPick(c);wzFloatBind();
     var gd=document.getElementById('aiGuide');if(gd)gd.addEventListener('toggle',function(){st.gOpen=gd.open;});
     var wa=document.getElementById('wzAdv');if(wa)wa.addEventListener('toggle',function(){st.advOpen=wa.open;});
     var wm=document.getElementById('wzMore');if(wm)wm.addEventListener('toggle',function(){st.wzOpen=wm.open;});
@@ -4918,6 +4948,33 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     h+='<ol class="wz-prog" style="grid-template-columns:repeat('+FL.length+',1fr)">'+FL.map(function(s,i){var cur=i===ix,d=!cur&&DN[s[0]];
       return '<li class="'+(cur?'c':d?'d':'')+'"><button data-a="step" data-s="'+s[0]+'"'+(cur?' aria-current="step"':'')+'><i>'+(d?'✓':i+1)+'</i><span>'+s[1]+'</span></button></li>';}).join('')+'</ol>';
     return h+'<div class="wz-now"><b>'+(two?'2차':'1차')+' 상담 · '+(ix+1)+' / '+FL.length+' 걸음 — '+FL[ix][1]+'</b><p>'+FL[ix][2]+'</p></div></div>';
+  }
+  /* 따라다니는 단계 이동 막대 (v8.9, 2026-12-07 사용자 요청): 화면이 길어 위 진행 막대가 안 보이면 아래에 이전·걸음·다음 버튼을 붙여 둔다. 인쇄에는 안 나옴 */
+  function wzFloat(c,DN,pv,SN){
+    if(!c)return '';
+    var two=[8,10,4].indexOf(st.step)>-1,FL=two?WZ2:WZ1,ix=-1;FL.forEach(function(s,i){if(s[0]===st.step)ix=i;});
+    if(ix<0&&!isSide(st.step))return '';
+    var ALL=[1,2,9,3,8,10,4],ai=ALL.indexOf(st.step),nx=ai>-1&&ai<ALL.length-1?ALL[ai+1]:null;
+    var h='<nav class="wz-fl" id="wzFl" aria-label="단계 이동" hidden>'+
+      '<button class="wf-pv" data-a="step" data-s="'+pv+'" title="이전: '+esc(SN[pv])+'">◂ <span class="wf-t">이전</span></button>'+
+      '<button class="wf-ph'+(two?'':' on')+'" data-a="step" data-s="1" title="1차 상담 첫 걸음으로">1차</button>'+
+      '<ol class="wf-st">'+FL.map(function(s,i){var cur=i===ix,d=!cur&&DN[s[0]];
+        return '<li><button data-a="step" data-s="'+s[0]+'" class="'+(cur?'c':d?'d':'')+'"'+(cur?' aria-current="step"':'')+' title="'+(two?'2차':'1차')+' '+(i+1)+'. '+s[1]+'"><i>'+(d?'✓':i+1)+'</i><span class="wf-n">'+s[1]+'</span></button></li>';}).join('')+'</ol>'+
+      '<button class="wf-ph'+(two?' on':'')+'" data-a="step" data-s="8" title="2차 상담 첫 걸음으로">2차</button>'+
+      (nx!=null?'<button class="wf-nx" data-a="step" data-s="'+nx+'" title="다음: '+esc(SN[nx])+'"><span class="wf-t">다음</span> ▸</button>':'<button class="wf-nx" type="button" disabled title="마지막 걸음입니다"><span class="wf-t">끝</span></button>')+
+      '<button class="wf-up" type="button" data-wftop title="맨 위로(진행 막대)">▲</button></nav>';
+    return h;
+  }
+  var WZIO=null;
+  function wzFloatBind(){
+    var fl=document.getElementById('wzFl');if(WZIO){WZIO.disconnect();WZIO=null;}
+    document.body.classList.toggle('wzfl-on',!!fl);
+    if(!fl)return;
+    var t=fl.querySelector('[data-wftop]');if(t)t.onclick=function(){var w=root.querySelector('.wz')||root;scrollTo({top:Math.max(0,w.getBoundingClientRect().top+scrollY-90),behavior:'smooth'});};
+    var wz=root.querySelector('.wz');
+    if(!wz||!('IntersectionObserver' in window)){fl.hidden=false;return;}
+    WZIO=new IntersectionObserver(function(es){es.forEach(function(e){fl.hidden=e.isIntersecting;});},{rootMargin:'-70px 0px 0px 0px'});
+    WZIO.observe(wz);
   }
   /* ③④ / ⑦⑧ 옵션·샘플 고르기 화면 */
   function viewPick(c,S){
