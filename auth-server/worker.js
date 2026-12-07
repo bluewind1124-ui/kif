@@ -166,7 +166,7 @@ export default {
     const url = new URL(req.url);
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 4,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 5,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -223,6 +223,21 @@ export default {
     if (!me || me.st !== 'on') return fail(401, '로그인이 끝났습니다. 다시 로그인하세요.');
     if (op === 'check' && me.role !== 'admin') { const R = await loadRoster(env); if (R && !rosterOk(R, me)) return fail(401, '회사 명단에서 확인되지 않는 아이디(사번)입니다. 본사에 문의하세요.'); }
     if (op === 'check') return out(200, { ok: true, id: me.id, nm: me.nm || '', role: me.role, must: !!me.must });
+    if (op === 'link') { /* v5: 최근 기사 링크가 실제로 열리는지 확인하고, 기사 쪽의 언론사·제목·날짜를 읽어 준다 (한 번에 8개까지) */
+      const L = (Array.isArray(b.urls) ? b.urls : []).slice(0, 8).map(u => String(u || '')).filter(u => /^https?:\/\//i.test(u));
+      const meta = (h, re) => { const m = h.match(re); return m ? m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() : ''; };
+      const one = async (u) => {
+        try {
+          const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+          const r = await fetch(u, { redirect: 'follow', signal: ac.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; KIF-linkcheck/1.0)', 'accept-language': 'ko-KR,ko;q=0.9' } });
+          let h = ''; try { h = (await r.text()).slice(0, 400000); } catch (e) {} clearTimeout(tm);
+          const m2 = (k) => meta(h, new RegExp('<meta[^>]+(?:property|name|itemprop)=["\']' + k + '["\'][^>]*content=["\']([^"\']+)', 'i')) || meta(h, new RegExp('<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name|itemprop)=["\']' + k + '["\']', 'i'));
+          const date = m2('article:published_time') || m2('og:article:published_time') || m2('datePublished') || m2('pubdate') || m2('publish-date') || m2('date') || meta(h, /"datePublished"\s*:\s*"([^"]+)"/i);
+          return { url: u, st: r.status, ok: r.ok, final: r.url, site: m2('og:site_name'), title: m2('og:title') || meta(h, /<title[^>]*>([^<]{1,300})/i), date };
+        } catch (e) { return { url: u, st: 0, ok: false }; }
+      };
+      return out(200, { ok: true, ver: 5, links: await Promise.all(L.map(one)) });
+    }
     if (op === 'change') {
       if (!okPh(b.ph) || !okPh(b.nph)) return fail(400, '비밀번호 형식이 잘못되었습니다.');
       if (!(await checkPw(me, b.ph))) return fail(401, '지금 비밀번호가 맞지 않습니다.');
@@ -234,7 +249,7 @@ export default {
     if (me.role !== 'admin') return fail(403, '관리자만 할 수 있습니다.');
     if (op === 'list') {
       const R = await loadRoster(env);
-      return out(200, { ok: true, ver: 4, roster: R ? { updated: R.updated, count: R.count } : null,
+      return out(200, { ok: true, ver: 5, roster: R ? { updated: R.updated, count: R.count } : null,
         users: Object.values(users).map((r) => Object.assign(pub(r), { rs: rosterCheck(R, r) })).sort((a, b) => (a.st === 'pending' ? -1 : 0) - (b.st === 'pending' ? -1 : 0) || a.id.localeCompare(b.id)) });
     }
     if (op === 'create') {
