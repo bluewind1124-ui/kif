@@ -107,11 +107,12 @@ function addCss(){if(document.getElementById('kai-css'))return;var s=document.cr
 var GUIDE_DOC=(function(){var s=document.currentScript&&document.currentScript.src;return s?s.replace(/ai-connect\.js[^/]*$/,'docs/ai-key-guide.html'):'docs/ai-key-guide.html';})();
 function docLink(p,t){return '<a class="kai-link" href="'+GUIDE_DOC+(p?'#ai='+p:'')+'" target="_blank" rel="noopener">📖 '+(t||'그림으로 보는 설명서 (새 창)')+'</a>';}
 var GUIDE={
-  claude:{site:'Anthropic 콘솔',url:'https://console.anthropic.com/settings/keys',bill:'https://console.anthropic.com/settings/billing',pre:/^sk-ant-/,preTxt:'sk-ant-',
-    steps:['아래 <b>[발급 페이지 열기]</b>를 누르고 Anthropic 계정으로 로그인합니다. 계정이 없으면 이메일로 가입합니다(Claude 앱 계정과 같은 이메일을 써도 됩니다).',
+  claude:{site:'Claude Console',url:'https://console.anthropic.com/settings/keys',bill:'https://console.anthropic.com/settings/billing',pre:/^sk-ant-/,preTxt:'sk-ant-',
+    steps:['아래 <b>[발급 페이지 열기]</b>를 누르고 Claude Console에 로그인합니다. 계정이 없으면 이메일로 가입합니다(Claude 앱 계정과 같은 이메일을 써도 됩니다).',
       '처음이면 <b>결제 정보</b>를 등록하고 크레딧을 충전합니다. (<a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">결제 페이지 열기</a>)',
-      '<b>Create Key</b>(키 만들기)를 누르고 이름을 적습니다. 예: 한보금 보장분석',
-      '만들어진 키(<b>sk-ant-</b>로 시작) 옆의 <b>복사</b> 버튼을 누릅니다.'],
+      '왼쪽 <b>API 키</b> → <b>[+ 키 생성]</b>을 누르고, 「코드는 어디에서 실행되나요?」가 나오면 <b>기타 위치</b>를 고릅니다.',
+      '이름(예: 한보금 보장분석)을 적고, <b>만료</b>는 30일 대신 <b>안 함</b>으로 바꾼 뒤 <b>[키 생성]</b>을 누릅니다(30일로 두면 한 달 뒤 다시 등록해야 합니다).',
+      '만들어진 키(<b>sk-ant-</b>로 시작) 아래 <b>[키 복사]</b> 버튼을 누릅니다. 이 창을 닫으면 키를 다시 볼 수 없습니다.'],
     tip:'Claude API는 미리 충전한 크레딧에서 쓴 만큼 빠집니다. Claude Pro 구독과는 결제가 따로입니다. 콘솔에서 월 사용 한도를 정해 두면 안심입니다.'},
   openai:{site:'OpenAI 플랫폼',url:'https://platform.openai.com/api-keys',bill:'https://platform.openai.com/settings/organization/billing/overview',pre:/^sk-/,preTxt:'sk-',
     steps:['아래 <b>[발급 페이지 열기]</b>를 누르고 로그인합니다. ChatGPT에서 쓰는 계정으로 그대로 로그인할 수 있습니다.',
@@ -119,11 +120,11 @@ var GUIDE={
       '<b>Create new secret key</b>(새 키 만들기)를 누르고 이름을 적은 뒤 <b>Create secret key</b>를 누릅니다.',
       '만들어진 키(<b>sk-</b>로 시작) 옆의 <b>복사</b> 버튼을 누릅니다. 이 창을 닫으면 키를 다시 볼 수 없습니다.'],
     tip:'ChatGPT Plus 구독과 API 결제는 따로입니다. 구독만으로는 키를 쓸 수 없고, 충전한 크레딧에서 쓴 만큼 빠집니다.'},
-  gemini:{site:'Google AI Studio',url:'https://aistudio.google.com/apikey',bill:'',pre:/^AIza/,preTxt:'AIza',
+  gemini:{site:'Google AI Studio',url:'https://aistudio.google.com/apikey',bill:'',pre:/^(AIza|AQ\.)/,preTxt:'AIza 또는 AQ.',
     steps:['아래 <b>[발급 페이지 열기]</b>를 누르고 구글 계정으로 로그인합니다.',
       '처음이면 이용약관에 동의합니다.',
-      '<b>Create API key</b>(API 키 만들기)를 누릅니다.',
-      '만들어진 키(<b>AIza</b>로 시작) 옆의 <b>복사</b> 버튼을 누릅니다.'],
+      '오른쪽 위 <b>[API 키 만들기]</b>를 누르고 이름을 적은 뒤 <b>[키 만들기]</b>를 누릅니다.',
+      '뜨는 창의 <b>[키 복사]</b>를 누릅니다(키는 <b>AIza</b> 또는 <b>AQ.</b>로 시작).'],
     tip:'무료 사용량이 있지만 하루 사용 횟수 제한이 있습니다. 실제 업무에서는 결제 계정을 연결해 두는 것이 안정적입니다.'}
 };
 var FAQ=[
