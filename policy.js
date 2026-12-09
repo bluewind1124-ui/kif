@@ -675,6 +675,7 @@ function ykCos(){return (YK.idx||[]).filter(function(x){return x.kind===YK.kind;
 function ykCo(code){return (YK.idx||[]).filter(function(x){return x.code===code;})[0]||null;}
 function ykNorm(t){return String(t||'').replace(/[\s()\[\]{}（）·ㆍ,_\-]/g,'').toLowerCase();}
 function ykYear(it,y){if(!y)return true;var s=+(String(it.s||'').slice(0,4))||0,e=+(String(it.e||'').slice(0,4))||9999;return s<=+y&&+y<=e;}
+function ykOn(it){return !it.e&&it.st!=='판매중지';}
 function ykU(v){return v&&typeof v==='object'?v:(v?{u:String(v)}:null);}
 function ykFile(co,it,lb){return (co+'_'+it.n+'_'+lb).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120)+'.pdf';}
 function ykRowsHtml(){
@@ -687,11 +688,11 @@ function ykRowsHtml(){
   if(!L.length)return head+'<p class="note">찾는 상품이 없습니다. 상품명을 짧게(예: "암보험", "프로미라이프") 넣거나 판매년도를 「전체」로 바꿔 보세요. 판매 중지된 오래된 상품은 공시실 「판매중지 상품」에 있으니 <a target="_blank" rel="noopener" href="'+esc(co&&co.src||'#')+'">공시실 열기 ↗</a>에서도 찾아보세요.</p>';
   var V=L.slice(0,YK.shown);
   return head+'<div class="pol-tw"><table class="pol-t yk-t"><thead><tr><th>상품명</th><th>판매기간</th>'+YKF.map(function(f){return '<th>'+f[1]+'</th>';}).join('')+'</tr></thead><tbody>'+
-    V.map(function(it){var i=YK.rows.indexOf(it);return '<tr><td class="n">'+esc(it.n)+(it.c?' <span class="ed">· '+esc(it.c)+'</span>':'')+'</td><td class="d">'+esc(it.s||'')+' ~ '+(it.e?esc(it.e):'<b>판매중</b>')+'</td>'+
+    V.map(function(it){var i=YK.rows.indexOf(it);return '<tr><td class="n">'+esc(it.n)+(it.c?' <span class="ed">· '+esc(it.c)+'</span>':'')+'</td><td class="d">'+esc(it.s||'')+' ~ '+(it.e?esc(it.e):ykOn(it)?'<b>판매중</b>':'판매중지')+'</td>'+
       YKF.map(function(f){var x=ykU(it[f[0]]);if(!x)return '<td class="f" data-h="'+f[1]+'"><span class="ed">없음</span></td>';var k=i+':'+f[0],bz=YK.busy[k];
-        if(co&&co.dl==='direct')return '<td class="f" data-h="'+f[1]+'"><a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(x.post?(co.src||'#'):x.u)+'">📥 받기↗</a></td>';
+        if(co&&co.dl==='direct')return '<td class="f" data-h="'+f[1]+'"><a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc((x.post||x.session)?(co.src||'#'):x.u)+'">📥 받기↗</a></td>';
         return '<td class="f" data-h="'+f[1]+'"><button type="button" class="btn sm'+(f[0]==='y'?' gold':'')+'" data-yk="att" data-i="'+i+'" data-f="'+f[0]+'"'+(bz?' disabled':'')+'>'+(bz==='ok'?'✓ 붙임':bz?'받는 중…':'붙이기')+'</button>'+
-          (x.post?'':'<a class="o" target="_blank" rel="noopener" href="'+esc(x.u)+'" title="공시실 원본 열기">원본↗</a>')+'</td>';}).join('')+'</tr>';}).join('')+
+          (x.post||x.session?'':'<a class="o" target="_blank" rel="noopener" href="'+esc(x.u)+'" title="공시실 원본 열기">원본↗</a>')+'</td>';}).join('')+'</tr>';}).join('')+
     '</tbody></table></div>'+(L.length>V.length?'<div class="pol-qr"><span class="note">'+V.length+' / '+L.length+'건 표시</span><button type="button" class="btn sm ghost" data-yk="more">더 보기</button></div>':'');
 }
 function ykHtml(){
@@ -721,7 +722,7 @@ async function ykSearch(root){
     if(!YK.items[co.code]){var r=await fetch('files/yakgwan/'+encodeURIComponent(co.code)+'.json',{cache:'no-store'});if(!r.ok)throw new Error('목록을 받지 못했습니다('+r.status+')');var j=await r.json();YK.items[co.code]=(j&&j.items)||[];}
     var W=YK.q.split(/\s+/).map(ykNorm).filter(Boolean);
     YK.rows=YK.items[co.code].filter(function(it){var n=ykNorm(it.n+' '+(it.c||''));return W.every(function(w){return n.indexOf(w)>=0;});});
-    YK.rows.sort(function(a,b){if(!a.e!==!b.e)return a.e?1:-1;return String(b.s||'').localeCompare(String(a.s||''));});
+    YK.rows.sort(function(a,b){if(ykOn(a)!==ykOn(b))return ykOn(a)?-1:1;return String(b.s||'').localeCompare(String(a.s||''));});
     YK.shown=YK.per;YK.busy={};ykMsg(root,'');ykRows(root);
   }catch(e){ykMsg(root,'⚠ '+esc((e&&e.message)||e)+' — <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 열기 ↗</a>');}
 }
@@ -730,8 +731,9 @@ async function ykAttach(root,i,f){
   var lb=(YKF.filter(function(z){return z[0]===f;})[0]||['',''])[1],name=ykFile(co?co.co:'',it,lb),k=i+':'+f;
   if(S.docs.some(function(d){return d.name===name;})){ykMsg(root,'「'+esc(name)+'」은 이미 붙였습니다.');return;}
   var D=window.KIFD,tk=D&&D.tok&&D.tok();
-  var open='<a target="_blank" rel="noopener" href="'+esc(x.post?(co&&co.src||'#'):x.u)+'">공시실에서 직접 받기 ↗</a> 후 아래 칸에 끌어다 놓아 주세요.';
+  var open='<a target="_blank" rel="noopener" href="'+esc((x.post||x.session)?(co&&co.src||'#'):x.u)+'">공시실에서 직접 받기 ↗</a> 후 아래 칸에 끌어다 놓아 주세요.';
   if(!D||!tk){ykMsg(root,'로그인이 필요합니다. 다시 로그인하거나 '+open);return;}
+  if(x.session){ykMsg(root,'이 회사 공시실은 자동으로 받을 수 없습니다. '+open);return;}
   YK.busy[k]=1;ykRows(root);ykMsg(root,'「'+esc(it.n)+'」 '+lb+'를 공시실에서 받는 중… (큰 약관은 30초쯤 걸릴 수 있습니다)');
   try{
     var u=D.api+'/yk?u='+encodeURIComponent(x.u)+'&t='+encodeURIComponent(tk)+(x.post?'&post='+encodeURIComponent(typeof x.post==='string'?x.post:new URLSearchParams(x.post).toString()):'')+(x.ref?'&ref='+encodeURIComponent(x.ref):'');
