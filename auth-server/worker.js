@@ -20,6 +20,14 @@
  *   DATA_REPO       Text(자료 잠금)  자료가 든 비공개 저장소. 예: bluewind1124-ui/kif-data
  *   DATA_TOKEN      Secret(자료 잠금) 그 저장소를 「읽기만」 할 수 있는 GitHub 키
  *
+ * 비밀번호 초기화 요청 v6 (2026-12-09): 계정이 아직 없거나(신청 안 함) 승인 대기 중인 사번이 「비밀번호 찾기」를 눌러도
+ *   회사 명단에 있는 사번이면 요청을 따로(KV 'reqs') 남겨 관리자 화면에 「계정 없음 · 승인 대기」로 보여 준다.
+ *   (예전에는 계정이 있는 사람 요청만 남아, 계정이 없는 FC의 요청은 아무 데도 안 보였음)
+ * 어느 기기에서나 같은 로그인 v6 (2026-12-09): 계정은 기기와 묶이지 않는다(아이디·비밀번호만 확인).
+ *   휴대폰 자판이 한글로 켜진 채 비밀번호를 치거나 카톡에서 복사한 비밀번호에 빈칸이 붙는 경우를 위해,
+ *   포털이 「영문으로 바꾼 값·빈칸 뺀 값」을 함께(phs, 최대 3개) 보내면 그중 하나가 맞아도 로그인되고 실패는 1번으로만 센다.
+ *   관리자 목록에 최근 로그인 실패(lf)·실패 횟수(fail)·잠김(lock)을 보여 준다.
+ *
  * 자료 내주기 (v2, 2026-11-13): GET /d/<경로>?t=<로그인 증표>
  *   로그인 증표가 맞을 때만 비공개 저장소에서 파일을 꺼내 준다. 로그인 안 한 사람은 401.
  *   내줄 수 있는 경로: content.json, files/, news/, refs/, classic/data/, classic/base/, classic/cmp_, uw/
@@ -143,7 +151,11 @@ async function readToken(env, t) {
 
 async function loadUsers(env) { return (await env.ACCOUNTS.get('users', 'json')) || {}; }
 async function saveUsers(env, u) { await env.ACCOUNTS.put('users', JSON.stringify(u)); }
-const pub = (r) => ({ id: r.id, nm: r.nm || '', role: r.role, st: r.st, ca: r.ca || 0, la: r.la || 0, rq: r.rq || null, must: !!r.must, ex: r.ex || null });
+/* 계정이 없는(또는 승인 대기) 사번의 비밀번호 초기화 요청 — v6 */
+async function loadReqs(env) { return (await env.ACCOUNTS.get('reqs', 'json')) || {}; }
+async function saveReqs(env, q) { await env.ACCOUNTS.put('reqs', JSON.stringify(q)); }
+async function dropReq(env, id) { const q = await loadReqs(env); if (q[id]) { delete q[id]; await saveReqs(env, q); } }
+const pub = (r) => ({ id: r.id, nm: r.nm || '', role: r.role, st: r.st, ca: r.ca || 0, la: r.la || 0, rq: r.rq || null, must: !!r.must, ex: r.ex || null, fail: r.fail || 0, lock: r.lock || 0, lf: r.lf || 0 });
 const normId = (id) => String(id || '').trim().toLowerCase();
 const okPh = (ph) => typeof ph === 'string' && ph.length >= 40 && ph.length <= 100;
 
@@ -166,7 +178,7 @@ export default {
     const url = new URL(req.url);
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 5,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 6,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -192,8 +204,12 @@ export default {
     if (op === 'login') {
       const r = users[id];
       if (r && r.lock && r.lock > now) return fail(429, '비밀번호를 여러 번 틀려 잠시 잠겼습니다. ' + Math.ceil((r.lock - now) / 60000) + '분 뒤 다시 시도하세요.');
-      if (!okPh(b.ph) || !(await checkPw(r, b.ph))) {
-        if (r) { r.fail = (r.fail || 0) + 1; if (r.fail >= MAX_FAIL) { r.lock = now + LOCK_MIN * 60e3; r.fail = 0; } await saveUsers(env, users); }
+      /* v6: 같은 비밀번호를 다르게 친 경우(한글 자판·앞뒤 빈칸)를 위해 후보 값(phs)도 함께 확인 — 실패는 한 번으로만 센다 */
+      const cands = [b.ph].concat(Array.isArray(b.phs) ? b.phs.slice(0, 3) : []).filter(okPh);
+      let alt = -1;
+      for (let i = 0; i < cands.length; i++) { if (await checkPw(r, cands[i])) { alt = i; break; } }
+      if (alt < 0) {
+        if (r) { r.fail = (r.fail || 0) + 1; r.lf = now; if (r.fail >= MAX_FAIL) { r.lock = now + LOCK_MIN * 60e3; r.fail = 0; } await saveUsers(env, users); }
         return fail(401, '아이디 또는 비밀번호가 맞지 않습니다.');
       }
       if (r.st === 'pending') return fail(403, '아직 관리자 승인 전입니다. 승인되면 로그인할 수 있습니다.');
@@ -204,16 +220,27 @@ export default {
         if (R && !rosterOk(R, r)) return fail(403, '회사 명단에서 확인되지 않는 아이디(사번)입니다. 사번으로 다시 신청하거나 본사에 문의하세요.');
       }
       let dirty = false;
-      if (r.fail || r.lock) { r.fail = 0; r.lock = 0; dirty = true; }
+      if (r.fail || r.lock || r.lf) { r.fail = 0; r.lock = 0; r.lf = 0; dirty = true; }
       if (!r.la || now - r.la > 20 * 3600e3) { r.la = now; dirty = true; } // 접속 기록은 하루 한 번만 저장(무료 사용량 아끼기)
       if (dirty) await saveUsers(env, users);
       let nm = r.nm || '';
       if (!nm) { const R = await loadRoster(env), e = R && R.map[r.id]; if (e) nm = e.nm; } // 예전 계정은 회사 명단 이름으로 화면에만 표시
-      return out(200, { ok: true, token: await makeToken(env, r), id: r.id, nm, role: r.role, must: !!r.must, exp: now + TOKEN_HOURS * 3600e3 });
+      return out(200, { ok: true, token: await makeToken(env, r), id: r.id, nm, role: r.role, must: !!r.must, alt: alt > 0 ? alt : 0, exp: now + TOKEN_HOURS * 3600e3 });
     }
     if (op === 'forgot') {
       const r = users[id];
-      if (r && r.st !== 'pending' && !(r.rq && now - r.rq.at < 3600e3)) { r.rq = { t: 'reset', at: now }; await saveUsers(env, users); }
+      if (r && r.st !== 'pending') { if (!(r.rq && now - r.rq.at < 3600e3)) { r.rq = { t: 'reset', at: now }; await saveUsers(env, users); } }
+      else if (SABUN_RE.test(id)) { /* v6: 계정이 없거나 승인 대기 — 회사 명단에 있는 사번이면 관리자에게 따로 남긴다 */
+        const R = await loadRoster(env);
+        if (R && R.map[id]) {
+          const q = await loadReqs(env);
+          if (!(q[id] && now - q[id].at < 3600e3)) {
+            q[id] = { at: now, n: ((q[id] && q[id].n) || 0) + 1 };
+            const ks = Object.keys(q); if (ks.length > 300) ks.sort((a, c) => q[a].at - q[c].at).slice(0, ks.length - 300).forEach((k) => delete q[k]);
+            await saveReqs(env, q);
+          }
+        }
+      }
       return out(200, { ok: true }); // 아이디가 있는지는 알려 주지 않음
     }
 
@@ -236,7 +263,7 @@ export default {
           return { url: u, st: r.status, ok: r.ok, final: r.url, site: m2('og:site_name'), title: m2('og:title') || meta(h, /<title[^>]*>([^<]{1,300})/i), date };
         } catch (e) { return { url: u, st: 0, ok: false }; }
       };
-      return out(200, { ok: true, ver: 5, links: await Promise.all(L.map(one)) });
+      return out(200, { ok: true, ver: 6, links: await Promise.all(L.map(one)) });
     }
     if (op === 'change') {
       if (!okPh(b.ph) || !okPh(b.nph)) return fail(400, '비밀번호 형식이 잘못되었습니다.');
@@ -248,8 +275,12 @@ export default {
     /* ---- 관리자 ---- */
     if (me.role !== 'admin') return fail(403, '관리자만 할 수 있습니다.');
     if (op === 'list') {
-      const R = await loadRoster(env);
-      return out(200, { ok: true, ver: 5, roster: R ? { updated: R.updated, count: R.count } : null,
+      const R = await loadRoster(env), q = await loadReqs(env);
+      /* v6: 계정이 없거나 승인 대기인 사번의 초기화 요청(이미 계정이 켜진 사번은 위 계정의 rq로 보이므로 뺌) */
+      const reqs = Object.keys(q).filter((k) => !users[k] || users[k].st === 'pending')
+        .map((k) => ({ id: k, at: q[k].at, n: q[k].n || 1, acct: users[k] ? users[k].st : '', rs: R && R.map[k] ? { nm: R.map[k].nm, br: R.map[k].br, bo: R.map[k].bo } : null }))
+        .sort((a, c) => c.at - a.at);
+      return out(200, { ok: true, ver: 6, reqs, roster: R ? { updated: R.updated, count: R.count } : null,
         users: Object.values(users).map((r) => Object.assign(pub(r), { rs: rosterCheck(R, r) })).sort((a, b) => (a.st === 'pending' ? -1 : 0) - (b.st === 'pending' ? -1 : 0) || a.id.localeCompare(b.id)) });
     }
     if (op === 'create') {
@@ -270,8 +301,10 @@ export default {
       const rec = { id, nm: nm0, role: b.role === 'admin' ? 'admin' : 'fc', st: 'on', ca: now, must: true };
       if (ex) rec.ex = ex;
       await setPw(rec, b.nph); users[id] = rec; await saveUsers(env, users);
+      await dropReq(env, id);
       return out(200, { ok: true });
     }
+    if (op === 'reqdel') { await dropReq(env, id); return out(200, { ok: true }); } // v6: 계정 없는 사번의 초기화 요청 지우기
     const r = users[id];
     if (!r) return fail(404, '그 아이디가 없습니다.');
     if (r.id === me.id && ['stop', 'delete', 'reject', 'role'].includes(op)) return fail(400, '지금 로그인한 본인 계정에는 할 수 없습니다.');
@@ -296,8 +329,9 @@ export default {
     else if (op === 'resume') r.st = 'on';
     else if (op === 'delete') delete users[id];
     else if (op === 'role') r.role = b.role === 'admin' ? 'admin' : 'fc';
-    else if (op === 'reset') { if (!okPh(b.nph)) return fail(400, '비밀번호 형식이 잘못되었습니다.'); await setPw(r, b.nph); r.must = true; r.rq = null; r.fail = 0; r.lock = 0; if (r.st === 'pending') r.st = 'on'; }
+    else if (op === 'reset') { if (!okPh(b.nph)) return fail(400, '비밀번호 형식이 잘못되었습니다.'); await setPw(r, b.nph); r.must = true; r.rq = null; r.fail = 0; r.lock = 0; if (r.st === 'pending') r.st = 'on'; await dropReq(env, id); }
     else if (op === 'dismiss') r.rq = null;
+    else if (op === 'unlock') { r.fail = 0; r.lock = 0; r.lf = 0; } // v6: 로그인 잠김·실패 기록 풀기
     else return fail(400, '알 수 없는 요청입니다.');
     await saveUsers(env, users);
     return out(200, { ok: true });
