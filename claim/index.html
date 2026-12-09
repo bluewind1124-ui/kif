@@ -74,12 +74,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 <body>
 <div class="top"><b>보험금 청구서 작성·출력</b><span id="topVer"></span></div>
 <div class="wrap">
-  <div class="ver" id="ver">버전 v1.0 · 2026-12-09</div>
+  <div class="ver" id="ver">버전 v1.1 · 2026-12-09</div>
   <div class="warn">입력한 고객 정보(주민번호·계좌 등)는 <b>저장하지 않고</b> 이 화면에서 출력할 때만 씁니다. 화면을 닫거나 다른 메뉴로 가면 지워집니다. <b>서명란은 비워 두니</b> 출력한 뒤 고객이 직접 서명해 주세요.</div>
 
   <div class="box">
     <h2>① 보험사 고르기</h2>
-    <p class="note"><span style="color:var(--good);font-weight:700">자동 채움</span> = 아래 공통 정보를 한 번 입력하면 그 회사 청구서 칸에 채워 출력 · <b>양식 출력</b> = 빈 양식을 그대로 출력(손으로 작성)</p>
+    <p class="note"><span style="color:var(--good);font-weight:700">자동 채움</span> = 아래 공통 정보를 한 번 입력하면 그 회사 청구서 칸에 채워 출력 · <b>양식 출력</b> = 빈 양식을 그대로 출력(손으로 작성)<br><b>여러 회사를 눌러 함께 고를 수 있습니다</b>(다시 누르면 빠짐). 공통 정보를 한 번 입력하면 고른 회사 청구서가 한꺼번에 채워져 나옵니다.</p>
     <div id="coList"><div class="msg">회사 목록을 불러오는 중…</div></div>
   </div>
 
@@ -182,7 +182,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <div class="btns noprint">
       <button class="btn big" type="button" id="bPrev">미리보기 (칸에 채우기)</button>
       <button class="btn big" type="button" id="bPrint">🖨 출력(인쇄)</button>
-      <label class="note" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="onlyFirst"> 청구서 첫 장만 (동의서·안내 쪽 빼기)</label>
+      <label class="note" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="onlyFirst"> 청구서 쪽만 (동의서·안내 쪽 빼기)</label>
       <button class="btn ghost" type="button" id="bClear">입력 지우기</button>
     </div>
     <p class="note">청구서에 딸린 개인(신용)정보 동의서 쪽은 빈 양식 그대로 나오니 고객이 체크·서명해 주세요. 회사 양식이 바뀌면 칸이 어긋날 수 있으니 미리보기로 먼저 확인하세요.</p>
@@ -195,7 +195,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <script>
 (function(){
 'use strict';
-var VER='v1.0 · 2026-12-09';
+var VER='v1.1 · 2026-12-09';
 var root=document.documentElement;
 if(/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -242,25 +242,40 @@ function drawList(){
   $('coList').innerHTML=h;
   $('coList').querySelectorAll('.co').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.key);});});
 }
+var SEL=[];
+function co(key){return LIST.filter(function(c){return c.key===key;})[0];}
 function pick(key){
-  CUR=LIST.filter(function(c){return c.key===key;})[0];if(!CUR)return;
-  document.querySelectorAll('.co').forEach(function(b){b.classList.toggle('on',b.dataset.key===key);});
-  var m=mode(CUR);
-  $('formsBox').classList.remove('hide');
-  $('coTitle').textContent='② '+CUR.name+' — '+(m==='f'?'자동 채움 + 양식 출력':m==='p'?'양식 출력':'홈페이지에서 받기');
-  $('coNote').innerHTML=(CUR.note?E(CUR.note)+'<br>':'')+(CUR.page?'회사 청구서류 페이지: <a href="'+E(CUR.page)+'" target="_blank" rel="noopener">'+E(CUR.page)+'</a>':'');
-  var fl=(CUR.files||[]).map(function(f){
-    var fill=MAP[CUR.key]&&MAP[CUR.key].file===f.file;
-    return '<div class="file"><b>'+E(f.title||f.file)+(f.pages?' <span class="note">('+f.pages+'쪽)</span>':'')+(fill?' <span class="note" style="color:var(--good)">· 자동 채움</span>':'')+'</b>'+
-      '<button class="btn ghost" type="button" data-blank="'+E(f.file)+'">빈 양식 보기·출력</button>'+
-      '<a class="btn ghost" href="'+E(BASE+CUR.key+'/'+f.file)+'" target="_blank" rel="noopener">PDF 열기</a></div>';
-  }).join('');
-  if(!fl)fl='<div class="msg">이 회사는 내려받을 수 있는 양식 파일이 없어 넣지 못했습니다. 위 회사 페이지에서 직접 받아 주세요.</div>';
-  $('fileList').innerHTML=fl;
-  $('fileList').querySelectorAll('[data-blank]').forEach(function(b){b.addEventListener('click',function(){render(b.dataset.blank,null,true);});});
-  $('inBox').classList.toggle('hide',m!=='f');
+  var c=co(key);if(!c)return;
+  var i=SEL.indexOf(key);if(i>=0)SEL.splice(i,1);else SEL.push(key);
+  CUR=SEL.length?co(SEL[SEL.length-1]):null;
+  document.querySelectorAll('.co').forEach(function(b){b.classList.toggle('on',SEL.indexOf(b.dataset.key)>=0);});
+  drawSel(i<0);
+}
+function drawSel(scroll){
+  $('formsBox').classList.toggle('hide',!SEL.length);
+  $('inBox').classList.toggle('hide',!SEL.length);
   $('pv').innerHTML='';
-  $('formsBox').scrollIntoView({behavior:'smooth',block:'start'});
+  if(!SEL.length)return;
+  var nf=0,np=0,nn=0;
+  var h=SEL.map(function(key){
+    var c=co(key),m=mode(c);if(m==='f')nf++;else if(m==='p')np++;else nn++;
+    var fl=(c.files||[]).map(function(f){
+      var fill=MAP[c.key]&&MAP[c.key].file===f.file;
+      return '<div class="file"><b>'+E(f.title||f.file)+(f.pages?' <span class="note">('+f.pages+'쪽)</span>':'')+(fill?' <span class="note" style="color:var(--good)">· 자동 채움</span>':'')+'</b>'+
+        '<button class="btn ghost" type="button" data-co="'+E(c.key)+'" data-blank="'+E(f.file)+'">빈 양식 보기·출력</button>'+
+        '<a class="btn ghost" href="'+E(BASE+c.key+'/'+f.file)+'" target="_blank" rel="noopener">PDF 열기</a></div>';
+    }).join('');
+    if(!fl)fl='<div class="msg">이 회사는 내려받을 수 있는 양식 파일이 없어 넣지 못했습니다. 아래 회사 페이지에서 직접 받아 주세요.</div>';
+    return '<div class="cosel"><div class="sub" style="margin-top:10px">'+E(c.name)+' <span class="note" style="font-weight:400">— '+(m==='f'?'자동 채움':m==='p'?'양식 출력(빈 양식)':'홈페이지에서 받기')+'</span> <button class="btn ghost" type="button" data-rm="'+E(c.key)+'" style="padding:2px 8px;font-size:12px">빼기</button></div>'+
+      (c.note||c.page?'<div class="note">'+(c.note?E(c.note)+' ':'')+(c.page?'<a href="'+E(c.page)+'" target="_blank" rel="noopener">회사 청구서류 페이지</a>':'')+'</div>':'')+
+      '<div class="files">'+fl+'</div></div>';
+  }).join('');
+  $('coTitle').textContent='② 고른 회사 '+SEL.length+'곳 (자동 채움 '+nf+' · 양식 출력 '+np+(nn?' · 홈페이지 '+nn:'')+')';
+  $('coNote').innerHTML='여러 회사를 함께 고를 수 있습니다. 아래 공통 정보를 한 번 입력하고 「미리보기」를 누르면 고른 회사 청구서가 한꺼번에 나옵니다(양식 출력 회사는 빈 양식으로).';
+  $('fileList').innerHTML=h;
+  $('fileList').querySelectorAll('[data-blank]').forEach(function(b){b.addEventListener('click',function(){renderMany([{key:b.dataset.co,file:b.dataset.blank,blank:true}],null);});});
+  $('fileList').querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.rm);});});
+  if(scroll)$('formsBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---------- 입력값 모으기 ---------- */
@@ -278,21 +293,21 @@ function collect(){
   ['name','rrn','phone','email','addr','job'].forEach(function(f){V['ins.'+f]=D['ins.'+f]||'';});
   ['name','rrn'].forEach(function(f){V['pol.'+f]=D.polSame?V['ins.'+f]:(D['pol.'+f]||'');});
   ['name','rrn','phone','email','addr'].forEach(function(f){V['ben.'+f]=D.benSame?V['ins.'+f]:(D['ben.'+f]||'');});
-  ['ins','pol','ben'].forEach(function(p){var r=rrnFmt(V[p+'.rrn']);V[p+'.rrn']=r;var d=digits(r);V[p+'.rrn1']=d.slice(0,6);V[p+'.rrn2']=d.slice(6,13);
-    if(V[p+'.phone']!=null)V[p+'.phone']=phoneFmt(V[p+'.phone']);});
-  V.rel=D.benSame?'본인':(D.rel||'');
+  ['ins','pol','ben'].forEach(function(p){var r=rrnFmt(V[p+'.rrn']);V[p+'.rrn']=r;var d=digits(r);V[p+'.rrn1']=d.slice(0,6);V[p+'.rrn2']=d.slice(6,13);V[p+'.rrn7']=d.slice(6,7);
+    if(V[p+'.phone']!=null){V[p+'.phone']=phoneFmt(V[p+'.phone']);var q=V[p+'.phone'].split('-');V[p+'.ph1']=q[0]||'';V[p+'.ph2']=q[1]||'';V[p+'.ph3']=q[2]||'';}});
+  V.rel=D.benSame?'본인':(D.rel||'');['name','rrn1','rrn2','phone'].forEach(function(f){V['bx.'+f]=D.benSame?'':V['ben.'+f];});
   V.recv=D.benSame?'피보험자':(D.polSame?'기타':'기타');V.recvName=D.benSame?'':V['ben.name'];
   ['med','kind','ctype','subEtc','dx','hosp','acc.h','acc.min','acc.place','acc.desc','car','carNo','other','otherCos','proxyReq','uncl','bank.name','bank.no','id.dl','id.dls','agent.name','agent.rel','agent.phone','fc.name','fc.no','fc.branch','fc.phone'].forEach(function(k){V[k]=D[k]||'';});
-  V['bank.holder']=D['bank.holder']||V['ben.name'];
-  V.sub=D.sub;V.how=D.how;V.lump=D.lump;V.emailAgree=D.emailAgree;V.agree=D.agree;V.pay=true;
+  V['bank.holder']=D['bank.holder']||V['ben.name'];V['bank.nameNo']=[V['bank.name'],V['bank.no']].filter(Boolean).join(' ');
+  V.sub=D.sub;V.polSame=D.polSame;V.how=D.how;V.lump=D.lump;V.emailAgree=D.emailAgree;V.agree=D.agree;V.pay=true;
   V.sms=D.smsOk?'신청':'미신청';V.owner='예';
   var a=(D.accDate||'').split('-');V['acc.y']=a[0]||'';V['acc.y2']=(a[0]||'').slice(2);V['acc.m']=a[1]?String(+a[1]):'';V['acc.d']=a[2]?String(+a[2]):'';
-  V['acc.dt']=D.accDate?(a[0]+'. '+(+a[1])+'. '+(+a[2])+'.'+(V['acc.h']?' '+V['acc.h']+'시':'')+(V['acc.min']?' '+V['acc.min']+'분':'')):'';
+  V['acc.ymd']=digits(D.accDate);V['acc.dt']=D.accDate?(a[0]+'. '+(+a[1])+'. '+(+a[2])+'.'+(V['acc.h']?' '+V['acc.h']+'시':'')+(V['acc.min']?' '+V['acc.min']+'분':'')):'';
   V['acc.pd']=[V.dx?'진단명: '+V.dx:'',V['acc.place']?'장소: '+V['acc.place']:'',V['acc.desc']].filter(Boolean).join(' / ');
   var i=(D.idDate||'').split('-');V['id.ry']=i[0]||'';V['id.rm']=i[1]?String(+i[1]):'';V['id.rd']=i[2]?String(+i[2]):'';
-  var w=(D.wDate||'').split('-');V['w.y']=w[0]||'';V['w.m']=w[1]?String(+w[1]):'';V['w.d']=w[2]?String(+w[2]):'';
+  var w=(D.wDate||'').split('-');V['w.y']=w[0]||'';V['w.ymd']=digits(D.wDate);V['w.y2']=(w[0]||'').slice(2);V['w.m']=w[1]?String(+w[1]):'';V['w.d']=w[2]?String(+w[2]):'';
   V.signer=V['agent.name']||V['ben.name'];
-  V.howDetail=V.how.indexOf('이메일')>=0?V['ben.email']:(V.how.indexOf('우편')>=0?V['ben.addr']:'');
+  (function(){['ins','ben'].forEach(function(p){var e=String(V[p+'.email']||'').split('@');V[p+'.email1']=e[0]||'';V[p+'.email2']=e[1]||'';});})();V['how.addr']=V.how.indexOf('우편')>=0?V['ben.addr']:'';V['how.email1']=V.how.indexOf('이메일')>=0?V['ben.email1']:'';V['how.email2']=V.how.indexOf('이메일')>=0?V['ben.email2']:'';V.howDetail=V.how.indexOf('이메일')>=0?V['ben.email']:(V.how.indexOf('우편')>=0?V['ben.addr']:'');
   return V;
 }
 function hit(f,V){
@@ -305,8 +320,8 @@ function hit(f,V){
 /* ---------- PDF 그리기 + 칸 채우기 ---------- */
 var PDFJS=window.pdfjsLib;if(PDFJS)PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 var cacheDoc={};
-async function getDoc(file){
-  var u=BASE+CUR.key+'/'+file;if(cacheDoc[u])return cacheDoc[u];
+async function getDoc(key,file){
+  var u=BASE+key+'/'+file;if(cacheDoc[u])return cacheDoc[u];
   var r=await fetch(u);if(!r.ok)throw new Error(r.status===401||r.status===403?'로그인이 필요합니다':'양식 파일을 받지 못했습니다('+r.status+')');
   var buf=await r.arrayBuffer();
   cacheDoc[u]=await PDFJS.getDocument({data:buf,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true,standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'}).promise;
@@ -327,30 +342,44 @@ function overlay(fields,V,pw,ph){
   return h;
 }
 var busy=false;
-async function render(file,V,blank){
+function jobs(){
+  var out=[];
+  SEL.forEach(function(key){var c=co(key),m=mode(c);
+    if(m==='f')out.push({key:key,file:MAP[key].file});
+    else if(m==='p'){var f=(c.files.filter(function(x){return /^claim/.test(x.file);})[0]||c.files[0]);out.push({key:key,file:f.file,blank:true,sel:true});}
+  });
+  return out;
+}
+async function renderMany(list,V){
   if(busy)return;busy=true;
   var pv=$('pv');pv.innerHTML='<div class="msg">양식을 그리는 중…</div>';
   try{
     if(!PDFJS)throw new Error('PDF 도구를 불러오지 못했습니다(인터넷 연결 확인)');
-    var doc=await getDoc(file),M=blank?null:MAP[CUR.key];
-    var n=doc.numPages;if(!blank&&$('onlyFirst').checked)n=1;
-    var out=[];
-    for(var i=1;i<=n;i++){
-      var pg=await doc.getPage(i),vp1=pg.getViewport({scale:1}),sc=Math.min(2.4,1700/vp1.width),vp=pg.getViewport({scale:sc});
-      var cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-      var fs=M?M.fields.filter(function(f){return (f.p||1)===i;}):[];
-      out.push('<div class="pgcap">'+E(CUR.name)+' · '+i+'/'+doc.numPages+'쪽</div><div class="pg"><img alt="" src="'+cv.toDataURL('image/jpeg',0.9)+'"><div class="ov">'+(fs.length?overlay(fs,V,vp1.width,vp1.height):'')+'</div></div>');
-      pg.cleanup();
+    if(!list.length)throw new Error('출력할 양식이 없습니다. 회사를 골라 주세요.');
+    var out=[],skip=SEL.filter(function(k){return mode(co(k))==='n';}).map(function(k){return co(k).name;});
+    for(var j=0;j<list.length;j++){
+      var it=list[j],c=co(it.key);
+      pv.innerHTML='<div class="msg">양식을 그리는 중… ('+(j+1)+'/'+list.length+' '+E(c.name)+')</div>';
+      var doc=await getDoc(it.key,it.file),M=it.blank?null:MAP[it.key];
+      var n=doc.numPages;if(it.sel&&$('onlyFirst').checked)n=1;if(!it.blank&&$('onlyFirst').checked)n=Math.max(1,M?Math.max.apply(null,M.fields.map(function(f){return f.p||1;})):1);
+      for(var i=1;i<=n;i++){
+        var pg=await doc.getPage(i),vp1=pg.getViewport({scale:1}),sc=Math.min(2.4,1700/vp1.width),vp=pg.getViewport({scale:sc});
+        var cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+        await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+        var fs=M?M.fields.filter(function(f){return (f.p||1)===i;}):[];
+        out.push('<div class="pgcap">'+E(c.name)+(it.blank?' (빈 양식)':'')+' · '+i+'/'+doc.numPages+'쪽</div><div class="pg"><img alt="" src="'+cv.toDataURL('image/jpeg',0.9)+'"><div class="ov">'+(fs.length&&V?overlay(fs,V,vp1.width,vp1.height):'')+'</div></div>');
+        pg.cleanup();
+      }
     }
-    pv.innerHTML='<div class="btns noprint" style="justify-content:center;margin-bottom:10px"><button class="btn big" type="button" id="bPrint2">🖨 이대로 출력(인쇄)</button></div>'+out.join('');
+    pv.innerHTML='<div class="btns noprint" style="justify-content:center;margin-bottom:10px"><button class="btn big" type="button" id="bPrint2">🖨 이대로 출력(인쇄)</button></div>'+
+      (skip.length?'<div class="msg noprint">양식 파일이 없어 빠진 회사: '+E(skip.join(', '))+' (회사 홈페이지에서 받아 주세요)</div>':'')+out.join('');
     $('bPrint2').addEventListener('click',function(){window.print();});
     pv.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){pv.innerHTML='<div class="msg" style="color:var(--bad)">'+E(e.message||e)+'</div>';}
   busy=false;
 }
-$('bPrev').addEventListener('click',function(){if(CUR&&MAP[CUR.key])render(MAP[CUR.key].file,collect());});
-$('bPrint').addEventListener('click',async function(){if(!CUR||!MAP[CUR.key])return;await render(MAP[CUR.key].file,collect());setTimeout(function(){window.print();},300);});
+$('bPrev').addEventListener('click',function(){renderMany(jobs(),collect());});
+$('bPrint').addEventListener('click',async function(){await renderMany(jobs(),collect());setTimeout(function(){window.print();},300);});
 $('bClear').addEventListener('click',function(){document.querySelectorAll('#inBox [data-k]').forEach(function(el){if(el.dataset.keep)return;if(el.type==='checkbox')el.checked=(['polSame','benSame','smsOk','agree'].indexOf(el.dataset.k)>=0)||(el.dataset.k==='how'&&el.value==='알림톡');else el.value='';});
   document.querySelector('[data-k="wDate"]').value=today();sync();$('pv').innerHTML='';});
 /* 화면을 떠나면 입력값을 지운다(저장 안 함) */
