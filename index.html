@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-08.1">
+<meta name="kif-build" content="2026-12-09.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -927,6 +927,7 @@ tr.grp td{background:var(--gold-soft);font-weight:700;font-size:.82rem}
 .pendbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px dashed #cb9c3a;border-radius:10px;background:#fbf6ea}.pendbar .bad{color:#b42318}
 .nwf{border-top:1px dashed var(--line);padding-top:8px}.npick .nrow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.npick .nhd{display:flex;gap:8px;align-items:center}.npick .ncur{font-size:.86rem}.npick .ncur em{font-style:normal;color:var(--muted)}.npick .ncur.bad{color:#b42318}.npick .row.wide{grid-column:1/-1}.nwf .wide{grid-column:1/-1}
 .aibar .optc{text-align:left;font:inherit;color:var(--ink)}.aig{margin:12px 0 0;font-size:.9rem}
+.uphelp{margin:6px 0}.uphelp ul{margin:4px 0 0 16px;padding:0;line-height:1.6}.upfix{color:#1d4ed8;font-weight:600}html.dark .upfix,[data-theme=dark] .upfix{color:#93c5fd}
 .pmodal{position:fixed;inset:0;z-index:95;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:16px}
 .pbox{background:var(--surface);color:var(--ink);border-radius:10px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:var(--shadow)}
 .pbox h3{margin:0 0 6px}.psteps{padding-left:1.3em;display:grid;gap:12px;margin:8px 0 14px}.psteps p{margin:3px 0 6px}.psteps textarea{width:100%;margin-top:6px;box-sizing:border-box}.aicfg{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
@@ -4706,6 +4707,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(r.status===401||r.status===403)throw {code:'bad_key'};
     if(r.status===429)throw {code:'rate_limited'};
     if(r.status===404)throw {code:'bad_model'};
+    if(r.status>=500)throw {code:'upstream_error'};
     if(!r.ok){var et='';try{et=(await r.json()).error;et=et&&(et.message||et);}catch(e){}throw {code:'api_error',message:String(et||r.status)};}
     j=await r.json();
     if(p==='claude'){if(j.stop_reason==='refusal')throw {code:'refused'};return (j.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');}
@@ -4726,6 +4728,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(r.status===403&&j.error==='role')throw {code:'api_error',message:'회사 AI는 지금 관리자 전용입니다. 「AI 연결」에서 내 AI를 등록해 주세요.'};
     if(r.status===401)throw {code:'need_code'};
     if(r.status===429)throw {code:'rate_limited'};
+    if(r.status>=500&&!j.error)throw {code:'upstream_error'};
     if(!r.ok||j.error)throw {code:'api_error',message:String(j.error||r.status)};
     return j.text||'';
   }
@@ -5232,14 +5235,21 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function upBox(c,kind,title,hint){
     var L=c.files.filter(function(f){return f.kind===kind;});
     return '<div class="upbox '+(kind==='신규'?'nw':'')+'" id="up-'+kind+'"><div class="uh"><span class="pill '+(kind==='신규'?'new':'')+'">'+kind+'</span><b>'+title+'</b><span class="note">'+hint+'</span></div>'+
-      '<input class="in" type="file" data-upkind="'+kind+'"'+(BUSY?' disabled':'')+' multiple accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp" aria-label="'+title+' 파일 선택">'+
+      '<input class="in" type="file" data-upkind="'+kind+'"'+(BUSY?' disabled':'')+' multiple accept="'+UP_ACC+'" aria-label="'+title+' 파일 선택">'+upHelp()+
       '<ul class="list flist">'+(L.length?L.map(function(f){var k=c.contracts.filter(function(x){return x.src===f.id;}).length,bad=/보관만/.test(f.read||''),rb=bad,rd=esc(f.read||'');
         if(f.busy)rd=BUSY&&BUSY.id===f.id?'<b class="busytxt" data-busytxt>'+esc(BUSY.txt||'AI가 읽는 중…')+'</b>':(bad=1,'읽는 도중 화면이 새로고침되어 멈췄습니다 — 삭제한 뒤 같은 파일을 다시 첨부하세요.');
         else if(f.pend&&!MEM[f.id]){bad=1;rd='원본 파일이 사라져(새로고침·창 닫힘) AI가 읽을 수 없습니다 — 삭제한 뒤 같은 파일을 다시 첨부하세요.';}
-        return '<li><span class="pill">'+esc(f.type)+'</span><span class="t">'+esc(f.name)+' <span class="note">'+esc(f.at)+'</span><br><span class="note '+(bad?'bad':'')+'">'+rd+'</span>'+(f.warn?'<br><span class="note bad">⚠ '+esc(f.warn)+'</span>':'')+(f.skipK&&f.skipK.length?'<br><span class="note">기존 계약으로 보여 신규에서 뺀 것: '+f.skipK.map(function(k,j){return '<b>'+esc((k.insurer||'')+' '+(k.product||''))+'</b>(담보 '+k.items.length+'개'+(c.contracts.some(function(x){return x.kind!=='신규'&&sameProd(x,k);})?' · 이미 기존 계약에 있음':'')+') <button class="btn sm ghost" type="button" data-a="skipAdd" data-id="'+f.id+'" data-j="'+j+'">신규로 넣기</button>';}).join(' ')+' — 고객의 기존 계약이면 ② 기존 계약 입력에서 증권·보장분석 자료로 넣으세요.</span>':'')+'</span>'+
+        return '<li><span class="pill">'+esc(f.type)+'</span><span class="t">'+esc(f.name)+' <span class="note">'+esc(f.at)+'</span><br><span class="note '+(bad?'bad':'')+'">'+rd+'</span>'+(f.fix&&!f.busy?'<br><span class="note upfix">👉 이렇게 해 보세요: '+esc(f.fix)+'</span>':'')+(f.warn?'<br><span class="note bad">⚠ '+esc(f.warn)+'</span>':'')+(f.skipK&&f.skipK.length?'<br><span class="note">기존 계약으로 보여 신규에서 뺀 것: '+f.skipK.map(function(k,j){return '<b>'+esc((k.insurer||'')+' '+(k.product||''))+'</b>(담보 '+k.items.length+'개'+(c.contracts.some(function(x){return x.kind!=='신규'&&sameProd(x,k);})?' · 이미 기존 계약에 있음':'')+') <button class="btn sm ghost" type="button" data-a="skipAdd" data-id="'+f.id+'" data-j="'+j+'">신규로 넣기</button>';}).join(' ')+' — 고객의 기존 계약이면 ② 기존 계약 입력에서 증권·보장분석 자료로 넣으세요.</span>':'')+'</span>'+
           (rb&&!f.busy?'<button class="btn sm ghost" data-a="reFile" data-id="'+f.id+'">다시 읽기</button>':'')+
           '<button class="btn sm ghost danger" data-a="delFile" data-id="'+f.id+'" data-n="'+k+'">삭제</button></li>';}).join(''):'<li class="note">첨부한 자료가 없습니다.</li>')+'</ul>'+pendBar(L,kind)+'</div>';
   }
+  /* v9.4: 올릴 수 있는 자료와 못 읽을 때 할 일(접힘) */
+  function upHelp(){return '<details class="uphelp"><summary class="note">📎 올릴 수 있는 자료 · 못 읽을 때 이렇게 하세요</summary><ul class="note">'+
+    '<li><b>PDF</b> (증권·보장분석·가입설계서): 글자로 읽고, 스캔·글자 깨진 PDF는 쪽을 그림으로 읽습니다. <b>비밀번호 PDF</b>는 고객 생년월일로 먼저 열어 보고, 안 열리면 비밀번호를 묻습니다.</li>'+
+    '<li><b>엑셀·CSV</b>: 보장분석 정리표·입력 양식은 AI 없이 바로 읽습니다.</li>'+
+    '<li><b>워드(.docx)·한글(.hwpx)·PPT(.pptx)</b>: 글과 표를 읽고, 안에 붙인 그림도 읽습니다. 옛 형식(.doc·.hwp·.ppt)은 PDF로 저장해 올리세요.</li>'+
+    '<li><b>사진</b> (JPG·PNG·아이폰 HEIC): 여러 장을 한 번에 고르면 함께 읽어 한 계약으로 합칩니다. 표 전체가 반듯하고 밝게, 그림자 없이 나오게 찍으세요.</li>'+
+    '<li>못 읽으면 자료 옆에 <b>이유와 할 일</b>이 나옵니다. 고친 뒤 「다시 읽기」를 누르세요. 그래도 안 되면 「엑셀 입력 양식」으로 직접 넣을 수 있습니다.</li></ul></details>';}
   function pendBar(L,kind){
     var P=L.filter(function(f){return f.pend;}),ok=P.filter(function(f){return MEM[f.id];});if(!P.length)return '';
     if(!ok.length)return '<div class="pendbar"><span class="note"><b class="bad">원본이 사라진 자료 '+P.length+'건</b> — 위 목록에서 「삭제」한 뒤 같은 파일을 다시 첨부하세요. 새로 올린 자료는 '+(isPaste()?'다 올린 뒤 이 자리에 생기는 「AI에게 읽히기」 버튼으로 읽습니다.':'올리는 즉시 AI가 자동으로 읽습니다.')+'</span></div>';
@@ -6764,6 +6774,88 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function hangulRatio(t){var h=(t.match(/[가-힣]/g)||[]).length,cjk=(t.match(/[一-鿿]/g)||[]).length;return h/Math.max(1,h+cjk);}
   var MEM={};/* 이번 화면에서 올린 파일 원본(다시 읽기용, 저장하지 않음) */
   function bytes(t){return new Blob([t]).size;}
+  /* ===== v9.4 (2026-12-09) 자료 형식별 읽기 — 모든 FC 자동 =====
+     파일 이름(확장자)이 아니라 파일 안 머리 글자로 형식을 알아낸 뒤:
+     PDF = 비밀번호 열기(고객 생년월일 자동 시도 → FC 입력) → 줄·칸을 살린 글(표 모양 유지) → 글이 깨졌거나 그림뿐인 쪽은 그림으로,
+     엑셀·CSV = 바로 표 읽기, 워드·한글(hwpx)·PPT(pptx) = 글(표는 | 로 칸 구분) + 안에 든 그림,
+     사진(JPG·PNG·HEIC 아이폰 사진 등) = 크기를 줄여 그림으로. 못 읽으면 이유와 대처법을 쉬운 말로 보여 준다. */
+  var UP_ACC='.pdf,.xlsx,.xls,.csv,.docx,.doc,.hwpx,.hwp,.pptx,.ppt,.txt,.htm,.html,.jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.bmp,.tif,.tiff,image/*,application/pdf';
+  async function sniff(f){
+    var ext=(String(f.name||'').split('.').pop()||'').toLowerCase(),b;
+    try{b=new Uint8Array(await f.slice(0,16).arrayBuffer());}catch(e){return 'unknown';}
+    var S=function(i,j){return String.fromCharCode.apply(null,b.subarray(i,j));};
+    if(S(0,5)==='%PDF-')return 'pdf';
+    if(b[0]===0x50&&b[1]===0x4B)return 'zip';
+    if(b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0)return ext==='doc'?'doc':ext==='hwp'?'hwp':ext==='ppt'?'ppt':'xls';
+    if(b[0]===0xFF&&b[1]===0xD8)return 'img';
+    if(b[0]===0x89&&S(1,4)==='PNG')return 'img';
+    if(S(0,4)==='GIF8'||(b[0]===0x42&&b[1]===0x4D))return 'img';
+    if(S(0,4)==='RIFF'&&S(8,12)==='WEBP')return 'img';
+    if(S(4,8)==='ftyp'){return /^(hei|hev|mif1|msf1)/.test(S(8,12))?'heic':'img';}
+    if((b[0]===0x49&&b[1]===0x49&&b[2]===0x2A)||(b[0]===0x4D&&b[1]===0x4D&&b[2]===0x00&&b[3]===0x2A))return 'tiff';
+    if(/^(csv|xls|xlsx|xlsm)$/.test(ext))return 'xls';
+    if(/^(htm|html)$/.test(ext))return 'html';
+    if(/^(txt|md|text)$/.test(ext))return 'txt';
+    if(/^(heic|heif)$/.test(ext))return 'heic';
+    return 'unknown';
+  }
+  var FMT_NM={pdf:'PDF',zip:'워드·한글·PPT·엑셀',xls:'엑셀',img:'사진',heic:'아이폰 사진(HEIC)',tiff:'TIFF 그림',doc:'옛 워드(.doc)',hwp:'한글(.hwp)',ppt:'옛 파워포인트(.ppt)',html:'웹 문서',txt:'글 파일',unknown:'알 수 없는 형식'};
+  function cvJpg(cv,q){return new Promise(function(r){cv.toBlob(r,'image/jpeg',q||0.82);});}
+  /* 사진: AI가 받는 크기(긴 변 2000px·4MB 아래 JPEG)로 줄인다. 아이폰 HEIC는 JPEG로 바꾼다 */
+  async function normImg(f,ty){
+    var src=f,bm=null;ty=ty||await sniff(f);
+    if(ty==='tiff')throw {code:'tiff'};
+    if(ty==='heic'){try{bm=await createImageBitmap(f);}catch(e){bm=null;}
+      if(!bm){try{await loadJs('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');var o=await window.heic2any({blob:f,toType:'image/jpeg',quality:0.85});src=Array.isArray(o)?o[0]:o;}catch(e){throw {code:'heic'};}}}
+    if(!bm){try{bm=await createImageBitmap(src);}catch(e){throw {code:'img_bad'};}}
+    var m=Math.max(bm.width,bm.height),s=m>2000?2000/m:1,small=Math.min(bm.width,bm.height)<700;
+    if(s===1&&src.size<3.5e6&&/image\/(jpe?g|png|webp)/.test(src.type||'')){return {blob:src,small:small};}
+    var cv=document.createElement('canvas');cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(bm,0,0,cv.width,cv.height);
+    var out=await cvJpg(cv,0.85);if(out&&out.size>4e6)out=await cvJpg(cv,0.65);
+    return {blob:out,small:small};
+  }
+  /* PDF 비밀번호: 보험사가 보낸 증권·보장분석 PDF는 고객 생년월일(앞 6자리 등)로 잠긴 경우가 많다.
+     고객·가족 생년월일로 먼저 열어 보고, 안 되면 FC에게 묻는다. 비밀번호는 저장하지 않는다(이번 화면에서만 기억). */
+  var PDFPW={};
+  function pwCands(c){var L=[];[c&&c.birth].concat(((c&&c.family)||[]).map(function(m){return m.birth;})).forEach(function(b){var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)[m[1].slice(2)+m[2]+m[3],m[1]+m[2]+m[3],m[2]+m[3]].forEach(function(x){if(L.indexOf(x)<0)L.push(x);});});return L;}
+  function pwAsk(name,wrong){return new Promise(function(res){
+    var w=document.createElement('div');w.className='pmodal';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.innerHTML='<div class="pbox"><h3>🔒 비밀번호가 걸린 PDF입니다</h3><p class="note"><b>'+esc(name)+'</b><br>'+(wrong?'<b class="bad">비밀번호가 맞지 않습니다. 다시 넣어 주세요.</b><br>':'')+'보험사가 보낸 증권·보장분석 PDF는 보통 <b>고객 생년월일 6자리(예: 780312)</b>나 8자리가 비밀번호입니다. 고객 정보의 생년월일로는 열리지 않았습니다.<br>비밀번호는 저장하지 않고 이번 읽기에만 씁니다.</p>'+
+      '<input class="in" type="password" data-pw autocomplete="off" placeholder="PDF 비밀번호" style="width:100%;margin:6px 0">'+
+      '<div class="row"><button class="btn" type="button" data-v="ok">열기</button><button class="btn ghost" type="button" data-v="">취소 (읽지 않기)</button></div></div>';
+    document.body.appendChild(w);var inp=w.querySelector('[data-pw]');
+    var done=function(v){w.remove();res(v);};
+    w.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;done(b.dataset.v?inp.value:null);});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();done(inp.value);}});
+    setTimeout(function(){inp.focus();},30);});}
+  async function pdfOpen(file,c,rec){
+    if(!window.pdfjsLib)throw {code:'pdf_lib'};
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    var buf=await file.arrayBuffer(),key=rec&&rec.id;
+    var tryPw=async function(pw){try{return await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw||undefined,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;}
+      catch(e){if(e&&e.name==='PasswordException')return null;throw {code:'pdf_bad'};}};
+    var doc=await tryPw(key&&PDFPW[key]||'');if(doc)return doc;
+    var C=pwCands(c);for(var i=0;i<C.length;i++){doc=await tryPw(C[i]);if(doc){if(key)PDFPW[key]=C[i];if(rec)rec.pwAuto=1;return doc;}}
+    for(var t=0;t<3;t++){var pw=await pwAsk(file.name,t>0);if(pw==null||pw==='')throw {code:'pdf_pw'};doc=await tryPw(pw);if(doc){if(key)PDFPW[key]=pw;return doc;}}
+    throw {code:'pdf_pw'};
+  }
+  /* 한 쪽의 글을 화면에 보이는 줄 그대로(위→아래, 왼→오른), 칸 사이가 넓으면 「 | 」로 나눠 표 모양을 살린다 */
+  function pageLines(tc,vp){var rows=[],U=pdfjsLib.Util;
+    tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var t=U.transform(vp.transform,it.transform),x=t[4],y=t[5],h=Math.hypot(t[2],t[3])||8;
+      var r=null;for(var i=rows.length-1;i>=0&&i>=rows.length-60;i--){if(Math.abs(rows[i].y-y)<=Math.max(2,h*0.45)){r=rows[i];break;}}
+      if(!r){r={y:y,c:[]};rows.push(r);}r.c.push({x:x,w:(it.width||0)*(vp.scale||1),s:it.str,h:h});});
+    rows.sort(function(a,b){return a.y-b.y;});
+    return rows.map(function(r){r.c.sort(function(a,b){return a.x-b.x;});var out='',ex=null;
+      r.c.forEach(function(k){if(ex!=null){var gap=k.x-ex;out+=gap>Math.max(10,k.h*1.2)?' | ':gap>k.h*0.15?' ':'';}out+=k.s;ex=k.x+k.w;});
+      return out.replace(/[ \t]+/g,' ').trim();}).filter(Boolean).join('\n');}
+  function nsLen(t){return String(t||'').replace(/\[p\d+\]/,'').replace(/\s/g,'').length;}
+  /* 글자가 깨진 PDF: 한글이 거의 없거나 깨진 기호(À~ÿ, 사용자 정의 글자)가 많으면 글 대신 그림으로 읽는다 */
+  function garbled(t){var s=String(t).replace(/\[p\d+\]|\s|[\d.,%()\-~|:/]/g,''),n=s.length;if(n<30)return false;
+    var bad=(s.match(/[\u0080-ÿ-�]/g)||[]).length,h=(s.match(/[가-힣]/g)||[]).length,cjk=(s.match(/[一-鿿]/g)||[]).length;
+    return bad/n>0.05||h/n<0.08||h/Math.max(1,h+cjk)<0.6;}
+  async function pdfPgImg(doc,p){var pg=await doc.getPage(p),v0=pg.getViewport({scale:1}),sc=Math.max(1.4,Math.min(2.4,1700/Math.max(v0.width,v0.height))),vp=pg.getViewport({scale:sc}),cv=document.createElement('canvas');
+    cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;var b=await cvJpg(cv,0.8);cv.width=cv.height=0;return b;}
+  var PDF_IMG_MAX=20;
   /* PDF: 쪽별 글자. 글자가 깨진 PDF(한글 비율 낮음)는 쪽 이미지로 바꾼다 */
   /* v9.1: 담보 표가 있는 쪽 고르기 — 30쪽 넘는 자료도 앞 30쪽에서 잘리지 않게, 신계약 제안서는 「비교안내 확인서」(기존 계약 비교 표) 쪽을 뺀다 */
   var CMP_PG=/비교\s*안내\s*확인서|계약\s*이동에\s*따른|승환\s*계약/;
@@ -6775,16 +6867,33 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(!keep.filter(function(i){return i>=2;}).length)keep=pages.map(function(t,i){return i;}).filter(function(i){return !(kind==='신규'&&CMP_PG.test(pages[i]));});
     var cut=keep.length>MAXR;keep=keep.slice(0,MAXR);
     return {pages:keep.map(function(i){return pages[i];}),used:keep.length,cmp:cmp,cut:cut};}
-  async function pdfRead(file,kind){
-    if(!window.pdfjsLib)throw {code:'pdf',message:'PDF 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).'};
-    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    var doc;try{doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;}catch(e){throw {code:'pdf',message:'PDF를 열지 못했습니다'+(/password/i.test(e&&e.name||'')?'(비밀번호가 걸린 파일)':'')+'.'};}
-    var pages=[],all='';
-    var NP=Math.min(doc.numPages,200);
-    for(var p=1;p<=NP;p++){var pg=await doc.getPage(p),tc=await pg.getTextContent();var t=tc.items.map(function(i){return i.str;}).join(' ').replace(/\s+/g,' ');pages.push('[p'+p+'] '+t);all+=t;}
-    if(all.replace(/\s/g,'').length>Math.min(300,60*NP)&&hangulRatio(all)>0.6){var pk=pickPages(pages,kind);return {pages:pk.pages,numPages:doc.numPages,used:pk.used,cmp:pk.cmp,cut:pk.cut||doc.numPages>NP};}
-    var imgs=[];for(var q=1;q<=Math.min(doc.numPages,12);q++){var pp=await doc.getPage(q),vp=pp.getViewport({scale:1.4}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pp.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;imgs.push(await new Promise(function(r){cv.toBlob(r,'image/jpeg',0.8);}));}
-    return {images:imgs,numPages:doc.numPages,scanned:true};
+  async function pdfRead(file,kind,c,rec){
+    var doc=await pdfOpen(file,c||cust(),rec);
+    var pages=[],low=[],NP=Math.min(doc.numPages,200);
+    for(var p=1;p<=NP;p++){var pg=await doc.getPage(p),tc=await pg.getTextContent(),t=pageLines(tc,pg.getViewport({scale:1}));pages.push('[p'+p+']\n'+t);if(nsLen(t)<40)low.push(p);}
+    var all=pages.join('\n'),txtOk=nsLen(all)>Math.min(300,60*NP)&&!garbled(all)&&low.length<=NP/2;
+    if(txtOk){var pk=pickPages(pages,kind),lowImgs=[];
+      /* 글이 거의 없는 쪽(그림으로 붙인 표 등)은 그림으로 함께 보낸다(최대 6쪽) */
+      for(var i=0;i<low.length&&lowImgs.length<6;i++){if(low[i]<=2&&NP>3)continue;lowImgs.push({p:low[i],img:await pdfPgImg(doc,low[i])});}
+      return {pages:pk.pages,numPages:doc.numPages,used:pk.used,cmp:pk.cmp,cut:pk.cut||doc.numPages>NP,doc:doc,lowImgs:lowImgs};}
+    var imgs=[];for(var q=1;q<=Math.min(doc.numPages,PDF_IMG_MAX);q++)imgs.push(await pdfPgImg(doc,q));
+    return {images:imgs,numPages:doc.numPages,scanned:true,why:garbled(all)&&nsLen(all)>300?'글자가 깨진 PDF':'글자 정보가 없는 PDF(스캔·사진)',doc:doc};
+  }
+  /* 워드(docx)·한글(hwpx)·PPT(pptx): 글을 꺼내되 표는 칸을 「 | 」, 줄을 줄바꿈으로 살린다. 안에 든 그림도 함께 꺼낸다 */
+  async function officeRead(buf){
+    var lib=window.XLSX;if(!(lib&&lib.CFB)){if(window.KIFAI&&KIFAI.officeText){var o0=await KIFAI.officeText(buf);return o0?{type:o0.type,text:o0.text,imgs:[]}:null;}throw {code:'x'};}
+    var z;try{z=lib.CFB.read(new Uint8Array(buf),{type:'array'});}catch(e){return null;}
+    var P=z.FullPaths,TD=new TextDecoder();
+    var get=function(re){var L=[];P.forEach(function(p,i){var m=p.match(re);if(m)L.push([+(m[1]||0),z.FileIndex[i]]);});L.sort(function(a,b){return a[0]-b[0];});return L.map(function(x){return TD.decode(x[1].content);});};
+    var un=function(t){return t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&');};
+    var conv=function(x,ns){x=x.replace(new RegExp('<'+ns+':tbl[ >]','g'),'\u0004$&').replace(new RegExp('<'+ns+':tab\\s*/>','g'),' ').replace(new RegExp('</'+ns+':tc>','g'),'\u0003').replace(new RegExp('</'+ns+':tr>','g'),'\u0004').replace(new RegExp('</'+ns+':p>','g'),'\u0005').replace(/<[^>]+>/g,'');
+      return un(x.split('\u0004').map(function(row){return row.indexOf('\u0003')>=0?row.replace(/\u0005/g,' ').replace(/\s*\u0003\s*/g,' | ').replace(/\s*\|\s*$/,''):row.replace(/\u0005/g,'\n');}).join('\n')).replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();};
+    var media=function(re){var L=[];P.forEach(function(p,i){if(re.test(p)&&/\.(png|jpe?g|gif|bmp|webp)$/i.test(p)){var ct=z.FileIndex[i].content;if(ct&&ct.length>15000)L.push(new Blob([ct],{type:/png$/i.test(p)?'image/png':'image/jpeg'}));}});return L.slice(0,8);};
+    if(P.some(function(p){return /xl\/workbook\.xml$/.test(p);}))return {type:'XLSX'};
+    var d=get(/word\/document\.xml$/);if(d.length)return {type:'워드',text:conv(d[0],'w'),imgs:media(/word\/media\//)};
+    var h=get(/Contents\/section(\d+)\.xml$/i);if(h.length)return {type:'한글',text:h.map(function(x){return conv(x,'hp');}).join('\n'),imgs:media(/BinData\//i)};
+    var sl=get(/ppt\/slides\/slide(\d+)\.xml$/);if(sl.length)return {type:'PPT',text:sl.map(function(x,i){return '[장 '+(i+1)+']\n'+conv(x,'a');}).join('\n'),imgs:media(/ppt\/media\//)};
+    return null;
   }
   /* 글자를 몇 쪽씩 묶는다: 한 번에 보내는 양을 줄여야 답이 중간에 잘리지 않는다 */
   function chunkText(pages,maxPages,maxBytes){
@@ -6792,10 +6901,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     pages.forEach(function(t){var b=bytes(t);if(cur.length&&(cur.length>=maxPages||sz+b>maxBytes)){out.push(cur.join('\n'));cur=[];sz=0;}if(b>maxBytes)t=t.slice(0,Math.floor(maxBytes/3));cur.push(t);sz+=bytes(t);});
     if(cur.length)out.push(cur.join('\n'));return out;
   }
-  var AI_FMT='\n답은 JSON 하나만: {"contracts":[{"kind":"기존|신규","insured":"피보험자 이름(없으면 빈칸)","insurer":"보험사","product":"상품명","period":"보험기간","term":"만기 / 납기","premium":월보험료원_숫자,"polno":"증권번호(없으면 빈칸)","planno":"가입설계번호·발행번호(없으면 빈칸)","start":"가입일·계약일·청약일(없으면 빈칸)","items":[["담보명",가입금액_만원,담보보험료_원_or_null,"보험시기~보험종기(자료에 적힌 그대로)","지급주기"]]}]}\nitems는 배열 5칸으로 짧게 쓴다. 같은 담보가 실제로 여러 번 가입되어 있으면 모두 적는다(빼지 않는다). 이 부분에 담보가 없으면 {"contracts":[]}.';
+  var AI_FMT='\n답은 JSON 하나만: {"contracts":[{"kind":"기존|신규","insured":"피보험자 이름(없으면 빈칸)","insurer":"보험사","product":"상품명","period":"보험기간","term":"만기 / 납기","premium":월보험료원_숫자,"polno":"증권번호(없으면 빈칸)","planno":"가입설계번호·발행번호(없으면 빈칸)","start":"가입일·계약일·청약일(없으면 빈칸)","items":[["담보명",가입금액_만원,담보보험료_원_or_null,"보험시기~보험종기(자료에 적힌 그대로)","지급주기"]]}]}\nitems는 배열 5칸으로 짧게 쓴다. 같은 담보가 실제로 여러 번 가입되어 있으면 모두 적는다(빼지 않는다). 이 부분에 담보가 없으면 {"contracts":[],"why":"못 찾은 이유 한 줄(예: 담보 표가 없음·영역별 합계만 있음·글자가 흐려 안 보임)"}.';
   /* v9.1 신계약 제안서 읽기 규칙(모든 FC 자동): 자료 하나 = 제안 상품 하나 */
   var NEW_RULE='\n[신계약 제안서 규칙] 이 자료는 청약 전 가입제안서(가입설계서)다. 제안하는 상품 하나만 계약으로 적는다(표지·가입담보요약에 적힌 보험사·상품명 그대로, 괄호 덧붙임 없이). 가입설계번호(설계번호·발행번호)·증권번호·청약(가입)일이 보이면 꼭 적는다. 「보험 계약 이동에 따른 비교안내 확인서」처럼 기존 계약과 비교하는 표의 기존계약 열(다른 보험사·해지·정상 계약)은 적지 않는다. 같은 담보가 가입담보요약·담보 및 보장내용 예시·청약서 보험료 사항·상품설명서 등 여러 표에 반복되어 나오면 한 번만 적는다. 혹시 기존 계약을 적게 되면 그 계약에 "role":"기존비교"를 넣는다. 이 부분에 담보 표가 없으면 {"contracts":[]}.';
-  var LAST_ANA=null;
+  var LAST_ANA=null,LAST_WHY='';
   async function aiCall(text,images,kind,part,anaC){
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
     if(!cap.sample)throw {code:cap.why||'unavailable'};
@@ -6806,7 +6915,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     text=scrub(text);var prompt=mkP();LAST_ANA=null;
     var cc=cust(),o={modelTier:'default',part:part||'',pkg:{kind:'read',ana:!!anaC,cid:cc&&cc.id,cname:cc&&cc.name,label:(kind==='신규'?'신계약':'기계약')+' 자료 읽기'+(anaC?' + 1단계 보장분석':'')+(part?' '+part:'')}};if(images&&images.length)o.images=images;
     if(anaC){o.rebuild=mkP;o.smpFn=function(){return smpFor(anaC,1);};o.smp=o.smpFn();}
-    var r=await cap.sample.json(prompt,o);if(anaC&&r&&r.analysis)LAST_ANA=r.analysis;
+    var r=await cap.sample.json(prompt,o);if(anaC&&r&&r.analysis)LAST_ANA=r.analysis;LAST_WHY=r&&r.why?String(r.why):'';
     return (r&&r.contracts||[]).map(function(k){return {file:k.file==null?null:+k.file,id:uid(),kind:/신규/.test(k.kind)?'신규':'기존',insured:k.insured||'',insurer:k.insurer||'',product:k.product||'',period:k.period||'',term:k.term||'',premium:n(k.premium),polno:String(k.polno||'').trim(),planno:String(k.planno||'').trim(),start:String(k.start||'').trim(),nature:'',role:/비교|기존/.test(k.role||'')?'기존비교':'',
       items:(k.items||[]).map(function(it){if(Array.isArray(it))it={name:it[0],amt:it[1],prem:it[2],term:it[3],cycle:it[4]};return {area:classify(it.name||''),name:String(it.name||''),amt:it.amt==null||it.amt===''?null:n(it.amt),prem:it.prem==null||it.prem===''?null:n(it.prem),term:String(it.term||''),cycle:String(it.cycle||'')};}).filter(function(i){return i.name;}),confirmed:false};});
   }
@@ -6829,14 +6938,19 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return out.filter(function(k){return k.items.length;});
   }
   async function aiReadParts(parts,kind,prog,label){
-    var got=[],fails=[];
+    var got=[],fails=[],why='';
     for(var i=0;i<parts.length;i++){
       prog.textContent=label+' AI가 읽는 중… '+(parts.length>1?(i+1)+'/'+parts.length+' 부분 ':'')+'(한 부분에 30초~2분)';
-      try{var gi=await aiCall(parts[i].text,parts[i].images,kind,parts.length>1?(i+1)+'/'+parts.length:'');gi.forEach(function(k){k.items.forEach(function(it){it._pt=i;});});got=got.concat(gi);}
-      catch(e){if(e&&/not_granted|unavailable|sampling_disabled|capability|not_declared|session_expired|paste_cancel|need_code|relay_down|no_proxy/.test(e.code))throw e;fails.push(e);}
+      /* v9.4: 무료 AI 키의 분당 한도(429)·일시 오류(5xx·연결)는 잠깐 기다렸다가 자동으로 다시 보낸다(최대 2번) */
+      for(var at=0;;at++){
+        try{var gi=await aiCall(parts[i].text,parts[i].images,kind,parts.length>1?(i+1)+'/'+parts.length:'');if(!gi.length&&LAST_WHY)why=LAST_WHY;gi.forEach(function(k){k.items.forEach(function(it){it._pt=i;});});got=got.concat(gi);break;}
+        catch(e){if(e&&/not_granted|unavailable|sampling_disabled|capability|not_declared|session_expired|paste_cancel|need_code|no_proxy|bad_key|bad_model|images_unavailable/.test(e.code))throw e;
+          if(at<2&&!isPaste()&&e&&/rate_limited|upstream_error|network|relay_down/.test(e.code)){var wt=e.code==='rate_limited'?(at?60:30):8;for(var s2=wt;s2>0;s2--){prog.textContent=label+' AI 사용 한도·연결 문제로 '+s2+'초 기다렸다가 다시 보냅니다… ('+(at+1)+'/2)';await new Promise(function(r){setTimeout(r,1000);});}continue;}
+          fails.push(e);break;}
+      }
     }
     if(!got.length&&fails.length)throw fails[0];
-    return {list:mergeK(got),fails:fails.length,total:parts.length,firstFail:fails[0]};
+    return {list:mergeK(got),fails:fails.length,total:parts.length,firstFail:fails[0],why:why};
   }
   async function imgLimit(){try{var l=cap.sample&&await cap.sample.limits();return l&&l.images?Math.max(1,Math.min(l.images.maxCount,4)):0;}catch(e){return 0;}}
   function errMsg(e){var c=e&&e.code;var M={
@@ -6859,29 +6973,80 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     rate_limited:'AI 사용량 한도에 걸렸습니다. 잠시 뒤 "다시 읽기"를 누르세요.',
     prompt_too_large:'자료가 너무 커서 한 번에 보낼 수 없었습니다.',invalid_json:'AI 답이 중간에 잘렸습니다(담보가 매우 많은 자료).',
     images_unavailable:'이 화면에서는 사진·스캔 PDF를 AI에 보낼 수 없습니다.',image_rejected:'사진이 너무 크거나 형식이 맞지 않습니다.',
-    refused:'AI가 이 자료 읽기를 거절했습니다.',empty_completion:'AI가 아무것도 읽어내지 못했습니다.',upstream_error:'일시적인 연결 오류입니다. "다시 읽기"를 누르세요.',pdf:(e&&e.message)||'PDF를 열지 못했습니다.',x:'엑셀 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).'};
+    refused:'AI가 이 자료 읽기를 거절했습니다.',empty_completion:'AI가 아무것도 읽어내지 못했습니다.',upstream_error:'일시적인 연결 오류입니다. "다시 읽기"를 누르세요.',pdf:(e&&e.message)||'PDF를 열지 못했습니다.',x:'엑셀 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).',
+    pdf_pw:'비밀번호가 걸린 PDF라 열지 못했습니다.',pdf_bad:'PDF 파일이 손상되었거나 열 수 없는 파일입니다.',pdf_lib:'PDF 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).',heic:'아이폰 사진(HEIC)을 이 브라우저에서 열지 못했습니다.',tiff:'TIFF 그림은 바로 읽을 수 없습니다.',img_bad:'그림 파일을 열지 못했습니다.',old_office:'옛 형식(.doc·.hwp·.ppt) 파일은 브라우저에서 열 수 없습니다.',unknown_fmt:'어떤 형식의 파일인지 알 수 없습니다.',too_big:'파일이 너무 큽니다(60MB 넘음).',empty_doc:'파일 안에 읽을 글자나 그림이 없습니다.'};
     return (M[c]||'읽지 못했습니다')+(c&&!M[c]?' ('+c+')':'')+(c==='api_error'&&e.message?' ('+String(e.message).slice(0,120)+')':'');}
-  async function readOne(c,f,rec,kind,prog){
-    var ext=rec.type;PASTE_FILE=f.name;
+  /* 못 읽었을 때 FC가 할 일(쉬운 말) */
+  function fixMsg(code,ty){var F={
+    pdf_pw:'PDF 비밀번호(보통 고객 생년월일 6자리)를 알아본 뒤 「다시 읽기」를 누르세요. 비밀번호를 모르면 보험사 앱·홈페이지에서 PDF를 다시 받거나, 화면을 사진으로 찍어 올려도 됩니다.',
+    pdf_bad:'파일이 손상되었거나 끝까지 받지 못한 파일입니다. 카톡·메일에서 다시 내려받아 올리세요. 그래도 안 되면 PDF를 열어 화면을 사진(캡처)으로 올리세요.',
+    pdf_lib:'인터넷 연결을 확인하고 새로고침(F5)한 뒤 같은 파일을 다시 올리세요.',
+    heic:'아이폰 사진(HEIC)을 바꾸지 못했습니다. 아이폰 설정 › 카메라 › 포맷 › 「높은 호환성」으로 바꿔 다시 찍거나, 사진을 카톡으로 보내 받은 JPG를 올리세요.',
+    tiff:'TIFF 그림은 바로 읽지 못합니다. 그림판·사진 앱에서 JPG나 PNG로 저장해 올리세요.',
+    img_bad:'그림 파일이 손상되었거나 열 수 없는 형식입니다. JPG·PNG로 다시 저장(또는 화면 캡처)해서 올리세요.',
+    old_office:'옛 형식(.doc · .hwp · .ppt)은 브라우저에서 열 수 없습니다. 워드·한글·파워포인트에서 「다른 이름으로 저장 › PDF」(또는 .docx · .hwpx · .pptx)로 저장해 올리세요.',
+    unknown_fmt:'PDF · 엑셀 · 워드(.docx) · 한글(.hwpx) · 사진(JPG·PNG·HEIC) 중 하나로 저장해 올리세요.',
+    too_big:'파일이 너무 큽니다(60MB 넘음). 담보 표가 있는 쪽만 PDF로 따로 저장하거나, 해당 쪽을 사진으로 찍어 올리세요.',
+    images_unavailable:'지금 AI 연결 방식으로는 그림(스캔 PDF·사진)을 보낼 수 없습니다. 「AI 연결 설정」에서 내 AI 키(Claude·ChatGPT·Gemini)를 등록하면 그림도 읽습니다.',
+    rate_limited:'무료 AI 키는 1분에 보낼 수 있는 양이 정해져 있습니다. 1~2분 뒤 「다시 읽기」를 누르세요. 자주 걸리면 AI 회사 사이트에서 결제(유료 등급)를 켜면 풀립니다.',
+    invalid_json:'담보가 아주 많아 AI 답이 잘렸습니다. 「다시 읽기」를 누르거나, 계약별로 나눈 PDF(쪽 나누기)로 올리세요.',
+    bad_json:'「다시 읽기」를 누르세요. 계속 안 되면 다른 AI(예: Claude)로 바꿔 보세요.',
+    empty_doc:'자료 안에 글자나 표가 없습니다. 원본을 PDF로 저장하거나 화면을 사진으로 찍어 올리세요.',
+    empty:'자료에 계약별 담보 표(담보명·가입금액)가 있는지 확인하세요. 영역별 합계만 있는 요약 보장분석이면 증권이나 「계약별 보장내역」 쪽이 든 자료를 함께 올리세요. 사진이면 표 전체가 반듯하고 밝게 나오도록 다시 찍으세요.'};
+    return F[code]||(/upstream_error|network|api_error|relay_down/.test(code||'')?'잠시 뒤 「다시 읽기」를 누르세요. 계속 안 되면 다른 AI로 바꾸거나 엑셀 입력 양식으로 넣으세요.':'');}
+  function failRec(rec,e){rec.read='보관만 됨 — '+errMsg(e);rec.fix=fixMsg(e&&e.code,rec.fmt);}
+  function emptyRec(rec,why){rec.read='보관만 됨 — 계약·담보를 찾지 못했습니다'+(why?' (AI 설명: '+String(why).slice(0,120)+')':'')+'.';rec.fix=fixMsg('empty');}
+  async function imgParts(blobs,label){var per=await imgLimit();if(!per)throw {code:'images_unavailable'};var parts=[];for(var i=0;i<blobs.length;i+=per)parts.push({images:blobs.slice(i,i+per),text:'('+label+' '+(i+1)+'~'+Math.min(i+per,blobs.length)+'번째 그림. 그림 속 표를 직접 보고 읽어라)'});return parts;}
+  async function readOne(c,f,rec,kind,prog,group){
+    var ty=await sniff(f);rec.fmt=ty;delete rec.fix;delete rec.warn;PASTE_FILE=f.name;LAST_WHY='';
     try{
-      if(/xlsx|xls|csv/.test(ext)){
+      if(f.size>60e6)throw {code:'too_big'};
+      if(ty==='doc'||ty==='hwp'||ty==='ppt')throw {code:'old_office'};
+      if(ty==='unknown')throw {code:'unknown_fmt'};
+      var buf=null;
+      if(ty==='zip'){buf=await f.arrayBuffer();var od=await officeRead(buf);if(!od)throw {code:'unknown_fmt'};if(od.type==='XLSX')ty='xls';else{rec.fmt=od.type;
+        var parts0=[];if(nsLen(od.text)>=60)parts0=chunkText(od.text.split(/\n(?=\[장 \d+\])/),isPaste()?99:6,isPaste()?400000:60000).map(function(t){return {text:t};});
+        if(od.imgs.length&&nsLen(od.text)<400){var ims=[];for(var mi=0;mi<od.imgs.length;mi++){try{ims.push((await normImg(od.imgs[mi],'img')).blob);}catch(e){}}if(ims.length)parts0=parts0.concat(await imgParts(ims,od.type+' 문서 속'));}
+        if(!parts0.length)throw {code:'empty_doc'};
+        var R0=await aiReadParts(parts0,kind,prog,'"'+f.name+'"');addParsed(c,R0.list,rec,'AI 판독(확인 필요) · '+od.type+' 문서'+(R0.fails?' · '+R0.total+'부분 중 '+R0.fails+'부분 실패: '+errMsg(R0.firstFail):''),kind,true);
+        if(!c.contracts.some(function(k){return k.src===rec.id;}))emptyRec(rec,R0.why);return;}}
+      if(ty==='xls'){
         if(!window.XLSX)throw {code:'x'};
-        var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),res=parseWB(wb,kind);
+        var wb=XLSX.read(buf||await f.arrayBuffer(),{type:'array'}),res=parseWB(wb,kind);
         if(res.contracts.length){var mixed=res.contracts.some(function(k){return k.kind==='신규';})&&res.contracts.some(function(k){return k.kind!=='신규';});addParsed(c,res.contracts,rec,'엑셀 읽기 완료('+res.how+')',kind,false,mixed);return;}
         var R1=await aiReadParts(chunkText(res.text.split(/(?=\n## )/),1,60000).map(function(t){return {text:t};}),kind,prog,'"'+f.name+'"');
         addParsed(c,R1.list,rec,'AI 판독(확인 필요)',kind,true);
-      }else if(ext==='pdf'){
-        prog.textContent='"'+f.name+'" PDF에서 글자를 꺼내는 중…';var pr=await pdfRead(f,kind),parts;
-        if(pr.pages)parts=(isPaste()?chunkText(pr.pages,30,400000):chunkText(pr.pages,5,60000)).map(function(t){return {text:t};});
-        else if(isPaste())parts=[{images:pr.images,text:'(글자를 꺼낼 수 없는 스캔 PDF입니다. 함께 첨부한 파일 "'+f.name+'"의 모든 쪽을 직접 보고 읽어라.)'}];
-        else{var per=await imgLimit();if(!per)throw {code:'images_unavailable'};parts=[];for(var i=0;i<pr.images.length;i+=per)parts.push({images:pr.images.slice(i,i+per),text:'(스캔·글꼴 깨진 PDF '+(i+1)+'~'+Math.min(i+per,pr.images.length)+'쪽 이미지)'});}
-        var R2=await aiReadParts(parts,kind,prog,'"'+f.name+'"');
-        addParsed(c,R2.list,rec,'AI 판독(확인 필요)'+(pr.scanned?' · 이미지로 읽음':'')+(pr.pages&&pr.used<pr.numPages?' · 전체 '+pr.numPages+'쪽 중 담보 표가 있는 '+pr.used+'쪽 읽음'+(pr.cut?'(쪽이 많아 앞쪽 30쪽까지)':''):(!pr.pages&&pr.numPages>12?' · 앞 12쪽만':''))+(pr.cmp?' · 기존 계약 비교안내 '+pr.cmp+'쪽은 신규에서 제외':'')+(R2.fails?' · '+R2.total+'부분 중 '+R2.fails+'부분 실패: '+errMsg(R2.firstFail):''),kind,true);
-      }else{
-        var R3=await aiReadParts([{images:[f]}],kind,prog,'"'+f.name+'"');addParsed(c,R3.list,rec,'AI 판독(확인 필요)',kind,true);
+        if(!c.contracts.some(function(k){return k.src===rec.id;}))emptyRec(rec,R1.why);return;
       }
-      if(!c.contracts.some(function(k){return k.src===rec.id;}))rec.read='보관만 됨 — 계약·담보를 찾지 못했습니다. 가입설계서의 담보 표가 있는 자료인지 확인하세요.';
-    }catch(e){rec.read='보관만 됨 — '+errMsg(e);}
+      if(ty==='html'||ty==='txt'){var raw=await f.text(),tx=ty==='html'?(new DOMParser().parseFromString(raw,'text/html').body||{}).innerText||'':raw;
+        if(nsLen(tx)<40)throw {code:'empty_doc'};
+        var RT=await aiReadParts(chunkText(tx.split(/\n{2,}/),40,60000).map(function(t){return {text:t};}),kind,prog,'"'+f.name+'"');addParsed(c,RT.list,rec,'AI 판독(확인 필요)',kind,true);
+        if(!c.contracts.some(function(k){return k.src===rec.id;}))emptyRec(rec,RT.why);return;}
+      if(ty==='pdf'){
+        prog.textContent='"'+f.name+'" PDF에서 글자를 꺼내는 중…';var pr=await pdfRead(f,kind,c,rec),parts,how2='',R2;
+        if(pr.pages){parts=(isPaste()?chunkText(pr.pages,30,400000):chunkText(pr.pages,5,60000)).map(function(t){return {text:t};});
+          if(pr.lowImgs&&pr.lowImgs.length&&!isPaste()){try{parts=parts.concat(await imgParts(pr.lowImgs.map(function(x){return x.img;}),'글자가 없는 쪽('+pr.lowImgs.map(function(x){return x.p;}).join('·')+'쪽)'));how2+=' · 글자 없는 '+pr.lowImgs.length+'쪽은 그림으로 읽음';}catch(e){}}}
+        else if(isPaste())parts=[{images:pr.images,text:'(글자를 꺼낼 수 없는 스캔 PDF입니다. 함께 첨부한 파일 "'+f.name+'"의 모든 쪽을 직접 보고 읽어라.)'}];
+        else parts=await imgParts(pr.images,'PDF 쪽');
+        R2=await aiReadParts(parts,kind,prog,'"'+f.name+'"');
+        /* 글로 읽었는데 계약을 못 찾으면: 표가 그림처럼 그려진 PDF일 수 있으니 쪽 그림으로 한 번 더 읽는다 */
+        if(pr.pages&&!R2.list.length&&!isPaste()&&pr.doc){var per=await imgLimit();if(per){prog.textContent='"'+f.name+'" 글자로는 담보 표를 못 찾아 쪽 그림으로 다시 읽는 중…';
+          var pl=pr.pages.map(function(t){var m=t.match(/^\[p(\d+)\]/);return m?+m[1]:0;}).filter(function(x){return x;}).slice(0,12),bl=[];for(var bi=0;bi<pl.length;bi++)bl.push(await pdfPgImg(pr.doc,pl[bi]));
+          try{var R2b=await aiReadParts(await imgParts(bl,'PDF 쪽'),kind,prog,'"'+f.name+'"');if(R2b.list.length){R2=R2b;how2+=' · 글자로 못 찾아 쪽 그림으로 다시 읽음';}else if(R2b.why)R2.why=R2b.why;}catch(e){}}}
+        addParsed(c,R2.list,rec,'AI 판독(확인 필요)'+(pr.scanned?' · 그림으로 읽음('+pr.why+')':'')+(rec.pwAuto?' · 비밀번호 PDF를 고객 생년월일로 열었음':'')+how2+(pr.pages&&pr.used<pr.numPages?' · 전체 '+pr.numPages+'쪽 중 담보 표가 있는 '+pr.used+'쪽 읽음'+(pr.cut?'(쪽이 많아 앞쪽 30쪽까지)':''):(!pr.pages&&pr.numPages>PDF_IMG_MAX?' · 앞 '+PDF_IMG_MAX+'쪽만':''))+(pr.cmp?' · 기존 계약 비교안내 '+pr.cmp+'쪽은 신규에서 제외':'')+(R2.fails?' · '+R2.total+'부분 중 '+R2.fails+'부분 실패: '+errMsg(R2.firstFail):''),kind,true);
+        if(pr.doc)try{pr.doc.destroy();}catch(e){}
+        if(!c.contracts.some(function(k){return k.src===rec.id;}))emptyRec(rec,R2.why);return;
+      }
+      /* 사진: 한 번에 여러 장을 올리면(증권을 쪽마다 찍은 경우) 함께 읽어 한 계약으로 합친다 */
+      var G=group&&group.length?group:[{f:f,rec:rec,ty:ty}],blobs=[],small=0,bad=[];
+      for(var gi=0;gi<G.length;gi++){try{var ni=await normImg(G[gi].f,G[gi].ty);blobs.push(ni.blob);if(ni.small)small++;}catch(e){bad.push(G[gi]);failRec(G[gi].rec,e);}}
+      if(!blobs.length)return;
+      var R3=await aiReadParts(isPaste()?[{images:blobs}]:await imgParts(blobs,'사진'),kind,prog,'"'+f.name+'"'+(blobs.length>1?' 외 '+(blobs.length-1)+'장':''));
+      addParsed(c,R3.list,rec,'AI 판독(확인 필요) · 사진'+(blobs.length>1?' '+blobs.length+'장 함께 읽음':'')+(R3.fails?' · '+R3.total+'부분 중 '+R3.fails+'부분 실패: '+errMsg(R3.firstFail):''),kind,true);
+      if(small)rec.warn=(rec.warn?rec.warn+' ':'')+'사진 '+small+'장이 작아(해상도 낮음) 글자를 잘못 읽었을 수 있습니다. 금액을 꼭 확인하세요.';
+      G.forEach(function(x){if(x.rec!==rec&&bad.indexOf(x)<0){x.rec.fmt=x.ty;x.rec.read='「'+f.name+'」과 함께 한 계약 자료로 읽음 (계약은 그 사진 줄에 묶여 있습니다)';x.rec.with=rec.id;}});
+      if(!c.contracts.some(function(k){return k.src===rec.id;}))emptyRec(rec,R3.why);
+    }catch(e){failRec(rec,e);if(group)group.forEach(function(x){if(x.rec!==rec)failRec(x.rec,e);});}
   }
   /* 신계약이 이미 있을 때 새 신계약 자료: 바꿀지 더할지 묻는다 (사용자 결정 2026-10-24) */
   function askNewMode(c){return new Promise(function(res){
@@ -6907,21 +7072,27 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     prog=busyProg(kind);
     try{
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
-    var queue=isPaste(),q=0;
+    var queue=isPaste(),q=0,TY=[];
+    for(var ti=0;ti<files.length;ti++)TY.push(await sniff(files[ti]));
+    /* v9.4: 사진을 2장 이상 한 번에 올리면(증권을 쪽마다 찍은 경우) 함께 읽는다 */
+    var IMGQ=!queue&&TY.filter(function(t){return t==='img'||t==='heic';}).length>=2?[]:null;
     for(var i=0;i<files.length;i++){
-      var f=files[i],rec={id:uid(),kind:kind,name:f.name,size:f.size,type:(f.name.split('.').pop()||'').toLowerCase(),at:nowStr(),read:''};
+      var f=files[i],rec={id:uid(),kind:kind,name:f.name,size:f.size,type:(f.name.split('.').pop()||'').toLowerCase(),at:nowStr(),read:'',fmt:TY[i]};
       /* 같은 이름 자료를 다시 올리면 예전 자료와 거기서 읽은 계약을 지우고 새로 읽는다(덮어쓰기) */
       var same=c.files.filter(function(x){return x.kind===kind&&x.name===f.name;}).map(function(x){return x.id;});
       if(same.length){c.files=c.files.filter(function(x){return same.indexOf(x.id)<0;});c.contracts=c.contracts.filter(function(k){return same.indexOf(k.src)<0;});same.forEach(function(id){delete MEM[id];});}
       c.files.push(rec);MEM[rec.id]=f;
       /* 복사·붙여넣기 방식: AI 창을 파일마다 띄우지 않고, 다 올린 뒤 'AI에게 읽히기'로 한 번에 읽힌다 (엑셀 양식은 바로 읽음) */
       if(queue){
-        if(/xlsx|xls|csv/.test(rec.type)&&window.XLSX){try{var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),res=parseWB(wb,kind);if(res.contracts.length){var mx=res.contracts.some(function(k){return k.kind==='신규';})&&res.contracts.some(function(k){return k.kind!=='신규';});addParsed(c,res.contracts,rec,'엑셀 읽기 완료('+res.how+')',kind,false,mx);continue;}}catch(e){}}
+        if((TY[i]==='xls'||(TY[i]==='zip'&&/xls/.test(rec.type)))&&window.XLSX){try{var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),res=parseWB(wb,kind);if(res.contracts.length){var mx=res.contracts.some(function(k){return k.kind==='신규';})&&res.contracts.some(function(k){return k.kind!=='신규';});addParsed(c,res.contracts,rec,'엑셀 읽기 완료('+res.how+')',kind,false,mx);continue;}}catch(e){}}
         rec.pend=1;rec.read=PEND_TXT;q++;continue;}
       /* 바로 읽는 방식(API 키·회사 AI): 파일을 목록에 먼저 보여 주고 옆에 「AI가 읽는 중」을 띄운다 */
+      if(IMGQ&&(TY[i]==='img'||TY[i]==='heic')){IMGQ.push({f:f,rec:rec,ty:TY[i]});rec.read='함께 읽을 사진 — 차례를 기다리는 중…';continue;}
       rec.busy=1;BUSY.id=rec.id;prog.textContent='"'+f.name+'" 읽는 중…';render();
       try{await readOne(c,f,rec,kind,prog);}finally{delete rec.busy;}
     }
+    if(IMGQ&&IMGQ.length){BUSY.id=IMGQ[0].rec.id;prog.textContent='사진 '+IMGQ.length+'장을 함께 읽는 중…';render();
+      IMGQ[0].rec.busy=1;try{await readOne(c,IMGQ[0].f,IMGQ[0].rec,kind,prog,IMGQ);}finally{delete IMGQ[0].rec.busy;}}
     }finally{busyEnd();}
     touch(c);render();
     var n=c.files.filter(function(x){return x.kind===kind&&x.pend;}).length;
@@ -6936,22 +7107,33 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     try{
       for(var i=0;i<recs.length;i++){var rec=recs[i],f=MEM[rec.id],no=i+1,t='';
         if(prog)prog.textContent='"'+f.name+'" 준비 중… ('+no+'/'+recs.length+')';
-        if(/xlsx|xls|csv/.test(rec.type)){if(!window.XLSX)throw {code:'x'};t=parseWB(XLSX.read(await f.arrayBuffer(),{type:'array'}),kind).text;}
-        else if(rec.type==='pdf'){var pr=await pdfRead(f,kind);if(pr.pages)t=pr.pages.join('\n');else{t='(글자를 꺼낼 수 없는 스캔 PDF — 함께 첨부한 파일 "'+f.name+'"의 모든 쪽을 직접 보고 읽어라.)';imgs=imgs.concat(pr.images);imgNames.push(f.name);}}
-        else{t='(사진 자료 — 함께 첨부한 파일 "'+f.name+'"을 직접 보고 읽어라.)';imgs.push(f);imgNames.push(f.name);}
-        texts.push('===== 파일 '+no+': '+f.name+' =====\n'+t);}
+        /* v9.4: 형식은 파일 안을 보고 판단. 못 여는 파일은 그 파일만 이유·대처법을 표시하고 나머지는 계속 */
+        var ty=await sniff(f);rec.fmt=ty;delete rec.fix;
+        try{
+          if(f.size>60e6)throw {code:'too_big'};
+          if(ty==='doc'||ty==='hwp'||ty==='ppt')throw {code:'old_office'};
+          if(ty==='unknown')throw {code:'unknown_fmt'};
+          var od=null;if(ty==='zip'){od=await officeRead(await f.arrayBuffer());if(!od)throw {code:'unknown_fmt'};if(od.type==='XLSX')ty='xls';}
+          if(ty==='xls'){if(!window.XLSX)throw {code:'x'};t=parseWB(XLSX.read(await f.arrayBuffer(),{type:'array'}),kind).text;}
+          else if(od){t=od.text||'';if(od.imgs.length&&nsLen(t)<400){t+='\n(문서 속 그림 — 함께 첨부한 파일 "'+f.name+'"을 직접 열어 보고 읽어라.)';imgNames.push(f.name);}}
+          else if(ty==='html'||ty==='txt'){var raw=await f.text();t=ty==='html'?((new DOMParser().parseFromString(raw,'text/html').body||{}).innerText||''):raw;}
+          else if(ty==='pdf'){var pr=await pdfRead(f,kind,c,rec);if(pr.pages)t=pr.pages.join('\n');else{t='(글자를 꺼낼 수 없는 PDF('+pr.why+') — 함께 첨부한 파일 "'+f.name+'"의 모든 쪽을 직접 보고 읽어라.)';imgs=imgs.concat(pr.images);imgNames.push(f.name);}if(pr.doc)try{pr.doc.destroy();}catch(e){}}
+          else{var ni=await normImg(f,ty);t='(사진 자료 — 함께 첨부한 파일 "'+f.name+'"을 직접 보고 읽어라.)';imgs.push(ni.blob);imgNames.push(f.name);}
+        }catch(e){delete rec.pend;failRec(rec,e);continue;}
+        texts.push('===== 파일 '+(texts.length+1)+': '+f.name+' =====\n'+t);rec._no=texts.length;}
+      recs=recs.filter(function(r){return r._no;});if(!recs.length){busyEnd();toast('올린 자료를 열지 못했습니다. 자료 옆 안내를 확인하세요.');return;}
       PASTE_FILE=imgNames.join(', ');
       if(prog)prog.textContent='자료 '+recs.length+'건을 한 번에 AI에게 보내는 중…';
       var head='여러 파일을 한 번에 보낸다(파일 '+recs.length+'개). 모든 파일의 계약·담보를 빠짐없이 적고, 각 계약 객체에 "file":파일번호(숫자)를 꼭 넣어라.\n\n';
       var anaC=(kind!=='신규'&&isPaste()&&c.optSet)?c:null,got=await aiCall(head+texts.join('\n\n'),imgs,kind,'',anaC);
-      recs.forEach(function(rec,i){var no=i+1,L=got.filter(function(k){return k.file===no||(recs.length===1)||(i===0&&!(k.file>=1&&k.file<=recs.length));});
+      recs.forEach(function(rec,i){var no=rec._no,L=got.filter(function(k){return k.file===no||(recs.length===1)||(i===0&&!(k.file>=1&&k.file<=texts.length));});delete rec._no;
         L=mergeK(L);L.forEach(function(k){delete k.file;});delete rec.pend;
         if(L.length)addParsed(c,L,rec,'AI 판독(확인 필요) · '+recs.length+'건 한 번에 읽음',kind,true);
-        else rec.read='보관만 됨 — 계약·담보를 찾지 못했습니다. 가입설계서의 담보 표가 있는 자료인지 확인하세요.';});
+        else emptyRec(rec,LAST_WHY);});
       var anaOk=anaC&&LAST_ANA&&ana1Apply(c,LAST_ANA,['자료 읽기와 함께 분석했습니다. 계약·담보 표를 고쳤다면 1단계에서 「다시 분석」을 누르세요']);LAST_ANA=null;
       if(kind==='신규'&&dupNew(c)){toast('⚠ 같은 보험사·상품·보험료의 신계약이 두 번 잡혔습니다. 2단계 화면에서 하나를 지워 주세요.');}else
       toast('자료 '+recs.length+'건을 읽었습니다.'+(anaOk?' 1단계 보장분석 문장도 함께 채웠습니다.':'')+' 아래 계약·담보를 확인하세요.');
-    }catch(e){recs.forEach(function(rec){rec.read=PEND_TXT+' (지난번: '+errMsg(e)+')';});toast(errMsg(e));}
+    }catch(e){recs.forEach(function(rec){delete rec._no;if(rec.pend){rec.read=PEND_TXT+' (지난번: '+errMsg(e)+')';rec.fix=fixMsg(e&&e.code);}});toast(errMsg(e));}
     busyEnd();
   }
 
