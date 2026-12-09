@@ -27,6 +27,9 @@
  *   휴대폰 자판이 한글로 켜진 채 비밀번호를 치거나 카톡에서 복사한 비밀번호에 빈칸이 붙는 경우를 위해,
  *   포털이 「영문으로 바꾼 값·빈칸 뺀 값」을 함께(phs, 최대 3개) 보내면 그중 하나가 맞아도 로그인되고 실패는 1번으로만 센다.
  *   관리자 목록에 최근 로그인 실패(lf)·실패 횟수(fail)·잠김(lock)을 보여 준다.
+ * 약관 공시실 중계 v7 (2026-12-09): 포털 「약관 분석 › 공시실 약관 찾기」에서 고른 약관 PDF를
+ *   보험사 공시실에서 대신 받아 포털에 넘겨 준다(브라우저는 다른 사이트 파일을 직접 못 읽음).
+ *   로그인한 사람만, 보험사 주소(YK_HOSTS)만, PDF만, 40MB까지. 받은 파일은 저장하지 않는다.
  *
  * 자료 내주기 (v2, 2026-11-13): GET /d/<경로>?t=<로그인 증표>
  *   로그인 증표가 맞을 때만 비공개 저장소에서 파일을 꺼내 준다. 로그인 안 한 사람은 401.
@@ -120,6 +123,44 @@ async function serveData(req, env, url, cors) {
   return new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers: o });
 }
 
+/* ---- 약관 공시실 중계 (v7) ---- */
+const YK_HOSTS = ['samsunglife.com', 'hanwhalife.com', 'kyobo.com', 'kyobo.co.kr', 'shinhanlife.co.kr', 'nhlife.co.kr', 'kblife.co.kr', 'miraeasset.com',
+  'myangel.co.kr', 'heungkuklife.co.kr', 'abllife.co.kr', 'idblife.com', 'metlife.co.kr', 'lina.co.kr', 'aia.co.kr', 'hanalife.co.kr', 'kdblife.co.kr',
+  'fubonhyundai.com', 'chubblife.co.kr', 'cardif.co.kr', 'lifeplanet.co.kr', 'ibki.co.kr', 'samsungfire.com', 'hi.co.kr', 'idbins.com', 'kbinsure.co.kr',
+  'meritzfire.com', 'hwgeneralins.com', 'lotteins.co.kr', 'heungkukfire.co.kr', 'nhfire.co.kr', 'hanainsure.co.kr', 'axa.co.kr', 'carrotins.com',
+  'chubb.com', 'aig.co.kr', 'insure.or.kr', 'knia.or.kr'];
+const ykHostOk = (h) => YK_HOSTS.some(d => h === d || h.endsWith('.' + d));
+async function serveYakgwan(req, env, url, cors) {
+  const deny = (st, msg) => new Response(JSON.stringify({ ok: false, error: msg }), { status: st, headers: { ...cors, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  const auth = req.headers.get('Authorization') || '';
+  const tk = await readToken(env, url.searchParams.get('t') || (auth.startsWith('Bearer ') ? auth.slice(7) : ''));
+  if (!tk) return deny(401, '로그인이 필요합니다. 포털에 다시 로그인하세요.');
+  let u;
+  try { u = new URL(url.searchParams.get('u') || ''); } catch (e) { return deny(400, '약관 주소가 잘못되었습니다.'); }
+  if (!/^https?:$/.test(u.protocol) || !ykHostOk(u.hostname)) return deny(403, '보험사 공시실 주소만 받을 수 있습니다.');
+  const h = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+    'Accept': 'application/pdf,application/octet-stream,*/*', 'Accept-Language': 'ko-KR,ko;q=0.9', 'Referer': url.searchParams.get('ref') || (u.origin + '/') };
+  let body, method = 'GET';
+  const post = url.searchParams.get('post'); /* POST로만 내려받는 공시실: post=폼값(a=1&b=2) */
+  if (post != null) { method = 'POST'; body = post; h['Content-Type'] = 'application/x-www-form-urlencoded'; }
+  let r;
+  try { r = await fetch(u.href, { method, headers: h, body, redirect: 'follow' }); }
+  catch (e) { return deny(502, '보험사 공시실에 접속하지 못했습니다.'); }
+  try { if (r.url && !ykHostOk(new URL(r.url).hostname)) return deny(403, '보험사 공시실이 다른 사이트로 보냈습니다. 공시실에서 직접 내려받아 올려 주세요.'); } catch (e) { }
+  if (!r.ok) return deny(502, '보험사 공시실이 파일을 주지 않았습니다(' + r.status + '). 공시실에서 직접 내려받아 올려 주세요.');
+  const len = +(r.headers.get('content-length') || 0);
+  if (len > 40 * 1024 * 1024) return deny(413, '파일이 너무 큽니다(40MB 초과). 공시실에서 직접 내려받아 올려 주세요.');
+  const ct = (r.headers.get('content-type') || '').toLowerCase();
+  if (/text\/html/.test(ct)) return deny(502, '보험사 공시실이 PDF 대신 안내 화면을 보냈습니다(자동 접속 차단일 수 있음). 공시실에서 직접 내려받아 올려 주세요.');
+  const o = new Headers();
+  for (const k in cors) o.set(k, cors[k]);
+  o.set('content-type', 'application/pdf');
+  if (len) o.set('content-length', String(len));
+  o.set('cache-control', 'private, max-age=3600');
+  o.set('x-content-type-options', 'nosniff');
+  return new Response(r.body, { status: 200, headers: o });
+}
+
 const enc = new TextEncoder();
 const b64 = (u8) => { let s = ''; u8 = new Uint8Array(u8); for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -177,8 +218,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Headers': 'content-type, authorization, range' } });
     const url = new URL(req.url);
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 6,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 7, yk: true,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');

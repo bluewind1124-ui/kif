@@ -5,7 +5,9 @@
      「빠른 찾기」는 낱말로 관련 쪽만 골라 한 번에 보낸다. 어느 쪽이든 답마다 읽힌 범위·못 읽은 쪽을 표시한다.
    - 글자 없는 쪽(표·별표 그림, 스캔)은 문자 인식(KIFAI.ocrPages)으로 읽을 수 있게 하고, 읽기 전까지 화면에 계속 알린다.
    window.KIFPOL = { html(), bind(root), card() }
-   v1.1 (2026-11-09): 보고서 표가 화면 오른쪽으로 잘리던 문제 수정(PC 줄바꿈 · 폰 카드 모양) */
+   v1.1 (2026-11-09): 보고서 표가 화면 오른쪽으로 잘리던 문제 수정(PC 줄바꿈 · 폰 카드 모양)
+   v1.2 (2026-12-09): 「공시실에서 약관 찾기」 — 보험구분·보험사·상품명으로 찾아 보험약관·사업방법서·상품요약서 PDF를 바로 붙임
+     (목록 = kif-data files/yakgwan/*.json, PC 수집기로 공시실에서 모음 · PDF = 계정 서버 /yk 중계, 막히면 공시실 직접 열기) */
 (function(){
 'use strict';
 if(window.KIFPOL)return;
@@ -96,6 +98,14 @@ var CSS='.pol{max-width:880px;margin:0 auto}'+
 '.pol-rec{border-color:var(--kgold);background:var(--gold-soft)}.pol-alt{flex-basis:100%;font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:8px}'+
 '.pol,.pol-st,.pol-sb,#polAns>*,.pol-rs,.pol-blk{min-width:0;max-width:100%}.pol-t td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}.pol-t td.c{min-width:5em}.pol-tw{-webkit-overflow-scrolling:touch;max-width:100%}'+ /* v5.7.1 약관 보고서 표가 화면 밖으로 잘리던 문제(그리드 칸 폭) 수정 */
 '@media (max-width:640px){.pol-t{min-width:0}.pol-t thead{display:none}.pol-t,.pol-t tbody,.pol-t tr,.pol-t td{display:block;width:auto}.pol-t tr{border:1px solid var(--line);border-radius:6px;margin-bottom:8px;padding:4px 0}.pol-t td{border:0;padding:3px 10px}.pol-t td.c{white-space:normal}.pol-t td.c:empty{display:none}}'+
+'.yk{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:12px 14px;margin-bottom:14px}.yk>h4{margin:0 0 4px;font-size:1rem;color:var(--navy-ink)}'+
+'.yk-f{display:grid;grid-template-columns:150px 190px 1fr auto;gap:8px;align-items:end;margin-top:8px}.yk-f label{display:grid;gap:3px;font-size:.8rem;font-weight:700;color:var(--muted)}'+
+'.yk-f select,.yk-f input{border:1px solid var(--line-strong);border-radius:6px;padding:8px 10px;background:var(--surface);color:var(--ink);font-size:.95rem;min-width:0;width:100%;box-sizing:border-box}'+
+'.yk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 6px;font-size:.88rem}.yk-bar b{color:var(--navy-ink)}.yk-bar select{border:1px solid var(--line-strong);border-radius:6px;padding:4px 8px;background:var(--surface);color:var(--ink)}'+
+'.yk-t td.n{font-weight:600;min-width:12em}.yk-t td.d{white-space:nowrap;font-size:.82rem}.yk-t td.f{text-align:center;white-space:nowrap}.yk-t th{text-align:center}'+
+'.yk-t .btn{padding:3px 9px;font-size:.8rem}.yk-t a.o{font-size:.78rem;margin-left:4px}.yk-t .ed{color:var(--muted);font-size:.78rem}'+
+'.yk-msg{font-size:.86rem;margin-top:6px;color:var(--gold);min-height:1em}.yk-msg a{font-weight:700}.yk-off{font-size:.86rem;color:var(--muted);margin-top:6px}'+
+'@media (max-width:760px){.yk-f{grid-template-columns:1fr 1fr}.yk-f .q{grid-column:1/-1}.yk-f .go{grid-column:1/-1}.yk-t td.f{text-align:left}.yk-t td.f:before{content:attr(data-h)" ";font-weight:700;color:var(--muted);font-size:.8rem}}'+
 '@media (max-width:640px){.pol-sh .note{margin-left:0;flex-basis:100%}.pol-sb{padding:14px}.pol-top .bt{margin-left:0}}';
 function addCss(){if(document.getElementById('polCss'))return;var s=document.createElement('style');s.id='polCss';s.textContent=CSS;document.head.appendChild(s);}
 
@@ -292,7 +302,8 @@ function html(){
       '<div class="bt"><button type="button" class="btn sm ghost" data-pol="guide">📖 이용 가이드</button><button type="button" class="btn sm ghost" data-go="home">✕ 닫기</button></div></div>'+
     '<div class="pol-cta"><span style="font-size:1.5rem" aria-hidden="true">💡</span><div class="note"><b>상담에 이렇게 써 보세요</b><br>고객이 "이것도 보험금 나와요?"라고 물을 때, 가입한 상품의 약관을 올리고 그대로 물어보면 해당 조항을 찾아 줍니다. 답은 참고용이니 최종 확인은 약관 원문으로 하세요.</div><button type="button" class="btn sm" data-pol="guide">사용 순서 보기</button></div>'+
     '<section class="pol-st'+(a.ok?' done':'')+'"><div class="pol-sh"><span class="n">1</span><h3>AI 연결하기</h3><span class="note">AI보장분석과 같은 AI를 씁니다 · 따로 등록할 필요 없음</span></div><div class="pol-sb">'+aiBox()+'</div></section>'+
-    '<section class="pol-st'+(has?' done':'')+'"><div class="pol-sh"><span class="n">2</span><h3>약관 PDF 올리기</h3><span class="note">올린 파일은 내 컴퓨터 밖으로 나가지 않습니다</span></div><div class="pol-sb">'+
+    '<section class="pol-st'+(has?' done':'')+'"><div class="pol-sh"><span class="n">2</span><h3>약관 찾기 · PDF 올리기</h3><span class="note">올린 파일은 내 컴퓨터 밖으로 나가지 않습니다</span></div><div class="pol-sb">'+
+      ykHtml()+
       '<label class="pol-drop" id="polDrop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg><b>약관 PDF를 여기에 끌어다 놓거나 눌러서 고르기</b><span class="note">주계약·특약 약관을 여러 개 함께 올려도 됩니다 · 서버로 보내지 않습니다</span><input type="file" id="polFile" accept="application/pdf,.pdf" multiple></label>'+
       '<div id="polDocs">'+docsHtml()+'</div><div class="pol-msg" id="polMsg" role="status">'+esc(S.msg)+'</div>'+linksHtml()+'</div></section>'+
     '<section class="pol-st'+(S.qa.length?' done':'')+'"><div class="pol-sh"><span class="n">3</span><h3>약관에 묻기</h3><span class="note">답마다 근거 조항과 쪽을 붙입니다</span></div><div class="pol-sb">'+
@@ -638,6 +649,104 @@ function copyText(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){
 function answerText(a){var r=normAns(a.r||{}),L=function(t,x){return x.length?'\n\n['+t+']\n'+x.map(function(y){return '· '+y;}).join('\n'):'';};return '[약관 분석 보고서]\nQ. '+a.q+'\n\n[결론]\n'+(r.answer||'')+L('지급 조건',r.conds)+L('진단 확정 기준·용어 정의',r.criteria)+L('지급 금액',r.amounts.map(function(x){return (x.item?x.item+': ':'')+x.amount+(x.note?' ('+x.note+')':'');}))+L('주의사항',r.warns.concat(r.caution?[r.caution]:[]))+L('상담 포인트',r.points)+L('근거 조항·쪽',r.rows.map(function(f){return (f.item?'['+f.item+'] ':'')+(f.where||'')+(f.p?' (p.'+f.p+')':'')+(f.quote?' : "'+f.quote+'"':'');}))+'\n\n(약관 분석 참고용 · 최종 확인은 약관 원문과 보험사)';}
 
 
+/* ---------- 공시실에서 약관 찾기 (v1.2) ----------
+   목록: files/yakgwan/index.json = [{code,co,kind,count,at,src,ok,why}] , files/yakgwan/<code>.json = {co,kind,at,src,items:[{n,s,e,c,y,b,m}]}
+   (PC 수집기 collect.py가 각 보험사 공시실에서 모아 kif-data에 올림 · 로그인한 FC만 계정 서버를 거쳐 받음)
+   PDF: 계정 서버 /yk?u=주소 가 공시실에서 대신 받아 줌(보험사 주소만). 못 받으면 공시실 원래 주소를 새 창으로 연다. */
+var YK={idx:null,err:'',kind:'nonlife',co:'',q:'',yr:'',rows:null,items:{},per:15,shown:15,msg:'',busy:{}};
+var YKF=[['y','보험약관'],['b','사업방법서'],['m','상품요약서']];
+function ykLoadIdx(root){
+  if(YK.idx||YK.loading)return;YK.loading=1;
+  fetch('files/yakgwan/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status===401?'로그인이 필요합니다. 다시 로그인해 주세요.':'목록을 받지 못했습니다('+r.status+')');return r.json();})
+    .then(function(j){YK.idx=Array.isArray(j)?j:(j&&j.list)||[];YK.err='';if(!YK.co){var f=YK.idx.filter(function(x){return x.kind===YK.kind&&x.ok!==false;})[0];YK.co=f?f.code:'';}})
+    .catch(function(e){YK.err=(e&&e.message)||String(e);})
+    .then(function(){YK.loading=0;var el=root&&root.querySelector('#yk');if(el)el.outerHTML=ykHtml();});
+}
+function ykCos(){return (YK.idx||[]).filter(function(x){return x.kind===YK.kind;});}
+function ykCo(code){return (YK.idx||[]).filter(function(x){return x.code===code;})[0]||null;}
+function ykNorm(t){return String(t||'').replace(/[\s()\[\]{}（）·ㆍ,_\-]/g,'').toLowerCase();}
+function ykYear(it,y){if(!y)return true;var s=+(String(it.s||'').slice(0,4))||0,e=+(String(it.e||'').slice(0,4))||9999;return s<=+y&&+y<=e;}
+function ykU(v){return v&&typeof v==='object'?v:(v?{u:String(v)}:null);}
+function ykFile(co,it,lb){return (co+'_'+it.n+'_'+lb).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120)+'.pdf';}
+function ykRowsHtml(){
+  if(YK.rows==null)return '';
+  var co=ykCo(YK.co),L=YK.rows.filter(function(it){return ykYear(it,YK.yr);});
+  var yrs={};YK.rows.forEach(function(it){var a=+(String(it.s||'').slice(0,4))||0,b=+(String(it.e||'').slice(0,4))||new Date().getFullYear();if(a)for(var y=a;y<=b&&y<=new Date().getFullYear();y++)yrs[y]=1;});
+  var ys=Object.keys(yrs).sort().reverse();
+  var head='<div class="yk-bar"><select data-yk="yr" aria-label="판매년도"><option value="">판매년도 전체</option>'+ys.map(function(y){return '<option value="'+y+'"'+(String(YK.yr)===y?' selected':'')+'>'+y+'년 판매</option>';}).join('')+'</select>'+
+    '<span>검색결과 <b>총 '+L.length.toLocaleString()+'건</b>'+(co?' · '+esc(co.co)+' 공시실 목록 '+esc(co.at||''):'')+'</span></div>';
+  if(!L.length)return head+'<p class="note">찾는 상품이 없습니다. 상품명을 짧게(예: "암보험", "프로미라이프") 넣거나 판매년도를 「전체」로 바꿔 보세요. 판매 중지된 오래된 상품은 공시실 「판매중지 상품」에 있으니 <a target="_blank" rel="noopener" href="'+esc(co&&co.src||'#')+'">공시실 열기 ↗</a>에서도 찾아보세요.</p>';
+  var V=L.slice(0,YK.shown);
+  return head+'<div class="pol-tw"><table class="pol-t yk-t"><thead><tr><th>상품명</th><th>판매기간</th>'+YKF.map(function(f){return '<th>'+f[1]+'</th>';}).join('')+'</tr></thead><tbody>'+
+    V.map(function(it){var i=YK.rows.indexOf(it);return '<tr><td class="n">'+esc(it.n)+(it.c?' <span class="ed">· '+esc(it.c)+'</span>':'')+'</td><td class="d">'+esc(it.s||'')+' ~ '+(it.e?esc(it.e):'<b>판매중</b>')+'</td>'+
+      YKF.map(function(f){var x=ykU(it[f[0]]);if(!x)return '<td class="f" data-h="'+f[1]+'"><span class="ed">없음</span></td>';var k=i+':'+f[0],bz=YK.busy[k];
+        return '<td class="f" data-h="'+f[1]+'"><button type="button" class="btn sm'+(f[0]==='y'?' gold':'')+'" data-yk="att" data-i="'+i+'" data-f="'+f[0]+'"'+(bz?' disabled':'')+'>'+(bz==='ok'?'✓ 붙임':bz?'받는 중…':'붙이기')+'</button>'+
+          (x.post?'':'<a class="o" target="_blank" rel="noopener" href="'+esc(x.u)+'" title="공시실 원본 열기">원본↗</a>')+'</td>';}).join('')+'</tr>';}).join('')+
+    '</tbody></table></div>'+(L.length>V.length?'<div class="pol-qr"><span class="note">'+V.length+' / '+L.length+'건 표시</span><button type="button" class="btn sm ghost" data-yk="more">더 보기</button></div>':'');
+}
+function ykHtml(){
+  var cos=ykCos(),okN=(YK.idx||[]).filter(function(x){return x.ok!==false;}).length;
+  var body;
+  if(YK.err)body='<p class="yk-off">⚠ 공시실 약관 목록을 불러오지 못했습니다: '+esc(YK.err)+' — 아래 「약관 PDF 내려받는 곳」에서 공시실을 열어 받은 뒤 올려 주세요. <button type="button" class="btn sm ghost" data-yk="reload">다시 불러오기</button></p>';
+  else if(!YK.idx)body='<p class="yk-off">공시실 약관 목록을 불러오는 중…</p>';
+  else{var co=ykCo(YK.co);
+    body='<div class="yk-f"><label>보험구분<select data-yk="kind"><option value="life"'+(YK.kind==='life'?' selected':'')+'>생명보험</option><option value="nonlife"'+(YK.kind==='nonlife'?' selected':'')+'>손해보험</option></select></label>'+
+      '<label>보험사<select data-yk="co">'+cos.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.code===YK.co?' selected':'')+'>'+esc(x.co)+(x.ok===false?' (공시실 열기만)':'')+'</option>';}).join('')+'</select></label>'+
+      '<label class="q">상품명 · 2자 이상<input type="search" id="ykQ" value="'+esc(YK.q)+'" placeholder="검색할 상품명을 넣으세요 (예: 암보험, 프로미라이프)" autocomplete="off"></label>'+
+      '<button type="button" class="btn gold go" data-yk="go">🔍 조회하기</button></div>'+
+      (co&&co.ok===false?'<p class="yk-off">⚠ <b>'+esc(co.co)+'</b>: 공시실이 자동 접속을 막아 목록을 모으지 못했습니다'+(co.why?'('+esc(co.why)+')':'')+'. <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 열기 ↗</a> 에서 받아 아래 칸에 끌어다 놓아 주세요.</p>':'')+
+      '<div class="yk-msg" id="ykMsg" role="status">'+YK.msg+'</div><div id="ykRows">'+ykRowsHtml()+'</div>';}
+  return '<div class="yk" id="yk"><h4>🔎 공시실에서 약관 찾기</h4><span class="note">보험사 공시실의 <b>보험약관 · 사업방법서 · 상품요약서</b>를 찾아 「붙이기」를 누르면 바로 아래 약관 목록에 들어갑니다'+(okN?' · 지금 '+okN+'개 회사':'')+'</span>'+body+'</div>';
+}
+function ykMsg(root,h){YK.msg=h;var m=root.querySelector('#ykMsg');if(m)m.innerHTML=h;}
+function ykRows(root){var r=root.querySelector('#ykRows');if(r)r.innerHTML=ykRowsHtml();}
+async function ykSearch(root){
+  var q=(root.querySelector('#ykQ')||{}).value||'';YK.q=q.trim();
+  if(ykNorm(YK.q).length<2){ykMsg(root,'상품명을 2자 이상 넣어 주세요.');return;}
+  var co=ykCo(YK.co);if(!co){ykMsg(root,'보험사를 골라 주세요.');return;}
+  if(co.ok===false){ykMsg(root,'이 회사는 공시실을 직접 열어 주세요: <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 ↗</a>');return;}
+  ykMsg(root,'「'+esc(co.co)+'」 약관 목록에서 찾는 중…');
+  try{
+    if(!YK.items[co.code]){var r=await fetch('files/yakgwan/'+encodeURIComponent(co.code)+'.json',{cache:'no-store'});if(!r.ok)throw new Error('목록을 받지 못했습니다('+r.status+')');var j=await r.json();YK.items[co.code]=(j&&j.items)||[];}
+    var W=YK.q.split(/\s+/).map(ykNorm).filter(Boolean);
+    YK.rows=YK.items[co.code].filter(function(it){var n=ykNorm(it.n+' '+(it.c||''));return W.every(function(w){return n.indexOf(w)>=0;});});
+    YK.rows.sort(function(a,b){if(!a.e!==!b.e)return a.e?1:-1;return String(b.s||'').localeCompare(String(a.s||''));});
+    YK.shown=YK.per;YK.busy={};ykMsg(root,'');ykRows(root);
+  }catch(e){ykMsg(root,'⚠ '+esc((e&&e.message)||e)+' — <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 열기 ↗</a>');}
+}
+async function ykAttach(root,i,f){
+  var it=YK.rows&&YK.rows[i],x=it&&ykU(it[f]),co=ykCo(YK.co);if(!x)return;
+  var lb=(YKF.filter(function(z){return z[0]===f;})[0]||['',''])[1],name=ykFile(co?co.co:'',it,lb),k=i+':'+f;
+  if(S.docs.some(function(d){return d.name===name;})){ykMsg(root,'「'+esc(name)+'」은 이미 붙였습니다.');return;}
+  var D=window.KIFD,tk=D&&D.tok&&D.tok();
+  var open='<a target="_blank" rel="noopener" href="'+esc(x.post?(co&&co.src||'#'):x.u)+'">공시실에서 직접 받기 ↗</a> 후 아래 칸에 끌어다 놓아 주세요.';
+  if(!D||!tk){ykMsg(root,'로그인이 필요합니다. 다시 로그인하거나 '+open);return;}
+  YK.busy[k]=1;ykRows(root);ykMsg(root,'「'+esc(it.n)+'」 '+lb+'를 공시실에서 받는 중… (큰 약관은 30초쯤 걸릴 수 있습니다)');
+  try{
+    var u=D.api+'/yk?u='+encodeURIComponent(x.u)+'&t='+encodeURIComponent(tk)+(x.post?'&post='+encodeURIComponent(typeof x.post==='string'?x.post:new URLSearchParams(x.post).toString()):'')+(x.ref?'&ref='+encodeURIComponent(x.ref):'');
+    var r=await fetch(u);
+    if(!r.ok){var er='';try{er=(await r.json()).error||'';}catch(e2){}if(r.status===404)er='계정 서버가 아직 약관 중계(v7) 전입니다. 관리자에게 계정 서버 v7 반영을 요청하세요.';throw new Error(er||('받지 못했습니다('+r.status+')'));}
+    var bl=await r.blob(),head=new Uint8Array(await bl.slice(0,5).arrayBuffer());
+    if(String.fromCharCode.apply(null,head)!=='%PDF-')throw new Error('공시실이 PDF가 아닌 파일을 보냈습니다');
+    YK.busy[k]='ok';ykRows(root);ykMsg(root,'✓ 받았습니다. 약관을 읽는 중…');
+    var n0=S.docs.length;await addFiles(root,[new File([bl],name,{type:'application/pdf'})]);
+    if(S.docs.length>n0)ykMsg(root,'✓ 「'+esc(name)+'」을 붙였습니다. 아래 3번에서 질문하세요.');
+    else{YK.busy[k]=0;ykRows(root);ykMsg(root,'⚠ 받았지만 읽지 못했습니다: '+esc(S.msg||''));}
+  }catch(e){delete YK.busy[k];ykRows(root);ykMsg(root,'⚠ '+esc((e&&e.message)||e)+' — '+open);}
+}
+function ykBind(root){
+  ykLoadIdx(root);
+  root.addEventListener('click',function(e){var b=e.target.closest('[data-yk]');if(!b||!root.contains(b))return;var k=b.dataset.yk;
+    if(k==='go')ykSearch(root);else if(k==='att')ykAttach(root,+b.dataset.i,b.dataset.f);
+    else if(k==='more'){YK.shown+=YK.per*2;ykRows(root);}else if(k==='reload'){YK.err='';YK.idx=null;var el=root.querySelector('#yk');if(el)el.outerHTML=ykHtml();ykLoadIdx(root);}});
+  root.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.yk)return;var k=t.dataset.yk;
+    if(k==='kind'){YK.kind=t.value;var f=ykCos().filter(function(x){return x.ok!==false;})[0]||ykCos()[0];YK.co=f?f.code:'';YK.rows=null;YK.msg='';var el=root.querySelector('#yk');if(el){el.outerHTML=ykHtml();}}
+    else if(k==='co'){YK.co=t.value;YK.rows=null;YK.msg='';var el2=root.querySelector('#yk');if(el2){el2.outerHTML=ykHtml();}}
+    else if(k==='yr'){YK.yr=t.value;YK.shown=YK.per;ykRows(root);}});
+  root.addEventListener('keydown',function(e){if(e.target&&e.target.id==='ykQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ykSearch(root);}});
+  root.addEventListener('input',function(e){if(e.target&&e.target.id==='ykQ')YK.q=e.target.value;});
+}
+
 /* ---------- 관리자: 공시실 바로가기 고치기 (content.json policyLinks로 저장, 모든 FC 화면에 반영) ---------- */
 function isAdmin(){try{return !!(window.KIFPUB&&KIFPUB.admin&&KIFPUB.admin());}catch(e){return false;}}
 function lines(L){return (L||[]).map(function(x){return x[0]+' | '+x[1];}).join('\n');}
@@ -662,6 +771,7 @@ async function saveLinks(root,b){
 function bind(root){
   if(!root)return;addCss();
   var drop=root.querySelector('#polDrop'),file=root.querySelector('#polFile');
+  ykBind(root);
   file.addEventListener('change',function(){addFiles(root,file.files).then(function(){file.value='';});});
   ['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('over');});});
   ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over');});});
