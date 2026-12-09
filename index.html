@@ -1525,13 +1525,13 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* ---------- 메뉴 정의 ---------- */
   var MENU=[
     {g:null,items:[['home','홈']]},
-    {g:'영업 도구',items:[['compare','상품 비교'],['ai','AI보장분석 기본형'],['ai2','AI보장분석 고급형','NEW'],['arcbox','내 자료함','NEW'],['hypo','대표 상품 가설'],['concept','이달의 컨셉']]},
+    {g:'영업 도구',items:[['compare','상품 비교'],['ai','AI보장분석 기본형'],['ai2','AI보장분석 고급형','NEW'],['arcbox','내 자료함','NEW'],['hypo','대표 상품 가설'],['concept','이달의 컨셉'],['claimform','보험금 청구서','NEW']]},
     {g:'공지 · 시상',items:[['news','보험사 소식지'],['sched','상품 개정 일정','NEW'],['award','시상 공지']]},
     {g:'교육 · 연계',items:[['edu','온라인 교육센터'],['policy','약관 분석','NEW'],['calc','금융계산기','NEW'],['uw','언더라이팅 인수기준','NEW'],['car','자동차 비교견적'],['sangjo','상조 서비스']]},
     {g:'관리자',admin:true,items:[['admin','관리자 페이지'],['cadmin','자료 관리','NEW'],['scriptlib','스크립트 자료실','NEW'],['calcadmin','계산기 기준값','NEW'],['claimadmin','보험금 계산 기준값','NEW']]},
     {g:'내 정보',mobile:true,items:[['me','내 정보 · 자료 보관']]}
   ];
-  var SIC={home:'home',compare:'bars',ai:'scan',ai2:'trend',arcbox:'doc',hypo:'bulb',concept:'star',news:'news',sched:'cal',award:'cup',edu:'cap',car:'car',sangjo:'heart',policy:'terms',calc:'calcu',uw:'uwck',calcadmin:'calcu',scriptlib:'doc',claimadmin:'calcu',me:'user',admin:'gear',cadmin:'doc'};
+  var SIC={home:'home',compare:'bars',ai:'scan',ai2:'trend',arcbox:'doc',hypo:'bulb',concept:'star',news:'news',sched:'cal',award:'cup',edu:'cap',car:'car',sangjo:'heart',policy:'terms',calc:'calcu',uw:'uwck',calcadmin:'calcu',scriptlib:'doc',claimadmin:'calcu',me:'user',admin:'gear',cadmin:'doc',claimform:'doc'};
 
   var NEWS=[
     ['2026.10.14','삼성화재','간편건강보험 3.5.5 고지 개정, 11월 1일부터 적용'],
@@ -1541,7 +1541,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   ];
   var BLOCKS=[
     ['상품 비교',[['이번 달의 원픽',V1+'onepick.html','Hot'],['생명보험 가이드북 비교',V1+'life.html'],['담보별 비교견적',V1+'nonlife.html','Best'],['단기납 종신보험 비교',V1+'wholelife.html'],['3대질병진단비 비교',V1+'critical3.html'],['경영인 정기보험 비교',V1+'ceoterm.html']]],
-    ['보장분석 · 설계',[['AI보장분석 기본형','ai'],['AI보장분석 고급형','ai2','New'],['내 자료함','arcbox','New'],['대표 상품 가설','hypo'],['이달의 컨셉','concept','Hot']]],
+    ['보장분석 · 설계',[['AI보장분석 기본형','ai'],['AI보장분석 고급형','ai2','New'],['내 자료함','arcbox','New'],['대표 상품 가설','hypo'],['이달의 컨셉','concept','Hot'],['보험금 청구서','claimform','New']]],
     ['교육 · 연계',[['온라인 교육센터','edu','New'],['약관 분석','policy','New'],['금융계산기','calc','New'],['언더라이팅 인수기준','uw','New'],['AI보장분석 고급형','ai2','New'],['자동차 비교견적','car'],['상조 서비스','sangjo']]],
     ['공지 · 시상',[['보험사 소식지','news'],['시상 공지','award','Hot'],['상품 개정 일정','sched','New']]]
   ];
@@ -1832,6 +1832,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       h+='<div class="ai-adv-bar"><button class="btn sm ghost" type="button" data-go="calc">FC 화면으로 보기</button></div>';
       return h+'<iframe class="calc-fr" src="calc/claim.html?embed=1&admin=1" title="보험금 계산 기준값"></iframe>';
     },
+    /* 보험금 청구서 — claim/index.html (양식: kif-data files/claim, 공통 입력 → 회사 양식 자동 채움, 고객 입력값 저장 안 함) */
+    claimform:function(){
+      var h=head('영업 도구','보험금 청구서','보험사를 고르고 공통 칸에 한 번 입력하면 그 회사 청구서 양식에 자동으로 채워 출력합니다(서명란은 비워 둠). 「양식 출력」 표시 회사는 빈 양식을 출력해 손으로 작성합니다. 입력한 고객 정보는 저장되지 않습니다.');
+      return h+'<iframe class="calc-fr" src="claim/index.html?embed=1" title="보험금 청구서"></iframe>';
+    },
     calc:function(){
       var h=head('교육 · 연계','금융계산기','맨 앞 「보험금 계산기」(실손의료비 · 자동차보험 · 산재·근재·배상책임)와 보장·노후·저축·세금·법인 상담 계산기입니다. 상황·키워드·초성으로 찾고, 결과는 복사해서 고객에게 보내거나 인쇄할 수 있습니다.');
       h+='<div class="ai-adv-bar"><a class="btn sm" style="text-decoration:none" target="calcfr" href="calc/claim.html?embed=1#silson">실손의료비</a><a class="btn sm" style="text-decoration:none" target="calcfr" href="calc/claim.html?embed=1#car">자동차보험</a><a class="btn sm" style="text-decoration:none" target="calcfr" href="calc/claim.html?embed=1#work">산재·근재·배상책임</a><a class="btn sm ghost" style="text-decoration:none" target="calcfr" href="calc/index.html?embed=1">계산기 목록</a><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="calc/index.html">새 창으로 열기 ↗</a></div>';
@@ -1955,7 +1960,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   var HUBS={hub_sales:'영업 도구',hub_edu:'교육 · 연계',hub_notice:'공지 · 시상'};
   var HUB_D={compare:'보험사 상품을 한눈에 비교하는 비교 도구 모음',ai:'등록된 기준·샘플대로 보장분석과 제안서 만들기',ai2:'고급형 계산 규칙으로 보장·연금·자산 분석 제안서',
     hypo:'고객 유형별 대표 상품과 첫 화법',concept:'이달 전 FC가 함께 쓰는 상담 컨셉과 자료',news:'보험사별 월간·주간 소식지',sched:'개정·출시·판매종료 일정을 한눈에',
-    award:'진행 중인 시상·시책 안내',edu:'온라인 교육센터 강의 바로가기',car:'자동차보험 비교견적 사이트 연결',policy:'약관 PDF를 올리고 물어보면 AI가 조항을 찾아 답합니다',calc:'보장·노후·저축·세금·법인 계산기 37종',sangjo:'제휴 상조 서비스 안내',mats:'교육·영업 자료 모음'};
+    award:'진행 중인 시상·시책 안내',edu:'온라인 교육센터 강의 바로가기',car:'자동차보험 비교견적 사이트 연결',policy:'약관 PDF를 올리고 물어보면 AI가 조항을 찾아 답합니다',calc:'보장·노후·저축·세금·법인 계산기 37종',sangjo:'제휴 상조 서비스 안내',claimform:'보험사별 청구서 양식 출력 · 공통 입력 자동 채움',mats:'교육·영업 자료 모음'};
   function hubItems(k){var g=HUBS[k],out=[];MENU.forEach(function(gr){if(gr.g===g&&!gr.admin)gr.items.forEach(function(it){if(PAGES[it[0]])out.push(it);});});return out;}
   function hubPage(k){
     var L=hubItems(k),E=esc;
