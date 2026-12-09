@@ -104,6 +104,9 @@ var CSS='.pol{max-width:880px;margin:0 auto}'+
 '.yk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 6px;font-size:.88rem}.yk-bar b{color:var(--navy-ink)}.yk-bar select{border:1px solid var(--line-strong);border-radius:6px;padding:4px 8px;background:var(--surface);color:var(--ink)}'+
 '.yk-t td.n{font-weight:600;min-width:12em}.yk-t td.d{white-space:nowrap;font-size:.82rem}.yk-t td.f{text-align:center;white-space:nowrap}.yk-t th{text-align:center}'+
 '.yk-t .btn{padding:3px 9px;font-size:.8rem}.yk-t a.o{font-size:.78rem;margin-left:4px}.yk-t .ed{color:var(--muted);font-size:.78rem}'+
+'.yk-lg{margin:8px 0 4px;font-size:.88rem;border:1px solid var(--line);border-radius:6px;background:var(--surface)}.yk-lg summary{cursor:pointer;padding:7px 10px}.yk-lgb{display:grid;gap:10px;padding:4px 10px 10px}'+
+'.yk-lg .ok{color:var(--good)}.yk-lg .dr{color:var(--warn)}.yk-cos{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.yk-co{border:1px solid var(--line-strong);border-radius:14px;padding:3px 10px;font-size:.82rem;background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}'+
+'.yk-co.ok{border-color:var(--good)}.yk-co.dr{border-color:var(--warn);background:var(--warn-soft)}'+
 '.yk-msg{font-size:.86rem;margin-top:6px;color:var(--gold);min-height:1em}.yk-msg a{font-weight:700}.yk-off{font-size:.86rem;color:var(--muted);margin-top:6px}'+
 '@media (max-width:760px){.yk-f{grid-template-columns:1fr 1fr}.yk-f .q{grid-column:1/-1}.yk-f .go{grid-column:1/-1}.yk-t td.f{text-align:left}.yk-t td.f:before{content:attr(data-h)" ";font-weight:700;color:var(--muted);font-size:.8rem}}'+
 '@media (max-width:640px){.pol-sh .note{margin-left:0;flex-basis:100%}.pol-sb{padding:14px}.pol-top .bt{margin-left:0}}';
@@ -658,10 +661,16 @@ var YKF=[['y','보험약관'],['b','사업방법서'],['m','상품요약서']];
 function ykLoadIdx(root){
   if(YK.idx||YK.loading)return;YK.loading=1;
   fetch('files/yakgwan/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status===401?'로그인이 필요합니다. 다시 로그인해 주세요.':'목록을 받지 못했습니다('+r.status+')');return r.json();})
-    .then(function(j){YK.idx=Array.isArray(j)?j:(j&&j.list)||[];YK.err='';if(!YK.co){var f=YK.idx.filter(function(x){return x.kind===YK.kind&&x.ok!==false;})[0];YK.co=f?f.code:'';}})
+    .then(function(j){YK.idx=Array.isArray(j)?j:(j&&j.list)||[];YK.err='';if(!YK.co){var f=YK.idx.filter(function(x){return x.kind===YK.kind&&ykAuto(x);})[0];YK.co=f?f.code:'';}})
     .catch(function(e){YK.err=(e&&e.message)||String(e);})
     .then(function(){YK.loading=0;var el=root&&root.querySelector('#yk');if(el)el.outerHTML=ykHtml();});
 }
+/* 자동 받기 = 목록이 있고(ok) PDF도 계정 서버가 받아 오는 회사(dl!=='direct') · 직접 받기 = 공시실이 자동 접속을 막아 FC가 공시실에서 내려받는 회사 */
+function ykAuto(x){return !!x&&x.ok!==false&&x.dl!=='direct';}
+function ykLegend(){var L=ykCos();if(!L.length)return '';var A=L.filter(ykAuto),D=L.filter(function(x){return !ykAuto(x);});
+  return '<details class="yk-lg"'+(D.length?' open':'')+'><summary>회사별 받는 방법 · <b class="ok">⚡ 자동 '+A.length+'곳</b> · <b class="dr">📥 직접 '+D.length+'곳</b></summary>'+
+    '<div class="yk-lgb"><div><b class="ok">⚡ 자동으로 받기</b> <span class="note">목록에서 「붙이기」를 누르면 바로 들어갑니다</span><div class="yk-cos">'+(A.length?A.map(function(x){return '<button type="button" class="yk-co ok" data-yk="pick" data-c="'+esc(x.code)+'">'+esc(x.co)+'</button>';}).join(''):'<span class="note">없음</span>')+'</div></div>'+
+    '<div><b class="dr">📥 직접 내려받기</b> <span class="note">공시실이 자동 접속을 막는 회사 — 눌러서 공시실을 열고 PDF를 받아 아래 칸에 끌어다 놓으세요</span><div class="yk-cos">'+(D.length?D.map(function(x){return '<a class="yk-co dr" target="_blank" rel="noopener" href="'+esc(x.src||'#')+'" title="'+esc(x.why||'')+'">'+esc(x.co)+' 공시실 ↗</a>';}).join(''):'<span class="note">없음</span>')+'</div></div></div></details>';}
 function ykCos(){return (YK.idx||[]).filter(function(x){return x.kind===YK.kind;});}
 function ykCo(code){return (YK.idx||[]).filter(function(x){return x.code===code;})[0]||null;}
 function ykNorm(t){return String(t||'').replace(/[\s()\[\]{}（）·ㆍ,_\-]/g,'').toLowerCase();}
@@ -680,23 +689,25 @@ function ykRowsHtml(){
   return head+'<div class="pol-tw"><table class="pol-t yk-t"><thead><tr><th>상품명</th><th>판매기간</th>'+YKF.map(function(f){return '<th>'+f[1]+'</th>';}).join('')+'</tr></thead><tbody>'+
     V.map(function(it){var i=YK.rows.indexOf(it);return '<tr><td class="n">'+esc(it.n)+(it.c?' <span class="ed">· '+esc(it.c)+'</span>':'')+'</td><td class="d">'+esc(it.s||'')+' ~ '+(it.e?esc(it.e):'<b>판매중</b>')+'</td>'+
       YKF.map(function(f){var x=ykU(it[f[0]]);if(!x)return '<td class="f" data-h="'+f[1]+'"><span class="ed">없음</span></td>';var k=i+':'+f[0],bz=YK.busy[k];
+        if(co&&co.dl==='direct')return '<td class="f" data-h="'+f[1]+'"><a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(x.post?(co.src||'#'):x.u)+'">📥 받기↗</a></td>';
         return '<td class="f" data-h="'+f[1]+'"><button type="button" class="btn sm'+(f[0]==='y'?' gold':'')+'" data-yk="att" data-i="'+i+'" data-f="'+f[0]+'"'+(bz?' disabled':'')+'>'+(bz==='ok'?'✓ 붙임':bz?'받는 중…':'붙이기')+'</button>'+
           (x.post?'':'<a class="o" target="_blank" rel="noopener" href="'+esc(x.u)+'" title="공시실 원본 열기">원본↗</a>')+'</td>';}).join('')+'</tr>';}).join('')+
     '</tbody></table></div>'+(L.length>V.length?'<div class="pol-qr"><span class="note">'+V.length+' / '+L.length+'건 표시</span><button type="button" class="btn sm ghost" data-yk="more">더 보기</button></div>':'');
 }
 function ykHtml(){
-  var cos=ykCos(),okN=(YK.idx||[]).filter(function(x){return x.ok!==false;}).length;
+  var cos=ykCos(),okN=(YK.idx||[]).filter(ykAuto).length;
   var body;
   if(YK.err)body='<p class="yk-off">⚠ 공시실 약관 목록을 불러오지 못했습니다: '+esc(YK.err)+' — 아래 「약관 PDF 내려받는 곳」에서 공시실을 열어 받은 뒤 올려 주세요. <button type="button" class="btn sm ghost" data-yk="reload">다시 불러오기</button></p>';
   else if(!YK.idx)body='<p class="yk-off">공시실 약관 목록을 불러오는 중…</p>';
   else{var co=ykCo(YK.co);
     body='<div class="yk-f"><label>보험구분<select data-yk="kind"><option value="life"'+(YK.kind==='life'?' selected':'')+'>생명보험</option><option value="nonlife"'+(YK.kind==='nonlife'?' selected':'')+'>손해보험</option></select></label>'+
-      '<label>보험사<select data-yk="co">'+cos.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.code===YK.co?' selected':'')+'>'+esc(x.co)+(x.ok===false?' (공시실 열기만)':'')+'</option>';}).join('')+'</select></label>'+
+      '<label>보험사<select data-yk="co">'+[['⚡ 자동으로 받기',cos.filter(ykAuto)],['📥 직접 내려받기 (공시실 열기)',cos.filter(function(x){return !ykAuto(x);})]].filter(function(g){return g[1].length;}).map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(x){return '<option value="'+esc(x.code)+'"'+(x.code===YK.co?' selected':'')+'>'+esc(x.co)+(ykAuto(x)?'':' 📥')+'</option>';}).join('')+'</optgroup>';}).join('')+'</select></label>'+
       '<label class="q">상품명 · 2자 이상<input type="search" id="ykQ" value="'+esc(YK.q)+'" placeholder="검색할 상품명을 넣으세요 (예: 암보험, 프로미라이프)" autocomplete="off"></label>'+
       '<button type="button" class="btn gold go" data-yk="go">🔍 조회하기</button></div>'+
       (co&&co.ok===false?'<p class="yk-off">⚠ <b>'+esc(co.co)+'</b>: 공시실이 자동 접속을 막아 목록을 모으지 못했습니다'+(co.why?'('+esc(co.why)+')':'')+'. <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 열기 ↗</a> 에서 받아 아래 칸에 끌어다 놓아 주세요.</p>':'')+
-      '<div class="yk-msg" id="ykMsg" role="status">'+YK.msg+'</div><div id="ykRows">'+ykRowsHtml()+'</div>';}
-  return '<div class="yk" id="yk"><h4>🔎 공시실에서 약관 찾기</h4><span class="note">보험사 공시실의 <b>보험약관 · 사업방법서 · 상품요약서</b>를 찾아 「붙이기」를 누르면 바로 아래 약관 목록에 들어갑니다'+(okN?' · 지금 '+okN+'개 회사':'')+'</span>'+body+'</div>';
+      (co&&co.ok!==false&&co.dl==='direct'?'<p class="yk-off">📥 <b>'+esc(co.co)+'</b>: 목록은 찾을 수 있지만 PDF는 공시실이 자동으로 내주지 않습니다. 「📥 받기↗」를 눌러 공시실에서 받은 뒤 아래 칸에 끌어다 놓아 주세요.</p>':'')+
+      '<div class="yk-msg" id="ykMsg" role="status">'+YK.msg+'</div>'+ykLegend()+'<div id="ykRows">'+ykRowsHtml()+'</div>';}
+  return '<div class="yk" id="yk"><h4>🔎 공시실에서 약관 찾기</h4><span class="note">보험사 공시실의 <b>보험약관 · 사업방법서 · 상품요약서</b>를 찾아 「붙이기」를 누르면 바로 아래 약관 목록에 들어갑니다'+(okN?' · 자동 받기 '+okN+'개 회사':'')+'</span>'+body+'</div>';
 }
 function ykMsg(root,h){YK.msg=h;var m=root.querySelector('#ykMsg');if(m)m.innerHTML=h;}
 function ykRows(root){var r=root.querySelector('#ykRows');if(r)r.innerHTML=ykRowsHtml();}
@@ -738,9 +749,10 @@ function ykBind(root){
   ykLoadIdx(root);
   root.addEventListener('click',function(e){var b=e.target.closest('[data-yk]');if(!b||!root.contains(b))return;var k=b.dataset.yk;
     if(k==='go')ykSearch(root);else if(k==='att')ykAttach(root,+b.dataset.i,b.dataset.f);
+    else if(k==='pick'){YK.co=b.dataset.c;YK.rows=null;YK.msg='';var ep=root.querySelector('#yk');if(ep)ep.outerHTML=ykHtml();var qq=root.querySelector('#ykQ');if(qq)qq.focus();}
     else if(k==='more'){YK.shown+=YK.per*2;ykRows(root);}else if(k==='reload'){YK.err='';YK.idx=null;var el=root.querySelector('#yk');if(el)el.outerHTML=ykHtml();ykLoadIdx(root);}});
   root.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.yk)return;var k=t.dataset.yk;
-    if(k==='kind'){YK.kind=t.value;var f=ykCos().filter(function(x){return x.ok!==false;})[0]||ykCos()[0];YK.co=f?f.code:'';YK.rows=null;YK.msg='';var el=root.querySelector('#yk');if(el){el.outerHTML=ykHtml();}}
+    if(k==='kind'){YK.kind=t.value;var f=ykCos().filter(ykAuto)[0]||ykCos()[0];YK.co=f?f.code:'';YK.rows=null;YK.msg='';var el=root.querySelector('#yk');if(el){el.outerHTML=ykHtml();}}
     else if(k==='co'){YK.co=t.value;YK.rows=null;YK.msg='';var el2=root.querySelector('#yk');if(el2){el2.outerHTML=ykHtml();}}
     else if(k==='yr'){YK.yr=t.value;YK.shown=YK.per;ykRows(root);}});
   root.addEventListener('keydown',function(e){if(e.target&&e.target.id==='ykQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ykSearch(root);}});
