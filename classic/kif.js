@@ -115,3 +115,25 @@
   function start(){if(EMB)embed();else build();checkVer();}
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+
+/* 도우미 연결(2026-12): ① 주소의 kq=조건(JSON)으로 비교 조건·정렬을 미리 맞춘다 ② 도우미가 1위를 읽을 수 있게 window.KIFQ를 둔다
+   ③ 포털 밖에서 단독으로 열렸을 때도 오른쪽 아래 도우미가 따라오게 ../kif-helper.js를 불러온다 */
+(function(){
+  function S(){try{return typeof state!=='undefined'?state:null;}catch(e){return null;}}
+  function R(){try{return typeof ranked==='function'?ranked():[];}catch(e){return [];}}
+  function redraw(){try{if(typeof fixYear==='function')fixYear();}catch(e){}try{if(typeof fixAge==='function')fixAge();}catch(e){}try{if(typeof refresh==='function')refresh();}catch(e){}}
+  var q=null;try{var m=location.search.match(/[?&]kq=([^&]*)/);if(m)q=JSON.parse(decodeURIComponent(m[1]));}catch(e){q=null;}
+  var st=S();
+  if(q&&st){Object.keys(q).forEach(function(k){if(!(k in st))return;var v=q[k];
+      if(st[k] instanceof Set)st[k]=new Set([].concat(v));else if(Array.isArray(st[k]))st[k]=[].concat(v);else if(typeof st[k]==='number')st[k]=+v;else st[k]=v;});
+    redraw();}
+  window.KIFQ={
+    page:(location.pathname.split('/').pop()||'').replace('.html',''),
+    state:function(){var s=S();if(!s)return null;var o={};Object.keys(s).forEach(function(k){o[k]=s[k] instanceof Set?Array.from(s[k]):s[k];});return o;},
+    top:function(n){return R().slice(0,n||3).map(function(r){return {co:r.co||'',prod:r.prod||r.name||'',monthly:r.monthly!=null?r.monthly:null,usd:!!r.usd,raw:r.monthlyRaw||'',v:r._v!=null?r._v:(r.v!=null?r.v:null),sum:r._sum!=null?r._sum:null};});},
+    basis:function(){try{return (typeof DATA!=='undefined'&&DATA.meta&&(DATA.meta['기준']||DATA.meta.basis))||'';}catch(e){return '';}},
+    month:function(){var c=window.KIFCMP||{};if(c.month)return c.month;var b=document.querySelector('.kif-upd-badge b');return b&&b.textContent.trim()?b.textContent.trim()+' (비교표 최종 업데이트일)':'';},
+    set:function(o){var s=S();if(!s||!o)return false;Object.keys(o).forEach(function(k){if(k in s)s[k]=s[k] instanceof Set?new Set([].concat(o[k])):o[k];});redraw();return true;}
+  };
+  if(window.top===window&&!document.querySelector('script[src*="kif-helper.js"]')){var sc=document.createElement('script');sc.src='../kif-helper.js?v=20261210a';sc.defer=true;document.head.appendChild(sc);}
+})();

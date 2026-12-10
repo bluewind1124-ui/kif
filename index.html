@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-09.3">
+<meta name="kif-build" content="2026-12-10.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1841,7 +1841,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     calc:function(){
       var h=head('교육 · 연계','금융계산기','맨 앞 「보험금 계산기」(실손의료비 · 자동차보험 · 산재·근재·배상책임)와 보장·노후·저축·세금·법인 상담 계산기입니다. 상황·키워드·초성으로 찾고, 결과는 복사해서 고객에게 보내거나 인쇄할 수 있습니다.');
       h+='<div class="ai-adv-bar"><a class="btn sm" style="text-decoration:none" target="calcfr" href="calc/claim.html?embed=1#silson">실손의료비</a><a class="btn sm" style="text-decoration:none" target="calcfr" href="calc/claim.html?embed=1#car">자동차보험</a><a class="btn sm" style="text-decoration:none" target="calcfr" href="calc/claim.html?embed=1#work">산재·근재·배상책임</a><a class="btn sm ghost" style="text-decoration:none" target="calcfr" href="calc/index.html?embed=1">계산기 목록</a><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="calc/index.html">새 창으로 열기 ↗</a></div>';
-      return h+'<iframe class="calc-fr" name="calcfr" src="calc/index.html?embed=1" title="금융계산기"></iframe>';
+      var cq=CALCQ.id;CALCQ.id='';
+      return h+'<iframe class="calc-fr" name="calcfr" src="calc/index.html?embed=1'+(cq?'#c='+encodeURIComponent(cq):'')+'" title="금융계산기"></iframe>';
     },
     /* 언더라이팅 인수기준 — uw/index.html. 위쪽에는 관리자가 올린 회사 양식 원본 자료(content.json boards.uw, 첫 장 그림) */
     uw:function(){
@@ -2069,7 +2070,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function go(id){
     document.body.classList.remove('adv-full'); /* 고급형 「크게 보기」에서 나올 때 스크롤 잠금이 남지 않게 */
-    if(id!=='compare')CMP.open='';
+    if(id!=='compare'){CMP.open='';CMP.q='';}
     if(!pBack&&me&&cur&&cur!==id){PST.push(cur);if(PST.length>40)PST.shift();}
     cur=id;renderSide();updPBack();
     document.getElementById('view').innerHTML=PAGES[id]();
@@ -2078,7 +2079,20 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var on=document.querySelector('#side button.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     window.scrollTo(0,0);
+    try{document.dispatchEvent(new CustomEvent('kif:page',{detail:{id:id}}));}catch(e){}
   }
+  /* 도우미(kif-helper.js)가 쓰는 화면 이동 창구: 포털 안 화면 전환·비교 도구 조건·계산기 바로 열기 */
+  var CALCQ={id:'',next:''};
+  window.KIFNAV={
+    go:function(id){if(!me||!PAGES[id])return false;if(MENU.some(function(g){return g.admin&&g.items.some(function(it){return it[0]===id;});})&&me.role!=='admin')return false;go(id);return true;},
+    tool:function(id,q){var x=cmpFind(id);if(!me||!x||x.on===false)return false;CMP.q=q||'';CMP.qid=id;CMP.open='';cmpOpen(x);return true;},
+    calc:function(cid){if(!me)return false;CALCQ.id=cid||'';go('calc');return true;},
+    cur:function(){return cur;},openTool:function(){return CMP.open||'';},
+    me:function(){return me?{name:me.name,role:me.role}:null;},
+    menu:function(){return MENU.filter(function(g){return !g.admin||(me&&me.role==='admin');}).map(function(g){return {g:g.g||'홈',items:g.items.map(function(it){return [it[0],it[1]];})};});},
+    frame:function(){return document.querySelector('#view iframe');},
+    toast:function(t){toast(t);}
+  };
   /* ---------- 관리자 콘텐츠: content.json 불러오기 · 편집 · 사이트 반영 ----------
      FC 화면은 열릴 때마다 사이트의 content.json을 읽어 공지·소식지·시상·컨셉 등을 바꿔 보여준다.
      관리자는 여기서 고친 내용을 복사해 GitHub의 content.json 편집 화면에 붙여넣고 저장(Commit)하면 반영된다. */
@@ -2872,7 +2886,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   var CMPL=CMP_BASE.slice(), CMP={open:''};
   function cmpOn(){return CMPL.filter(function(x){return x.on!==false;});}
   function cmpFind(id){return CMPL.filter(function(x){return x.id===id;})[0]||null;}
-  function cmpSrc(x){return fileHref(x.file)+(x.kind==='tool'?(x.file.indexOf('?')>-1?'&':'?')+'embed=1':'');}
+  function cmpSrc(x){return fileHref(x.file)+(x.kind==='tool'?(x.file.indexOf('?')>-1?'&':'?')+'embed=1'+(CMP.q&&CMP.qid===x.id?'&'+CMP.q:''):'');}
   function cmpOpen(x){
     if(!x)return;
     if(x.kind==='tool'){CMP.open=x.id;if(cur==='compare'){pBack=true;try{go('compare');}finally{pBack=false;}}else go('compare');return;}
@@ -4315,7 +4329,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     try{sessionStorage.setItem('fc_portal_ok','1');}catch(e){}   /* 고급형(advanced/)이 포털 로그인 여부를 확인 */
     document.getElementById('gate').hidden=true;document.getElementById('app').hidden=false;
     document.getElementById('who').innerHTML=esc(me.org)+' · <b>'+esc(me.name)+'</b>'+(me.no&&me.name!==me.id?'님':'');
-    go(me.must?'me':location.hash==='#ai2'?'ai2':me.role==='admin'?'admin':'home');
+    var hg=(location.hash.match(/^#go=([a-z0-9]+)(.*)$/)||[]);
+    go(me.must?'me':location.hash==='#ai2'?'ai2':hg[1]&&PAGES[hg[1]]&&!/admin/.test(hg[1])?hg[1]:me.role==='admin'?'admin':'home');
+    if(hg[1]&&!me.must){var hp={};String(hg[2]||'').replace(/&([a-z]+)=([^&]*)/g,function(_,k,v){hp[k]=decodeURIComponent(v);});
+      if(hg[1]==='compare'&&hp.tool)window.KIFNAV.tool(hp.tool,hp.q||'');else if(hg[1]==='calc'&&hp.calc)window.KIFNAV.calc(hp.calc);}
     if(location.hash)try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   }
   document.getElementById('loginForm').addEventListener('submit',function(e){
@@ -7623,6 +7640,6 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }};
 })();
 </script>
-
+<script src="kif-helper.js?v=20261210a" defer></script>
 </body>
 </html>
