@@ -1,5 +1,6 @@
-/* 한보금on 도우미 v1.0 (2026-12-10)
-   화면 오른쪽 아래 엠블럼 버튼으로 여는 「한보금on 도우미」 챗봇. 모든 화면에 이 파일 하나를 넣는다.
+/* 한보금on 도우미 v1.1 (2026-12-11)
+   v1.1: 버튼 그림을 안경 쓴 로봇 「챗봇」 아이콘(chatbot.png, 시안 A 남색·금색)으로 바꿈.
+   화면 오른쪽 아래 챗봇 버튼으로 여는 「한보금on 도우미」 챗봇. 모든 화면에 이 파일 하나를 넣는다.
    - 화면을 옮겨도 대화·창 열림 상태가 이어진다(sessionStorage, 이 탭 안에서만).
    - 말뜻 풀이·문제 해결은 AI 없이 규칙표로 한다. 그래서 FC가 어떤 AI를 쓰든 같은 답이 나간다.
    - 고객 자료·파일 내용은 이 기기 밖으로 보내지 않는다. 고객 찾기도 이 브라우저에 저장된 자료만 본다.
@@ -9,7 +10,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='1.0';
+var VER='1.1';
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -236,17 +237,17 @@ function css(){
   s.textContent=[
   '.kh{--kh-navy:#0F2340;--kh-navy2:#1D3557;--kh-navy3:#2E4A72;--kh-gold:#CD9B34;--kh-goldl:#E6CF97;--kh-goldbg:#FBF4E3;--kh-goldt:#7C5916;--kh-ink:#18202E;--kh-ink2:#3D4757;--kh-mute:#667185;--kh-line:#E1E6ED;--kh-bg:#F3F5F8;--kh-bad:#A3182E;--kh-good:#1E6B4F;--kh-f:"IBM Plex Sans KR","Malgun Gothic",sans-serif;--kh-h:"Gothic A1","IBM Plex Sans KR",sans-serif}',
   '.kh,.kh *{box-sizing:border-box}',
-  '.kh-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:60px;height:60px;border-radius:50%;padding:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,var(--kh-navy2),var(--kh-navy) 70%);border:2px solid var(--kh-gold);box-shadow:0 6px 18px rgba(15,35,64,.35);display:grid;place-items:center;transition:transform .18s ease,box-shadow .18s ease,bottom .2s ease}',
-  '.kh-fab img{width:44px;height:44px;display:block;pointer-events:none}',
+  '.kh-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:76px;height:76px;border-radius:50%;padding:0;cursor:pointer;background:transparent;border:0;box-shadow:0 6px 18px rgba(15,35,64,.35);display:block;transition:transform .18s ease,box-shadow .18s ease,bottom .2s ease}',
+  '.kh-fab img{width:100%;height:100%;display:block;border-radius:50%;pointer-events:none}',
   '.kh-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 24px rgba(15,35,64,.42)}',
   '.kh-fab:focus-visible{outline:3px solid var(--kh-gold);outline-offset:3px}',
-  '.kh-tip{position:fixed;z-index:2147483000;right:86px;background:var(--kh-navy);color:#fff;font:500 13px/1.4 var(--kh-f);padding:8px 12px;border-radius:4px;white-space:nowrap;opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .15s ease,transform .15s ease}',
+  '.kh-tip{position:fixed;z-index:2147483000;right:102px;background:var(--kh-navy);color:#fff;font:500 13px/1.4 var(--kh-f);padding:8px 12px;border-radius:4px;white-space:nowrap;opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .15s ease,transform .15s ease}',
   '.kh-fab:hover+.kh-tip,.kh-fab:focus-visible+.kh-tip{opacity:1;transform:none}',
   '.kh-fab[aria-expanded="true"]+.kh-tip{display:none}',
   '.kh-pn{position:fixed;right:16px;z-index:2147483001;width:min(392px,calc(100vw - 24px));height:min(620px,calc(100vh - 120px));background:#fff;border:1px solid var(--kh-line);border-radius:8px;box-shadow:0 18px 48px rgba(15,35,64,.28);display:flex;flex-direction:column;overflow:hidden;font:400 14px/1.6 var(--kh-f);color:var(--kh-ink)}',
   '.kh-pn[hidden]{display:none}',
   '.kh-hd{background:var(--kh-navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:3px solid var(--kh-gold)}',
-  '.kh-hd img{width:34px;height:34px}',
+  '.kh-hd img{width:40px;height:40px;border-radius:50%}',
   '.kh-hd b{font:800 16px/1.2 var(--kh-h);display:block}.kh-hd small{color:var(--kh-goldl);font-size:12px}',
   '.kh-hd .kh-x{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:4px;width:32px;height:32px;cursor:pointer;font-size:16px;line-height:1}',
   '.kh-hd .kh-x:focus-visible,.kh-hd .kh-new:focus-visible{outline:2px solid var(--kh-gold);outline-offset:2px}',
@@ -281,7 +282,7 @@ function css(){
   '.kh-mic{width:40px;background:var(--kh-bg);color:var(--kh-navy);border:1px solid var(--kh-line)!important;display:grid;place-items:center}',
   '.kh-mic svg{width:18px;height:18px}.kh-mic.on{background:var(--kh-bad);color:#fff}',
   '.kh-note{font-size:11.5px;color:var(--kh-mute);padding:0 12px 8px;margin-top:-4px}',
-  '@media (max-width:640px){.kh-fab{width:52px;height:52px;right:12px}.kh-fab img{width:38px;height:38px}.kh-tip{display:none}.kh-pn{right:0;left:0;width:auto;bottom:0!important;height:min(78vh,620px);border-radius:12px 12px 0 0}}',
+  '@media (max-width:640px){.kh-fab{width:64px;height:64px;right:12px}.kh-tip{display:none}.kh-pn{right:0;left:0;width:auto;bottom:0!important;height:min(78vh,620px);border-radius:12px 12px 0 0}}',
   '@media (prefers-reduced-motion:reduce){.kh-fab,.kh-tip{transition:none}.kh-fab:hover{transform:none}}',
   '@media print{.kh-fab,.kh-tip,.kh-pn{display:none!important}}'
   ].join('\n');
@@ -294,10 +295,10 @@ var MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 function build(){
   css();
   var box=document.createElement('div');box.className='kh';box.id='kifHelper';
-  var em=ROOT+'emblem.png?v=5';
+  var em=ROOT+'chatbot.png?v=1';
   box.innerHTML='<button type="button" class="kh-fab" aria-label="한보금on 도우미 열기" aria-expanded="false" aria-controls="khPn"><img src="'+em+'" alt=""></button><span class="kh-tip" aria-hidden="true">무엇을 도와드릴까요?</span>'+
     '<section class="kh-pn" id="khPn" role="dialog" aria-label="한보금on 도우미" hidden>'+
-    '<div class="kh-hd"><img src="'+em+'" alt="한국보험금융 엠블럼"><div><b>한보금on 도우미</b><small>말로 찾기 · 문제 해결 · 입력 점검</small></div><button type="button" class="kh-new" title="대화를 비우고 새로 시작">새 대화</button><button type="button" class="kh-x" aria-label="도우미 닫기">✕</button></div>'+
+    '<div class="kh-hd"><img src="'+em+'" alt="한보금on 챗봇"><div><b>한보금on 도우미</b><small>말로 찾기 · 문제 해결 · 입력 점검</small></div><button type="button" class="kh-new" title="대화를 비우고 새로 시작">새 대화</button><button type="button" class="kh-x" aria-label="도우미 닫기">✕</button></div>'+
     '<div class="kh-where" aria-live="polite"></div>'+
     '<div class="kh-log" role="log" aria-live="polite"></div>'+
     '<div class="kh-quick"></div>'+
@@ -334,8 +335,8 @@ function place(){
   W.box.style.display='';
   if(top!==null)b=Math.max(base,innerHeight-top+10);
   W.fab.style.bottom='calc('+b+'px + env(safe-area-inset-bottom,0px))';
-  W.tip.style.bottom='calc('+(b+18)+'px + env(safe-area-inset-bottom,0px))';
-  if(innerWidth>640)W.pn.style.bottom='calc('+(b+72)+'px + env(safe-area-inset-bottom,0px))';else W.pn.style.bottom='';
+  W.tip.style.bottom='calc('+(b+21)+'px + env(safe-area-inset-bottom,0px))';
+  if(innerWidth>640)W.pn.style.bottom='calc('+(b+88)+'px + env(safe-area-inset-bottom,0px))';else W.pn.style.bottom='';
 }
 function where(){
   var id=curScr(),h='지금 화면: <b>'+esc(scrName(id))+'</b>';
