@@ -128,7 +128,7 @@ const YK_HOSTS = ['samsunglife.com', 'hanwhalife.com', 'kyobo.com', 'kyobo.co.kr
   'myangel.co.kr', 'heungkuklife.co.kr', 'abllife.co.kr', 'idblife.com', 'metlife.co.kr', 'lina.co.kr', 'aia.co.kr', 'hanalife.co.kr', 'kdblife.co.kr',
   'fubonhyundai.com', 'chubblife.co.kr', 'cardif.co.kr', 'lifeplanet.co.kr', 'ibki.co.kr', 'samsungfire.com', 'hi.co.kr', 'idbins.com', 'kbinsure.co.kr',
   'meritzfire.com', 'hwgeneralins.com', 'lotteins.co.kr', 'heungkukfire.co.kr', 'nhfire.co.kr', 'hanainsure.co.kr', 'axa.co.kr', 'carrotins.com',
-  'chubb.com', 'aig.co.kr', 'insure.or.kr', 'knia.or.kr'];
+  'chubb.com', 'aig.co.kr', 'kumholife.co.kr', 'insure.or.kr', 'knia.or.kr'];
 const ykHostOk = (h) => YK_HOSTS.some(d => h === d || h.endsWith('.' + d));
 async function serveYakgwan(req, env, url, cors) {
   const deny = (st, msg) => new Response(JSON.stringify({ ok: false, error: msg }), { status: st, headers: { ...cors, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

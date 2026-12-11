@@ -734,6 +734,7 @@ async function ykAttach(root,i,f){
   var open='<a target="_blank" rel="noopener" href="'+esc((x.post||x.session)?(co&&co.src||'#'):x.u)+'">공시실에서 직접 받기 ↗</a> 후 아래 칸에 끌어다 놓아 주세요.';
   if(!D||!tk){ykMsg(root,'로그인이 필요합니다. 다시 로그인하거나 '+open);return;}
   if(x.session){ykMsg(root,'이 회사 공시실은 자동으로 받을 수 없습니다. '+open);return;}
+  if(/\.html?(\?|#|$)/i.test(x.u)){window.open(x.u,'_blank','noopener');ykMsg(root,'이 상품은 공시실 안내 창 안에 PDF가 있습니다. 새 창에서 PDF를 받아 아래 칸에 끌어다 놓아 주세요.');return;}
   YK.busy[k]=1;ykRows(root);ykMsg(root,'「'+esc(it.n)+'」 '+lb+'를 공시실에서 받는 중… (큰 약관은 30초쯤 걸릴 수 있습니다)');
   try{
     var u=D.api+'/yk?u='+encodeURIComponent(x.u)+'&t='+encodeURIComponent(tk)+(x.post?'&post='+encodeURIComponent(typeof x.post==='string'?x.post:new URLSearchParams(x.post).toString()):'')+(x.ref?'&ref='+encodeURIComponent(x.ref):'');
