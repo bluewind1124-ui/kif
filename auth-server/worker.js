@@ -150,15 +150,20 @@ async function serveYakgwan(req, env, url, cors) {
   if (!r.ok) return deny(502, '보험사 공시실이 파일을 주지 않았습니다(' + r.status + '). 공시실에서 직접 내려받아 올려 주세요.');
   const len = +(r.headers.get('content-length') || 0);
   if (len > 40 * 1024 * 1024) return deny(413, '파일이 너무 큽니다(40MB 초과). 공시실에서 직접 내려받아 올려 주세요.');
-  const ct = (r.headers.get('content-type') || '').toLowerCase();
-  if (/text\/html/.test(ct)) return deny(502, '보험사 공시실이 PDF 대신 안내 화면을 보냈습니다(자동 접속 차단일 수 있음). 공시실에서 직접 내려받아 올려 주세요.');
+  /* 받는 내용이 PDF인지 앞 글자(%PDF)로 확인한다(회사마다 content-type을 html로 잘못 보내는 곳이 있음) */
+  const rd = r.body.getReader();
+  let first = new Uint8Array(0);
+  while (first.length < 8) { const c = await rd.read(); if (c.done) break; const m = new Uint8Array(first.length + c.value.length); m.set(first); m.set(c.value, first.length); first = m; }
+  const head = String.fromCharCode(...first.slice(0, 1024));
+  if (head.indexOf('%PDF') < 0) { try { rd.cancel(); } catch (e) { } return deny(502, '보험사 공시실이 PDF 대신 안내 화면을 보냈습니다(자동 접속 차단일 수 있음). 공시실에서 직접 내려받아 올려 주세요.'); }
+  const pdf = new ReadableStream({ start(ctl) { ctl.enqueue(first); }, async pull(ctl) { const c = await rd.read(); if (c.done) ctl.close(); else ctl.enqueue(c.value); }, cancel() { try { rd.cancel(); } catch (e) { } } });
   const o = new Headers();
   for (const k in cors) o.set(k, cors[k]);
   o.set('content-type', 'application/pdf');
   if (len) o.set('content-length', String(len));
   o.set('cache-control', 'private, max-age=3600');
   o.set('x-content-type-options', 'nosniff');
-  return new Response(r.body, { status: 200, headers: o });
+  return new Response(pdf, { status: 200, headers: o });
 }
 
 const enc = new TextEncoder();
@@ -220,7 +225,7 @@ export default {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 7, yk: true,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 7, yk: 2,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
