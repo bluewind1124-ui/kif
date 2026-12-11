@@ -6,6 +6,7 @@
    - 글자 없는 쪽(표·별표 그림, 스캔)은 문자 인식(KIFAI.ocrPages)으로 읽을 수 있게 하고, 읽기 전까지 화면에 계속 알린다.
    window.KIFPOL = { html(), bind(root), card() }
    v1.1 (2026-11-09): 보고서 표가 화면 오른쪽으로 잘리던 문제 수정(PC 줄바꿈 · 폰 카드 모양)
+   v1.3 (2026-12-11): 실제 시험대로 자동/직접 구분, 직접 받기도 한 번에 PDF 열기(POST는 숨은 양식)
    v1.2 (2026-12-09): 「공시실에서 약관 찾기」 — 보험구분·보험사·상품명으로 찾아 보험약관·사업방법서·상품요약서 PDF를 바로 붙임
      (목록 = kif-data files/yakgwan/*.json, PC 수집기로 공시실에서 모음 · PDF = 계정 서버 /yk 중계, 막히면 공시실 직접 열기) */
 (function(){
@@ -670,7 +671,7 @@ function ykAuto(x){return !!x&&x.ok!==false&&x.dl!=='direct';}
 function ykLegend(){var L=ykCos();if(!L.length)return '';var A=L.filter(ykAuto),D=L.filter(function(x){return !ykAuto(x);});
   return '<details class="yk-lg"'+(D.length?' open':'')+'><summary>회사별 받는 방법 · <b class="ok">⚡ 자동 '+A.length+'곳</b> · <b class="dr">📥 직접 '+D.length+'곳</b></summary>'+
     '<div class="yk-lgb"><div><b class="ok">⚡ 자동으로 받기</b> <span class="note">목록에서 「붙이기」를 누르면 바로 들어갑니다</span><div class="yk-cos">'+(A.length?A.map(function(x){return '<button type="button" class="yk-co ok" data-yk="pick" data-c="'+esc(x.code)+'">'+esc(x.co)+'</button>';}).join(''):'<span class="note">없음</span>')+'</div></div>'+
-    '<div><b class="dr">📥 직접 내려받기</b> <span class="note">공시실이 자동 접속을 막는 회사 — 눌러서 공시실을 열고 PDF를 받아 아래 칸에 끌어다 놓으세요</span><div class="yk-cos">'+(D.length?D.map(function(x){return '<a class="yk-co dr" target="_blank" rel="noopener" href="'+esc(x.src||'#')+'" title="'+esc(x.why||'')+'">'+esc(x.co)+' 공시실 ↗</a>';}).join(''):'<span class="note">없음</span>')+'</div></div></div></details>';}
+    '<div><b class="dr">📥 직접 내려받기</b> <span class="note">보험사가 자동 중계를 막는 회사 — 목록이 있으면 「📥 받기」로 PDF를 바로 열고, 없으면 이름을 눌러 공시실을 엽니다</span><div class="yk-cos">'+(D.length?D.map(function(x){if(x.ok!==false)return '<button type="button" class="yk-co dr" data-yk="pick" data-c="'+esc(x.code)+'">'+esc(x.co)+' (목록 있음)</button>';return '<a class="yk-co dr" target="_blank" rel="noopener" href="'+esc(x.src||'#')+'" title="'+esc(x.why||'')+'">'+esc(x.co)+' 공시실 ↗</a>';}).join(''):'<span class="note">없음</span>')+'</div></div></div></details>';}
 function ykCos(){return (YK.idx||[]).filter(function(x){return x.kind===YK.kind;});}
 function ykCo(code){return (YK.idx||[]).filter(function(x){return x.code===code;})[0]||null;}
 function ykNorm(t){return String(t||'').replace(/[\s()\[\]{}（）·ㆍ,_\-]/g,'').toLowerCase();}
@@ -690,7 +691,7 @@ function ykRowsHtml(){
   return head+'<div class="pol-tw"><table class="pol-t yk-t"><thead><tr><th>상품명</th><th>판매기간</th>'+YKF.map(function(f){return '<th>'+f[1]+'</th>';}).join('')+'</tr></thead><tbody>'+
     V.map(function(it){var i=YK.rows.indexOf(it);return '<tr><td class="n">'+esc(it.n)+(it.c?' <span class="ed">· '+esc(it.c)+'</span>':'')+'</td><td class="d">'+esc(it.s||'')+' ~ '+(it.e?esc(it.e):ykOn(it)?'<b>판매중</b>':'판매중지')+'</td>'+
       YKF.map(function(f){var x=ykU(it[f[0]]);if(!x)return '<td class="f" data-h="'+f[1]+'"><span class="ed">없음</span></td>';var k=i+':'+f[0],bz=YK.busy[k];
-        if(co&&co.dl==='direct')return '<td class="f" data-h="'+f[1]+'"><a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc((x.post||x.session)?(co.src||'#'):x.u)+'">📥 받기↗</a></td>';
+        if(co&&co.dl==='direct')return '<td class="f" data-h="'+f[1]+'"><button type="button" class="btn sm ghost" data-yk="open" data-i="'+i+'" data-f="'+f[0]+'">📥 받기↗</button></td>';
         return '<td class="f" data-h="'+f[1]+'"><button type="button" class="btn sm'+(f[0]==='y'?' gold':'')+'" data-yk="att" data-i="'+i+'" data-f="'+f[0]+'"'+(bz?' disabled':'')+'>'+(bz==='ok'?'✓ 붙임':bz?'받는 중…':'붙이기')+'</button>'+
           (x.post||x.session?'':'<a class="o" target="_blank" rel="noopener" href="'+esc(x.u)+'" title="공시실 원본 열기">원본↗</a>')+'</td>';}).join('')+'</tr>';}).join('')+
     '</tbody></table></div>'+(L.length>V.length?'<div class="pol-qr"><span class="note">'+V.length+' / '+L.length+'건 표시</span><button type="button" class="btn sm ghost" data-yk="more">더 보기</button></div>':'');
@@ -706,7 +707,7 @@ function ykHtml(){
       '<label class="q">상품명 · 2자 이상<input type="search" id="ykQ" value="'+esc(YK.q)+'" placeholder="검색할 상품명을 넣으세요 (예: 암보험, 프로미라이프)" autocomplete="off"></label>'+
       '<button type="button" class="btn gold go" data-yk="go">🔍 조회하기</button></div>'+
       (co&&co.ok===false?'<p class="yk-off">⚠ <b>'+esc(co.co)+'</b>: 공시실이 자동 접속을 막아 목록을 모으지 못했습니다'+(co.why?'('+esc(co.why)+')':'')+'. <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 열기 ↗</a> 에서 받아 아래 칸에 끌어다 놓아 주세요.</p>':'')+
-      (co&&co.ok!==false&&co.dl==='direct'?'<p class="yk-off">📥 <b>'+esc(co.co)+'</b>: 목록은 찾을 수 있지만 PDF는 공시실이 자동으로 내주지 않습니다. 「📥 받기↗」를 눌러 공시실에서 받은 뒤 아래 칸에 끌어다 놓아 주세요.</p>':'')+
+      (co&&co.ok!==false&&co.dl==='direct'?'<p class="yk-off">📥 <b>'+esc(co.co)+'</b>: 목록은 여기서 찾되, 이 회사 공시실이 자동 중계를 막아 PDF는 직접 받습니다. 「📥 받기↗」를 누르면 새 창에 PDF가 열리니 저장한 뒤 아래 칸에 끌어다 놓아 주세요.</p>':'')+
       '<div class="yk-msg" id="ykMsg" role="status">'+YK.msg+'</div>'+ykLegend()+'<div id="ykRows">'+ykRowsHtml()+'</div>';}
   return '<div class="yk" id="yk"><h4>🔎 공시실에서 약관 찾기</h4><span class="note">보험사 공시실의 <b>보험약관 · 사업방법서 · 상품요약서</b>를 찾아 「붙이기」를 누르면 바로 아래 약관 목록에 들어갑니다'+(okN?' · 자동 받기 '+okN+'개 회사':'')+'</span>'+body+'</div>';
 }
@@ -731,7 +732,7 @@ async function ykAttach(root,i,f){
   var lb=(YKF.filter(function(z){return z[0]===f;})[0]||['',''])[1],name=ykFile(co?co.co:'',it,lb),k=i+':'+f;
   if(S.docs.some(function(d){return d.name===name;})){ykMsg(root,'「'+esc(name)+'」은 이미 붙였습니다.');return;}
   var D=window.KIFD,tk=D&&D.tok&&D.tok();
-  var open='<a target="_blank" rel="noopener" href="'+esc((x.post||x.session)?(co&&co.src||'#'):x.u)+'">공시실에서 직접 받기 ↗</a> 후 아래 칸에 끌어다 놓아 주세요.';
+  var open='<button type="button" class="btn sm ghost" data-yk="open" data-i="'+i+'" data-f="'+f+'">📥 공시실에서 직접 받기↗</button> 후 아래 칸에 끌어다 놓아 주세요.';
   if(!D||!tk){ykMsg(root,'로그인이 필요합니다. 다시 로그인하거나 '+open);return;}
   if(x.session){ykMsg(root,'이 회사 공시실은 자동으로 받을 수 없습니다. '+open);return;}
   if(/\.html?(\?|#|$)/i.test(x.u)){window.open(x.u,'_blank','noopener');ykMsg(root,'이 상품은 공시실 안내 창 안에 PDF가 있습니다. 새 창에서 PDF를 받아 아래 칸에 끌어다 놓아 주세요.');return;}
@@ -748,10 +749,20 @@ async function ykAttach(root,i,f){
     else{YK.busy[k]=0;ykRows(root);ykMsg(root,'⚠ 받았지만 읽지 못했습니다: '+esc(S.msg||''));}
   }catch(e){delete YK.busy[k];ykRows(root);ykMsg(root,'⚠ '+esc((e&&e.message)||e)+' — '+open);}
 }
+/* 직접 받기: FC 브라우저가 공시실에서 바로 받는다(GET은 새 창, POST는 숨은 양식을 새 창으로 보냄) */
+function ykOpen(x,co){
+  if(!x)return;if(x.session||!x.u){window.open((co&&co.src)||'#','_blank','noopener');return;}
+  if(!x.post){window.open(x.u,'_blank','noopener');return;}
+  var f=document.createElement('form');f.method='post';f.action=x.u;f.target='_blank';f.style.display='none';
+  var P=typeof x.post==='string'?Array.from(new URLSearchParams(x.post)):Object.keys(x.post).map(function(k){return [k,x.post[k]];});
+  P.forEach(function(kv){var i=document.createElement('input');i.type='hidden';i.name=kv[0];i.value=kv[1];f.appendChild(i);});
+  document.body.appendChild(f);f.submit();setTimeout(function(){f.remove();},1000);
+}
 function ykBind(root){
   ykLoadIdx(root);
   root.addEventListener('click',function(e){var b=e.target.closest('[data-yk]');if(!b||!root.contains(b))return;var k=b.dataset.yk;
     if(k==='go')ykSearch(root);else if(k==='att')ykAttach(root,+b.dataset.i,b.dataset.f);
+    else if(k==='open'){var it0=YK.rows&&YK.rows[+b.dataset.i];ykOpen(it0&&ykU(it0[b.dataset.f]),ykCo(YK.co));ykMsg(root,'새 창에 공시실 PDF가 열립니다(또는 내려받아집니다). 저장한 PDF를 아래 칸에 끌어다 놓아 주세요.');}
     else if(k==='pick'){YK.co=b.dataset.c;YK.rows=null;YK.msg='';var ep=root.querySelector('#yk');if(ep)ep.outerHTML=ykHtml();var qq=root.querySelector('#ykQ');if(qq)qq.focus();}
     else if(k==='more'){YK.shown+=YK.per*2;ykRows(root);}else if(k==='reload'){YK.err='';YK.idx=null;var el=root.querySelector('#yk');if(el)el.outerHTML=ykHtml();ykLoadIdx(root);}});
   root.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.yk)return;var k=t.dataset.yk;
