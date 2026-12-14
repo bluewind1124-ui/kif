@@ -12,8 +12,8 @@ var AIP={
   paste:{name:'복사·붙여넣기',key:false,help:'평소 쓰는 ChatGPT·Gemini·Claude 사이트에 질문을 붙여넣어 읽힙니다. 무료 계정도 됩니다.'},
   claudeapp:{name:'Claude (Claude 화면)',key:false,help:'Claude에 로그인해서 포털을 연 경우 키 없이 씁니다.'},
   claude:{name:'Claude API',key:true,model:'claude-opus-5-5',url:'https://console.anthropic.com/settings/keys',help:'Anthropic 콘솔에서 만든 내 API 키'},
-  openai:{name:'ChatGPT (OpenAI)',key:true,model:'gpt-4.1',url:'https://platform.openai.com/api-keys',help:'OpenAI 플랫폼에서 만든 내 API 키'},
-  gemini:{name:'Gemini (Google)',key:true,model:'gemini-2.5-flash',url:'https://aistudio.google.com/apikey',help:'Google AI Studio에서 만든 내 API 키'}
+  openai:{name:'ChatGPT (OpenAI)',key:true,model:'gpt-6.2-sol',url:'https://platform.openai.com/api-keys',help:'OpenAI 플랫폼에서 만든 내 API 키'},
+  gemini:{name:'Gemini (Google)',key:true,model:'gemini-3.8-flash',url:'https://aistudio.google.com/apikey',help:'Google AI Studio에서 만든 내 API 키'}
 };
 var PASTE_SITES=[['chatgpt','ChatGPT','https://chatgpt.com/'],['gemini','Gemini','https://gemini.google.com/app'],['claude','Claude','https://claude.ai/new']];
 var AI_PROXY='',AI_FOR='all',AI_MODELS={},subs=[];
@@ -42,7 +42,9 @@ function cfg(){
   if(!p||!AIP[p]||(p==='claudeapp'&&!claudeHost())||(p==='company'&&!companyOk()))p=claudeHost()?'claudeapp':(companyOk()?'company':'paste');
   return {mode:c.mode||'ai',prov:p,keys:Object.assign({},c.keys||{}),models:c.models||{},code:c.code||'',site:c.site||'chatgpt'};
 }
-function model(c,p){return String(c.models[p]||AI_MODELS[p]||AIP[p].model||'').trim();}
+/* v10.1: 끝났거나 끝나 가는 옛 모델(gpt-4.1·gpt-4o·gemini-2.5 이하)이 저장돼 있으면 새 기본 모델로 바꿔 쓴다 */
+function oldModel(m){return /^(gpt-4|gpt-3|gemini-(1|2)\.)/i.test(String(m||'').trim());}
+function model(c,p){var m=[c.models[p],AI_MODELS[p]].filter(function(x){return x&&String(x).trim()&&!oldModel(x);})[0];return String(m||AIP[p].model||'').trim();}
 /* 예전 고급형에 따로 넣어 둔 Claude 키를 공통 설정으로 옮긴다 */
 function migrateClaudeKey(k){k=String(k||'').trim();if(!k)return;var c=raw();c.keys=c.keys||{};if(!c.keys.claude){c.keys.claude=k;saveRaw(c);}}
 function statusHTML(){
@@ -372,7 +374,7 @@ async function apiCall(p,key,mdl,prompt,imgs){
       r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body)});
     }else if(p==='openai'){
       r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+key},
-        body:JSON.stringify({model:mdl,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:prompt}].concat(imgs.map(function(i){return {type:'image_url',image_url:{url:'data:'+i.mime+';base64,'+i.data}};}))}]})});
+        body:JSON.stringify({model:mdl,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:prompt}].concat(imgs.map(function(i){return {type:'image_url',image_url:{url:'data:'+i.mime+';base64,'+i.data,detail:'high'}};}))}]})});
     }else{
       r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mdl)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
         body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}].concat(imgs.map(function(i){return {inline_data:{mime_type:i.mime,data:i.data}};}))}],generationConfig:{responseMimeType:'application/json'}})});

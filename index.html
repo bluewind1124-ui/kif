@@ -2302,7 +2302,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       inp('mProxy','회사 AI 서버 주소',SITE&&SITE.aiProxy,'https://fc-ai.○○○.workers.dev')+'<label class="f">쓸 수 있는 사람<select class="in" id="mProxyFor"><option value="admin"'+((SITE&&SITE.aiProxyFor)==='admin'?' selected':'')+'>관리자만 (관리자는 등록 없이 바로 연결, FC는 각자 「내 AI 등록」)</option><option value="all"'+((SITE&&SITE.aiProxyFor)!=='admin'?' selected':'')+'>모든 FC</option></select></label><p class="note">비워 두면 FC는 복사·붙여넣기 방식으로 씁니다. 회사 API 키는 이 주소의 서버에만 넣고, 여기에는 넣지 마세요. 「관리자만」은 서버에도 ALLOW=admin을 넣어야 실제로 막힙니다.</p></div>'+
       '<div class="panel"><h3>AI 보장분석 규칙 <span class="note">모든 FC의 AI(ChatGPT·Claude·Gemini·회사 AI)에 똑같이 보내는 규칙입니다</span></h3><textarea class="in" id="mRules" rows="9">'+esc((window.AIMOD&&AIMOD.getRules)?AIMOD.getRules():'')+'</textarea><p class="note">유리·불리 기준, 문장 표현, 금지 표현을 여기서 바꾸면 사이트에 반영한 뒤부터 모든 FC의 분석에 적용됩니다. 숫자와 출력물 모양은 포털이 정합니다.</p><details open><summary><b>프로그램 고정 운영 규칙</b> <span class="note">위 글을 바꿔도 항상 적용됩니다. 「자동」 표시는 AI 답과 상관없이 프로그램이 직접 지킵니다.</span></summary>'+((window.AIMOD&&AIMOD.progRules)?AIMOD.progRules():'')+'</details></div>'+
       '<div class="panel"><h3>AI 기본 모델 <span class="note">개인 API 키를 쓰는 FC용 기본값입니다. 새 모델이 나오면 이름만 바꾸세요.</span></h3><div class="fgrid">'+
-      inp('mClaude','Claude API',md.claude,'claude-opus-5-5')+inp('mOpenai','ChatGPT',md.openai,'gpt-4.1')+inp('mGemini','Gemini',md.gemini,'gemini-2.5-flash')+'</div>'+
+      inp('mClaude','Claude API',md.claude,'claude-opus-5-5')+inp('mOpenai','ChatGPT',md.openai,'gpt-6.2-sol')+inp('mGemini','Gemini',md.gemini,'gemini-3.8-flash')+'</div>'+
       '<label class="row"><input type="checkbox" id="cOpts"> 이 기기의 <b>분석 옵션</b>(AI보장분석 기본형 › 옵션 관리)을 모든 FC에게 배포</label></div>'+
       '<div class="panel"><h3>보장분석 샘플 <span class="pill new">모든 FC 공용</span></h3>'+
       '<p class="note">보장분석 샘플은 <b>한 화면</b>(아래 「보장분석 샘플 올리기 열기」)에서 두 가지를 함께 관리합니다. 파일을 고른 뒤 「저장」을 누르면 모든 FC에게 올라갑니다(1~2분 뒤 반영).</p>'+
@@ -4847,8 +4847,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     paste:{name:'복사·붙여넣기',key:false,help:'평소 쓰는 ChatGPT·Gemini·Claude 사이트에 붙여넣어 읽힙니다. 무료 계정도 됩니다.'},
     claudeapp:{name:'Claude (Claude 화면)',key:false,help:'Claude에 로그인해서 포털을 연 경우 키 없이 씁니다.'},
     claude:{name:'Claude API',key:true,model:'claude-opus-5-5',url:'https://console.anthropic.com/settings/keys',help:'Anthropic 콘솔에서 만든 API 키'},
-    openai:{name:'ChatGPT (OpenAI)',key:true,model:'gpt-4.1',url:'https://platform.openai.com/api-keys',help:'OpenAI 플랫폼에서 만든 API 키'},
-    gemini:{name:'Gemini (Google)',key:true,model:'gemini-2.5-flash',url:'https://aistudio.google.com/apikey',help:'Google AI Studio에서 만든 API 키'}
+    openai:{name:'ChatGPT (OpenAI)',key:true,model:'gpt-6.2-sol',url:'https://platform.openai.com/api-keys',help:'OpenAI 플랫폼에서 만든 API 키'},
+    gemini:{name:'Gemini (Google)',key:true,model:'gemini-3.8-flash',url:'https://aistudio.google.com/apikey',help:'Google AI Studio에서 만든 API 키'}
   };
   var AI_ADMIN_MODELS={};
   var KEY_AI='fc_ai_cfg';
@@ -4858,7 +4858,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function aiCfg(){if(window.KIFAI&&KIFAI.cfg)return KIFAI.cfg();/* 홈·고급형과 같은 판단(관리자 기본 연결 포함)을 쓴다 */
     var c=load(KEY_AI,null)||{},p=c.prov;if(!p||!AIP[p]||(p==='claudeapp'&&!HAS_AI))p=defProv();
     return {mode:c.mode||'ai',prov:p,keys:c.keys||{},models:c.models||{},code:c.code||'',site:c.site||'chatgpt'};}
-  function aiModel(c,p){return (c.models[p]||AI_ADMIN_MODELS[p]||AIP[p].model||'').trim();}
+  /* v10.1: 끝났거나 끝나 가는 옛 모델(gpt-4.1·gpt-4o·gemini-2.5 이하)이 저장돼 있으면 새 기본 모델로 바꿔 쓴다 */
+  function oldModel(m){return /^(gpt-4|gpt-3|gemini-(1|2)\.)/i.test(String(m||'').trim());}
+  function aiModel(c,p){var m=[c.models[p],AI_ADMIN_MODELS[p]].filter(function(x){return x&&String(x).trim()&&!oldModel(x);})[0];return String(m||AIP[p].model||'').trim();}
   function blobB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var u=String(r.result),i=u.indexOf(',');res({mime:b.type||'image/png',data:u.slice(i+1)});};r.onerror=rej;r.readAsDataURL(b);});}
   function pickJson(t){t=String(t||'');var mk=t.match(/<<KIF-RESULT[^>]*>>([\s\S]*?)<<END>>/);if(mk)t=mk[1];t=t.replace(/```(json)?/g,'');var i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<i)throw {code:'bad_json'};try{return JSON.parse(t.slice(i,j+1));}catch(e){throw {code:'bad_json'};}}
   async function apiCall(p,key,model,prompt,imgs){
@@ -4871,7 +4873,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body)});
       }else if(p==='openai'){
         r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+key},
-          body:JSON.stringify({model:model,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:prompt}].concat(imgs.map(function(i){return {type:'image_url',image_url:{url:'data:'+i.mime+';base64,'+i.data}};}))}]})});
+          body:JSON.stringify({model:model,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:prompt}].concat(imgs.map(function(i){return {type:'image_url',image_url:{url:'data:'+i.mime+';base64,'+i.data,detail:'high'}};}))}]})});
       }else{
         r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
           body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}].concat(imgs.map(function(i){return {inline_data:{mime_type:i.mime,data:i.data}};}))}],generationConfig:{responseMimeType:'application/json'}})});
