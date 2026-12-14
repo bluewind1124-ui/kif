@@ -15,7 +15,7 @@
  *   ALLOW            (Text, 선택)    admin = 관리자만 · all = 로그인한 모든 사람 (기본 all, AUTH_SECRET이 있을 때만 의미)
  *   ALLOWED_ORIGINS  (Text, 선택)    쉼표로 구분. 기본: 회사 포털 주소
  */
-const DEFAULT_MODEL = { claude: 'claude-opus-5-5', openai: 'gpt-4.1', gemini: 'gemini-2.5-flash' };
+const DEFAULT_MODEL = { claude: 'claude-opus-5-5', openai: 'gpt-6.2-sol', gemini: 'gemini-3.8-flash' };
 const DEFAULT_ORIGINS = 'https://bluewind1124-ui.github.io';
 const MAX_PROMPT = 400000;      // 글자 수
 const MAX_IMAGES = 12;
@@ -112,7 +112,7 @@ function callAI(provider, key, model, prompt, images) {
     return fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({ model, response_format: { type: 'json_object' },
-        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }].concat(images.map(i => ({ type: 'image_url', image_url: { url: 'data:' + i.mime + ';base64,' + i.data } }))) }] }),
+        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }].concat(images.map(i => ({ type: 'image_url', image_url: { url: 'data:' + i.mime + ';base64,' + i.data, detail: 'high' } }))) }] }),
     });
   }
   return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {

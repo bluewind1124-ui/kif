@@ -1,8 +1,18 @@
 {
-  "version": "v10.9.1",
+  "version": "v10.2",
   "updated": "2026-12-14",
-  "build": "2026-12-14.11",
+  "build": "2026-12-14.3",
   "history": [
+    {
+      "version": "v10.2",
+      "date": "2026-12-14",
+      "text": "AI 모델 고르기(v10.2, 사용자 요청): 보장분석에 맞춘 AI별 추천 모델을 기본값으로 — Claude claude-opus-5-5, ChatGPT gpt-6.2-sol, Gemini gemini-3.8-flash(무료 키 가능). 「내 AI 등록」·「AI 연결 설정」의 모델 칸을 목록으로 바꿔 FC가 직접 고를 수 있음(AI마다 추천·더 정확·더 저렴 3가지 + 직접 입력). 비워 두면 추천 모델."
+    },
+    {
+      "version": "v10.1",
+      "date": "2026-12-14",
+      "text": "ChatGPT·Gemini 기본 모델 교체(v10.1, 모든 FC 자동): ChatGPT 기본 모델을 gpt-4.1(OpenAI가 2027-01-14 종료 예정으로 지정) → gpt-6.2-sol, Gemini 기본 모델을 gemini-2.5-flash(새 사용자에게는 막힌 옛 모델) → gemini-3.8-flash(무료 등급 있음)로 바꿈. FC나 관리자가 옛 모델 이름(gpt-4·gemini-2.x 이하)을 저장해 두었어도 새 기본 모델로 자동으로 씀. ChatGPT에 보내는 그림(스캔 PDF·사진)은 고해상도(detail high)로 보내 작은 글자·표를 더 정확히 읽게 함."
+    },
     {
       "version": "v10.9.1",
       "date": "2026-12-14",

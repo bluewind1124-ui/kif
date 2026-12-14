@@ -12,8 +12,8 @@ var AIP={
   paste:{name:'복사·붙여넣기',key:false,help:'평소 쓰는 ChatGPT·Gemini·Claude 사이트에 질문을 붙여넣어 읽힙니다. 무료 계정도 됩니다.'},
   claudeapp:{name:'Claude (Claude 화면)',key:false,help:'Claude에 로그인해서 포털을 연 경우 키 없이 씁니다.'},
   claude:{name:'Claude API',key:true,model:'claude-opus-5-5',url:'https://console.anthropic.com/settings/keys',help:'Anthropic 콘솔에서 만든 내 API 키'},
-  openai:{name:'ChatGPT (OpenAI)',key:true,model:'gpt-4.1',url:'https://platform.openai.com/api-keys',help:'OpenAI 플랫폼에서 만든 내 API 키'},
-  gemini:{name:'Gemini (Google)',key:true,model:'gemini-2.5-flash',url:'https://aistudio.google.com/apikey',help:'Google AI Studio에서 만든 내 API 키'}
+  openai:{name:'ChatGPT (OpenAI)',key:true,model:'gpt-6.2-sol',url:'https://platform.openai.com/api-keys',help:'OpenAI 플랫폼에서 만든 내 API 키'},
+  gemini:{name:'Gemini (Google)',key:true,model:'gemini-3.8-flash',url:'https://aistudio.google.com/apikey',help:'Google AI Studio에서 만든 내 API 키'}
 };
 var PASTE_SITES=[['chatgpt','ChatGPT','https://chatgpt.com/'],['gemini','Gemini','https://gemini.google.com/app'],['claude','Claude','https://claude.ai/new']];
 var AI_PROXY='',AI_FOR='all',AI_MODELS={},subs=[];
@@ -42,7 +42,22 @@ function cfg(){
   if(!p||!AIP[p]||(p==='claudeapp'&&!claudeHost())||(p==='company'&&!companyOk()))p=claudeHost()?'claudeapp':(companyOk()?'company':'paste');
   return {mode:c.mode||'ai',prov:p,keys:Object.assign({},c.keys||{}),models:c.models||{},code:c.code||'',site:c.site||'chatgpt'};
 }
-function model(c,p){return String(c.models[p]||AI_MODELS[p]||AIP[p].model||'').trim();}
+/* v10.2 (2026-12-14 사용자 요청): 보장분석에 맞춘 AI별 추천 모델(기본값)과 고를 수 있는 모델 목록.
+   기본값 = 첫 줄(추천). FC는 「내 AI 등록」·「AI 연결 설정」에서 목록으로 바꾸거나 직접 입력할 수 있다. */
+var MODEL_OPTS={
+  claude:[['claude-opus-5-5','추천 · 표·숫자를 가장 정확하게 읽음'],['claude-sonnet-5-5','빠르고 저렴 · 정확도 조금 낮음'],['claude-haiku-5-5','가장 빠르고 저렴 · 간단한 자료만']],
+  openai:[['gpt-6.2-sol','추천 · 정확도와 비용의 균형'],['gpt-6.3-astra','가장 정확 · 비용 약 4배'],['gpt-6-luna','가장 저렴 · 간단한 자료만']],
+  gemini:[['gemini-3.8-flash','추천 · 무료 키로도 사용 가능'],['gemini-3.1-pro-preview','더 정확 · 결제한 키만 사용 가능'],['gemini-3.5-flash-lite','가장 빠르고 저렴 · 간단한 자료만']]};
+function mdlSelect(p,cur,inputId,cls){var L=MODEL_OPTS[p];if(!L)return '';cur=String(cur||'').trim();if(oldModel(cur))cur='';var known=!cur||L.some(function(o){return o[0]===cur;});
+  return '<select class="'+(cls||'')+'" data-mdlfor="'+inputId+'" aria-label="모델 고르기" style="width:100%;margin:4px 0">'+
+    '<option value=""'+(!cur?' selected':'')+'>기본값 (보장분석 추천: '+L[0][0]+')</option>'+
+    L.map(function(o){return '<option value="'+o[0]+'"'+(cur===o[0]?' selected':'')+'>'+o[0]+' — '+o[1]+'</option>';}).join('')+
+    '<option value="__custom"'+(!known?' selected':'')+'>직접 입력…</option></select>';}
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.mdlfor)return;var i=document.getElementById(t.dataset.mdlfor);if(!i)return;
+  if(t.value==='__custom'){i.hidden=false;i.focus();}else{i.value=t.value;i.hidden=true;}},true);
+/* v10.1: 끝났거나 끝나 가는 옛 모델(gpt-4.1·gpt-4o·gemini-2.5 이하)이 저장돼 있으면 새 기본 모델로 바꿔 쓴다 */
+function oldModel(m){return /^(gpt-4|gpt-3|gemini-(1|2)\.)/i.test(String(m||'').trim());}
+function model(c,p){var m=[c.models[p],AI_MODELS[p]].filter(function(x){return x&&String(x).trim()&&!oldModel(x);})[0];return String(m||AIP[p].model||'').trim();}
 /* 예전 고급형에 따로 넣어 둔 Claude 키를 공통 설정으로 옮긴다 */
 function migrateClaudeKey(k){k=String(k||'').trim();if(!k)return;var c=raw();c.keys=c.keys||{};if(!c.keys.claude){c.keys.claude=k;saveRaw(c);}}
 function statusHTML(){
@@ -165,7 +180,7 @@ function render(){
     h='<h2>3. 키 붙여넣고 확인</h2><p class="kai-note">복사한 키를 아래 칸에 붙여넣으세요(Ctrl+V, 휴대폰은 길게 눌러 붙여넣기). <b>확인</b>을 누르면 연결이 되는지 시험한 뒤 저장합니다.</p>'+
       '<label class="kai-f">'+esc(AIP[p].name)+' API 키<div class="kai-krow"><input type="password" id="kaiKey" autocomplete="off" spellcheck="false" value="'+esc(k)+'" placeholder="'+G3.preTxt+'… 로 시작하는 키"><button type="button" class="kai-btn" data-kai="clip">붙여넣기</button><button type="button" class="kai-btn g" data-kai="eye" aria-label="키 보기">👁</button></div></label>'+
       '<p class="kai-note" id="kaiFmt"></p>'+
-      '<details class="kai-adv"><summary class="kai-note">고급: 모델 바꾸기 (보통은 그대로 두세요)</summary><label class="kai-f">모델 <span class="kai-note">비워 두면 기본값</span><input type="text" id="kaiModel" value="'+esc(c.models[p]||'')+'" placeholder="'+esc(AI_MODELS[p]||AIP[p].model)+'"></label></details>'+
+      '<details class="kai-adv"><summary class="kai-note">모델 고르기 (기본값 = 보장분석 추천 모델, 보통은 그대로 두세요)</summary><label class="kai-f">모델 '+mdlSelect(p,c.models[p],'kaiModel')+'<input type="text" id="kaiModel" value="'+esc(oldModel(c.models[p])?'':(c.models[p]||''))+'" placeholder="모델 이름 직접 입력 (예: '+esc(AIP[p].model)+')"'+((function(L,v){return !v||oldModel(v)||L.some(function(o){return o[0]===v;});})(MODEL_OPTS[p]||[],String(c.models[p]||'').trim())?' hidden':'')+'></label></details>'+
       '<p class="kai-note">키는 이 기기 브라우저에만 저장되고, AI를 부를 때 '+G3.site.replace(/ .*/,'')+' 쪽으로만 보내집니다.</p>'+
       '<div class="kai-row"><button type="button" class="kai-btn" data-kai="prev">이전</button><button type="button" class="kai-btn p" data-kai="check">확인</button><span class="kai-note" id="kaiMsg" role="status"></span></div>'+
       (c.keys[p]?'<div class="kai-row"><button type="button" class="kai-btn g d" data-kai="del">이 기기에서 키 지우기</button></div>':'');
@@ -372,7 +387,7 @@ async function apiCall(p,key,mdl,prompt,imgs){
       r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:hd,body:JSON.stringify(body)});
     }else if(p==='openai'){
       r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+key},
-        body:JSON.stringify({model:mdl,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:prompt}].concat(imgs.map(function(i){return {type:'image_url',image_url:{url:'data:'+i.mime+';base64,'+i.data}};}))}]})});
+        body:JSON.stringify({model:mdl,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:prompt}].concat(imgs.map(function(i){return {type:'image_url',image_url:{url:'data:'+i.mime+';base64,'+i.data,detail:'high'}};}))}]})});
     }else{
       r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mdl)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
         body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}].concat(imgs.map(function(i){return {inline_data:{mime_type:i.mime,data:i.data}};}))}],generationConfig:{responseMimeType:'application/json'}})});
@@ -635,5 +650,5 @@ function fdBox(){
 var folder={name:FD_NAME,ok:fdOk,get:fdGet,label:fdLabel,pick:fdPick,write:fdWrite,clear:fdClear,perm:fdPerm,err:fdErr};
 if(document.readyState!=='loading')addCss();else document.addEventListener('DOMContentLoaded',addCss);
 window.addEventListener('storage',function(e){if(e.key===AIK)fire();});
-window.KIFAI={scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
+window.KIFAI={mdlSelect:mdlSelect,MODEL_OPTS:MODEL_OPTS,oldModel:oldModel,scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
 })();
