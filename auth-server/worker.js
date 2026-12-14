@@ -31,6 +31,10 @@
  *   보험사 공시실에서 대신 받아 포털에 넘겨 준다(브라우저는 다른 사이트 파일을 직접 못 읽음).
  *   로그인한 사람만, 보험사 주소(YK_HOSTS)만, PDF만, 40MB까지. 받은 파일은 저장하지 않는다.
  *
+ * AI보장분석 사용 기록 v8 (2026-12-14): 포털이 FC가 보장분석 자료를 읽힐 때마다 「누가·언제·어떤 AI·모델·자료 몇 건 성공/실패·
+ *   오류 종류」만 보내면(op 'ailog') 하루 단위로 남기고, 관리자가 「사용 기록」 화면에서 본다(op 'ailogs').
+ *   고객 이름·생년월일·계약 내용·파일 이름·API 키는 받지도 남기지도 않는다. 40일 지나면 저절로 지워진다.
+ *   저장: KV 키 'al:<한국 날짜>:<시각>:<임의값>'마다 한 건, 내용은 키의 메타데이터(1KB 이하)에 넣어 목록 한 번으로 읽는다.
  * 자료 내주기 (v2, 2026-11-13): GET /d/<경로>?t=<로그인 증표>
  *   로그인 증표가 맞을 때만 비공개 저장소에서 파일을 꺼내 준다. 로그인 안 한 사람은 401.
  *   내줄 수 있는 경로: content.json, files/, news/, refs/, classic/data/, classic/base/, classic/cmp_, uw/
@@ -201,6 +205,18 @@ async function saveUsers(env, u) { await env.ACCOUNTS.put('users', JSON.stringif
 async function loadReqs(env) { return (await env.ACCOUNTS.get('reqs', 'json')) || {}; }
 async function saveReqs(env, q) { await env.ACCOUNTS.put('reqs', JSON.stringify(q)); }
 async function dropReq(env, id) { const q = await loadReqs(env); if (q[id]) { delete q[id]; await saveReqs(env, q); } }
+/* v8: AI보장분석 사용 기록 — 개인정보 없이 숫자·종류만 */
+const kday = (t) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
+const AL_TTL = 40 * 86400;
+function cleanEv(e) {
+  e = e && typeof e === 'object' ? e : {};
+  const str = (v, n) => String(v == null ? '' : v).replace(/[^\w.:/ ()가-힣-]/g, '').slice(0, n);
+  const num = (v, mx) => { v = Math.round(Number(v) || 0); return v < 0 ? 0 : v > mx ? mx : v; };
+  const o = { k: str(e.k, 12), p: str(e.p, 10), m: str(e.m, 40), f: num(e.f, 999), ok: num(e.ok, 999), bad: num(e.bad, 999), w: num(e.w, 999),
+    n: num(e.n, 999), c: num(e.c, 9999), i: num(e.i, 9999), ms: num(e.ms, 36e5), v: str(e.v, 24), dv: str(e.dv, 6) };
+  o.e = (Array.isArray(e.e) ? e.e : []).slice(0, 6).map((x) => str(x, 16)).filter(Boolean);
+  return o;
+}
 const pub = (r) => ({ id: r.id, nm: r.nm || '', role: r.role, st: r.st, ca: r.ca || 0, la: r.la || 0, rq: r.rq || null, must: !!r.must, ex: r.ex || null, fail: r.fail || 0, lock: r.lock || 0, lf: r.lf || 0 });
 const normId = (id) => String(id || '').trim().toLowerCase();
 const okPh = (ph) => typeof ph === 'string' && ph.length >= 40 && ph.length <= 100;
@@ -225,7 +241,7 @@ export default {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 7, yk: 2,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 8, yk: 2, ailog: 1,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -319,8 +335,27 @@ export default {
       return out(200, { ok: true });
     }
 
+    if (op === 'ailog') { /* v8: AI보장분석 사용 기록 한 건 남기기(관리자 계정도 남김) */
+      const ev = cleanEv(b.ev); ev.id = me.id; ev.at = now;
+      const key = 'al:' + kday(now) + ':' + now.toString(36) + ':' + Math.random().toString(36).slice(2, 7);
+      try { await env.ACCOUNTS.put(key, '1', { metadata: ev, expirationTtl: AL_TTL }); } catch (e) { return fail(500, '기록을 남기지 못했습니다.'); }
+      return out(200, { ok: true });
+    }
+
     /* ---- 관리자 ---- */
     if (me.role !== 'admin') return fail(403, '관리자만 할 수 있습니다.');
+    if (op === 'ailogs') { /* v8: 사용 기록 보기 — 최근 days일(1~31) */
+      const days = Math.max(1, Math.min(31, parseInt(b.days, 10) || 7)), from = kday(now - (days - 1) * 86400e3);
+      const R = await loadRoster(env), logs = []; let cur, more = false;
+      for (let pg = 0; pg < 20; pg++) {
+        const r = await env.ACCOUNTS.list({ prefix: 'al:', cursor: cur, limit: 1000 });
+        r.keys.forEach((k) => { if (k.name.slice(3, 13) >= from && k.metadata) logs.push(k.metadata); });
+        if (r.list_complete) break; cur = r.cursor; if (pg === 19) more = true;
+      }
+      logs.forEach((x) => { const e = R && R.map[x.id]; const u = users[x.id]; x.nm = (e && e.nm) || (u && u.nm) || ''; x.br = e ? e.br : ''; x.bo = e ? e.bo : ''; });
+      logs.sort((a, c) => c.at - a.at);
+      return out(200, { ok: true, ver: 8, days, from, more, logs });
+    }
     if (op === 'list') {
       const R = await loadRoster(env), q = await loadReqs(env);
       /* v6: 계정이 없거나 승인 대기인 사번의 초기화 요청(이미 계정이 켜진 사번은 위 계정의 rq로 보이므로 뺌) */
