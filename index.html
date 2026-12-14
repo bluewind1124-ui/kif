@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.9">
+<meta name="kif-build" content="2026-12-14.10">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -2003,7 +2003,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var h=head('관리자','관리자 페이지','FC 계정, 공지, 메뉴 내용을 수정하고 접속 기록을 확인합니다.');
       h+='<div class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><b>메뉴별 자료 관리</b><span class="note">상품 비교 · 대표 상품 가설 · 이달의 컨셉 · 소식지 · 시상 · 공지 · 교육 자료를 하나씩 올리고, 켜고 끄고, 고치고, 지웁니다.</span><button class="btn sm" type="button" data-go="cadmin">자료 관리 열기</button></div></div>';
       h+=calcDueHtml()+claimDueHtml();
-      h+=acctHtml()+nuHtml()+sjHtml()+cqHtml()+cmsHtml();
+      h+=acctHtml()+ailogHtml()+nuHtml()+sjHtml()+cqHtml()+cmsHtml();
       return h;
     }
   };
@@ -3873,6 +3873,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return j;
   }
   function tok(){try{var t=JSON.parse(localStorage.getItem(TOK_KEY)||'null');return t&&t.exp>Date.now()?t.token:'';}catch(e){return '';}}
+  /* v10.10: AI보장분석 사용 기록 — 숫자·종류만 계정 서버로 보낸다(고객 이름·계약 내용·파일 이름·API 키는 보내지 않음). 실패해도 화면에는 아무 영향 없음 */
+  window.kifAiLog=function(ev){var u=authApi(),t=tok();if(!u||!t)return;try{fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'ailog',token:t,ev:ev}),keepalive:true}).catch(function(){});}catch(e){}};
   /* content.json을 먼저 읽어야 계정 서버 주소를 안다 */
   var siteReady=new Promise(function(res){var n=0,t=setInterval(function(){if(SITE||authApi()||++n>40){clearInterval(t);res();}},100);});
   async function accLogin(id,pw){
@@ -4066,6 +4068,47 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function acctRefresh(){var o=document.getElementById('acct');if(!o)return;var d=document.createElement('div');d.innerHTML=acctHtml();o.parentNode.replaceChild(d.firstChild,o);bindAcct();}
   async function accLoadList(){try{var j=await api({op:'list',token:tok()});ACC.list=j.users;ACC.old=!j.ver;ACC.ver=j.ver||0;ACC.reqs=j.reqs||[];ACC.roster=j.roster||null;}catch(x){ACC.list=[];var m=document.getElementById('accMsg');acctRefresh();m=document.getElementById('accMsg');if(m)m.textContent=String(x);return;}acctRefresh();}
+  /* v10.10: 관리자 「AI보장분석 사용 기록」 — FC가 보장분석 자료를 AI에게 읽힐 때마다 남는 기록(계정 서버 v8). 고객 정보는 없음 */
+  var AIL={days:1,bad:false,data:null,err:'',busy:false};
+  var AIL_E={rate_limited:'1분 한도',rate_daily:'하루 한도',no_credit:'잔액 부족',bad_key:'키 오류',bad_model:'모델 이름 오류',bad_json:'답 형식 오류',invalid_json:'답 잘림',
+    network:'연결 오류',upstream_error:'AI 회사 오류',api_error:'AI 오류',relay_down:'회사 AI 연결 끊김',empty:'담보 못 찾음',empty_doc:'빈 자료',pdf_pw:'비밀번호 PDF',
+    too_big:'파일 큼',old_office:'옛 형식 파일',unknown_fmt:'모르는 형식',img_bad:'그림 손상',images_unavailable:'그림 못 보냄',paste_cancel:'붙여넣기 취소',not_granted:'AI 허용 안 함',unavailable:'AI 못 씀',error:'기타 오류'};
+  var AIL_P={claude:'Claude',openai:'ChatGPT',gemini:'Gemini',company:'회사 AI',paste:'복사·붙여넣기',claudeapp:'Claude 화면'};
+  function ailT(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  function ailSec(ms){var s=Math.round((ms||0)/1000);return s<60?s+'초':Math.floor(s/60)+'분 '+(s%60)+'초';}
+  function ailogHtml(){
+    var h='<div class="panel form" id="ailog"><h3>AI보장분석 사용 기록 <span class="pill new">누가 · 언제 · 어떤 AI · 성공/실패</span></h3>'+
+      '<p class="note">FC가 보장분석 자료를 AI에게 읽힐 때마다 한 줄씩 남습니다. <b>고객 이름·계약 내용·파일 이름·API 키는 남기지 않습니다.</b> 기록은 40일 뒤 저절로 지워집니다.</p>';
+    if(!authApi()||me.demo){return h+'<p class="note">계정 서버에 관리자로 로그인했을 때 볼 수 있습니다.</p></div>';}
+    h+='<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><select class="in" id="ailDays" style="width:auto">'+[[1,'오늘'],[7,'최근 7일'],[31,'최근 31일']].map(function(o){return '<option value="'+o[0]+'"'+(AIL.days===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
+      '<label class="note" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="ailBad"'+(AIL.bad?' checked':'')+'> 실패·대기 있는 것만</label>'+
+      '<button class="btn" type="button" id="ailLoad"'+(AIL.busy?' disabled':'')+'>'+(AIL.busy?'불러오는 중…':(AIL.data?'새로 불러오기':'기록 불러오기'))+'</button></div>';
+    if(AIL.err)h+='<p class="note">'+(/알 수 없는 요청/.test(AIL.err)?'<span class="pill warn">계정 서버 v8 필요</span> 지금 계정 서버는 사용 기록을 받지 못합니다. 클라우드플레어 kif-auth 코드를 새 worker.js(v8)로 바꾸면 그때부터 기록이 쌓입니다.':esc(AIL.err))+'</p>';
+    if(!AIL.data)return h+'</div>';
+    var L=AIL.data.logs||[];if(AIL.bad)L=L.filter(function(x){return x.bad||x.w||(x.e&&x.e.length&&!x.ok);});
+    var all=AIL.data.logs||[],tot={n:all.length,f:0,ok:0,bad:0,w:0,c:0},by={},who={};
+    all.forEach(function(x){tot.f+=x.f||0;tot.ok+=x.ok||0;tot.bad+=x.bad||0;tot.w+=x.w||0;tot.c+=x.c||0;who[x.id]=1;
+      var k=(AIL_P[x.p]||x.p||'?')+(x.m?' · '+x.m:''),b=by[k]||(by[k]={k:k,n:0,f:0,ok:0,bad:0,w:0,c:0});b.n++;b.f+=x.f||0;b.ok+=x.ok||0;b.bad+=x.bad||0;b.w+=x.w||0;b.c+=x.c||0;});
+    var pct=function(a,b){return b?Math.round(a*100/b)+'%':'-';};
+    h+='<p class="note">'+esc(AIL.data.from||'')+'부터 · FC '+Object.keys(who).length+'명 · '+tot.n+'번 읽힘 · 자료 '+tot.f+'개 중 성공 <b>'+tot.ok+'</b> · 실패 <b>'+tot.bad+'</b> · 한도 대기 '+tot.w+' · AI 호출 '+tot.c+'번'+(AIL.data.more?' (기록이 많아 일부만 보임)':'')+'</p>';
+    var K=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return b.n-a.n;});
+    if(K.length)h+='<h4>AI · 모델별</h4><div class="tbl"><table><thead><tr><th>AI · 모델</th><th>읽힌 횟수</th><th>자료</th><th>성공</th><th>실패</th><th>한도 대기</th><th>성공률</th><th>AI 호출</th></tr></thead><tbody>'+
+      K.map(function(b){return '<tr><td>'+esc(b.k)+'</td><td>'+b.n+'</td><td>'+b.f+'</td><td>'+b.ok+'</td><td>'+(b.bad?'<b style="color:var(--warn)">'+b.bad+'</b>':0)+'</td><td>'+b.w+'</td><td>'+pct(b.ok,b.f)+'</td><td>'+b.c+'</td></tr>';}).join('')+'</tbody></table></div>';
+    h+='<h4>기록 <span class="pill">'+L.length+'건</span></h4>'+(L.length?'<div class="tbl"><table><thead><tr><th>시각</th><th>사번 · 이름</th><th>지사 · 지점</th><th>구분</th><th>AI · 모델</th><th>자료(성공/실패/대기)</th><th>계약 · 담보</th><th>AI 호출</th><th>걸린 시간</th><th>오류</th><th>기기 · 버전</th></tr></thead><tbody>'+
+      L.slice(0,500).map(function(x){var e=(x.e||[]).map(function(c){return AIL_E[c]||c;});var badr=x.bad||(!x.ok&&x.f);
+        return '<tr'+(badr?' style="background:var(--warn-soft)"':'')+'><td>'+ailT(x.at)+'</td><td>'+esc(x.id)+(x.nm?' '+esc(x.nm):'')+'</td><td>'+esc([x.br,x.bo].filter(Boolean).join(' '))+'</td><td>'+esc(x.k==='신규'?'제안(신규)':'기존 계약')+'</td>'+
+          '<td>'+esc(AIL_P[x.p]||x.p||'')+(x.m?'<br><span class="note">'+esc(x.m)+'</span>':'')+'</td><td>'+(x.f||0)+'개 ('+(x.ok||0)+'/'+(x.bad||0)+'/'+(x.w||0)+')</td><td>'+(x.n||0)+'건 · '+(x.i||0)+'개</td><td>'+(x.c||0)+'번</td><td>'+ailSec(x.ms)+'</td>'+
+          '<td>'+(e.length?esc(e.join(', ')):'-')+'</td><td class="note">'+(x.dv==='phone'?'휴대폰':'PC')+(x.v?' · '+esc(x.v):'')+'</td></tr>';}).join('')+'</tbody></table></div>'+(L.length>500?'<p class="note">앞의 500건만 보입니다. 기간을 줄여 보세요.</p>':''):'<p class="note">이 기간에 남은 기록이 없습니다.</p>');
+    return h+'</div>';
+  }
+  function ailRefresh(){var o=document.getElementById('ailog');if(!o)return;var d=document.createElement('div');d.innerHTML=ailogHtml();o.parentNode.replaceChild(d.firstChild,o);bindAilog();}
+  async function ailLoad(){AIL.busy=true;AIL.err='';ailRefresh();try{AIL.data=await api({op:'ailogs',token:tok(),days:AIL.days});}catch(x){AIL.err=String(x);}AIL.busy=false;ailRefresh();}
+  function bindAilog(){
+    var d=document.getElementById('ailDays'),b=document.getElementById('ailBad'),l=document.getElementById('ailLoad');
+    if(d)d.onchange=function(){AIL.days=+d.value||1;ailLoad();};
+    if(b)b.onchange=function(){AIL.bad=b.checked;ailRefresh();};
+    if(l)l.onclick=ailLoad;
+  }
   function bindAcct(){
     var box=document.getElementById('acct');if(!box)return;
     var msg=document.getElementById('accMsg');
@@ -4327,7 +4370,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       Array.prototype.forEach.call(document.querySelectorAll('.guide'),function(b){b.addEventListener('click',function(){toast('"'+b.getAttribute('data-guide')+'" 사용가이드는 관리자가 등록하면 여기서 열립니다.');});});
     }
     if(id==='admin'&&me.role==='admin'){
-      bindCms();bindNu();bindAcct();bindSj();bindCq();
+      bindCms();bindNu();bindAcct();bindAilog();bindSj();bindCq();
     }
     if(id==='news'){
       var nco='',nf=function(){var ym=document.getElementById('nYm').value,wk=document.getElementById('nWk').value,q=document.getElementById('nQ').value.trim(),n=0;
@@ -7288,6 +7331,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   async function aiCall(text,images,kind,part,anaC){
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
     if(!cap.sample)throw {code:cap.why||'unavailable'};
+    AILOG.c++;
     var mkP=function(){return (anaC?'[1부: 자료 읽기]\n':'')+AI_RULE+AI_FMT+(kind?'\n지정값: 모든 계약의 kind는 "'+kind+'".':'')+(kind==='신규'?NEW_RULE:'')+(part?'\n이 자료는 한 문서의 '+part+' 부분이다. 이 부분에 보이는 계약·담보만 적는다.':'')+
       (anaC?'\n\n[2부: 1단계 기계약 보장분석 — 1부에서 읽은 계약으로 바로 이어서]\n'+ana1Head(anaC)+'\n\n이 고객 정보와 고른 분석 관점(옵션):\n'+JSON.stringify((function(D){return {고객:D.고객,나이성별:D.나이성별,가족력:D.가족력,상담메모:D.상담메모,분석관점:D.분석관점};})(ana1Data(anaC).data))+
         '\n1부에서 읽은 계약·담보만 근거로 기존 계약의 유리한 부분과 불리한 부분을 정리하라. 분석관점의 중심 영역을 각 목록 앞쪽에 두고 더 자세히 쓴다. 숫자는 자료에 적힌 값만 쓴다. 샘플의 고객·숫자는 옮기지 마라.\n[답 형식] 1부의 JSON에 "analysis" 항목을 함께 넣어 JSON 하나로 답하라: {"contracts":[...1부 형식...],"analysis":'+ANA1_FMT+'}':'')+
@@ -7322,6 +7366,20 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(pt.images&&pt.images.length>1){var h=Math.ceil(pt.images.length/2);return [{images:pt.images.slice(0,h),text:pt.text},{images:pt.images.slice(h),text:pt.text}];}
     var pg=String(pt.text||'').split(/\n(?=\[p\d+\])/);if(pg.length>1){var m=Math.ceil(pg.length/2);return [{text:pg.slice(0,m).join('\n'),images:pt.images},{text:pg.slice(m).join('\n')}];}
     return null;}
+  /* v10.10: 사용 기록(관리자 「AI보장분석 사용 기록」) — 한 번 올린 묶음마다 1건. 개인정보 없이 숫자·종류만 */
+  var AILOG={c:0,e:[]};
+  function aiLogStart(){AILOG={c:0,e:[]};return Date.now();}
+  function aiLogSend(c,kind,ids,t0,how){try{
+    if(!window.kifAiLog||!ids||!ids.length)return;
+    var cf=aiCfg(),p=how||cf.prov,R=c.files.filter(function(f){return ids.indexOf(f.id)>=0;}),K=c.contracts.filter(function(k){return ids.indexOf(k.src)>=0;});
+    var okF=function(r){return !!r.with||K.some(function(k){return k.src===r.id;});};
+    var E=[];R.forEach(function(r){if(r.ecode)E.push(r.ecode);});AILOG.e.forEach(function(x){E.push(x);});
+    E=E.filter(function(x,i){return E.indexOf(x)===i;}).slice(0,6);
+    var m=AIP[cf.prov]&&AIP[cf.prov].key?aiModel(cf,cf.prov):'';
+    window.kifAiLog({k:kind,p:p,m:m,f:R.length,ok:R.filter(okF).length,bad:R.filter(function(r){return !okF(r)&&!r.wait&&(!r.pend||r.ecode);}).length,w:R.filter(function(r){return r.wait;}).length,
+      n:K.length,i:K.reduce(function(a,k){return a+(k.items||[]).length;},0),c:AILOG.c,ms:Date.now()-t0,e:E,
+      v:(document.querySelector('meta[name="kif-build"]')||{}).content||'',dv:window.innerWidth<=560?'phone':'pc'});
+  }catch(e){}}
   async function aiReadParts(parts,kind,prog,label){
     parts=parts.slice();var got=[],fails=[],why='',up=useProv();
     for(var i=0;i<parts.length;i++){
@@ -7332,7 +7390,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
          v10.0: 답이 잘리면(invalid_json) 그 부분을 반으로 나눠 다시, 답 형식이 틀리면(bad_json) 한 번 더 */
       for(var at=0;;at++){
         try{var gi=await aiCall(parts[i].text,parts[i].images,kind,parts.length>1?(i+1)+'/'+parts.length:'');if(!gi.length&&LAST_WHY)why=LAST_WHY;gi.forEach(function(k){k.items.forEach(function(it){it._pt=i;});});got=got.concat(gi);break;}
-        catch(e){if(e&&/rate_daily|no_credit/.test(e.code)){AISTOP=e;if(!got.length)throw e;for(var r3=i;r3<parts.length;r3++)fails.push(e);i=parts.length;break;}
+        catch(e){if(e&&e.code)AILOG.e.push(e.code);if(e&&/rate_daily|no_credit/.test(e.code)){AISTOP=e;if(!got.length)throw e;for(var r3=i;r3<parts.length;r3++)fails.push(e);i=parts.length;break;}
           if(e&&/not_granted|unavailable|sampling_disabled|capability|not_declared|session_expired|paste_cancel|need_code|no_proxy|bad_key|bad_model|images_unavailable/.test(e.code))throw e;
           if(!isPaste()&&e&&e.code==='invalid_json'&&(parts[i].sp||0)<3){var sp=splitPart(parts[i]);if(sp){var dp=(parts[i].sp||0)+1;sp[0].sp=sp[1].sp=dp;parts.splice(i,1,sp[0],sp[1]);prog.textContent=label+' 답이 길어 잘렸습니다 — 나눠서 다시 읽는 중…';at=-1;continue;}}
           if(at<1&&!isPaste()&&e&&/bad_json|invalid_json/.test(e.code)){prog.textContent=label+' AI 답 모양이 틀려 한 번 더 묻는 중…';continue;}
@@ -7391,11 +7449,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     empty_doc:'자료 안에 글자나 표가 없습니다. 원본을 PDF로 저장하거나 화면을 사진으로 찍어 올리세요.',
     empty:'자료에 계약별 담보 표(담보명·가입금액)가 있는지 확인하세요. 영역별 합계만 있는 요약 보장분석이면 증권이나 「계약별 보장내역」 쪽이 든 자료를 함께 올리세요. 사진이면 표 전체가 반듯하고 밝게 나오도록 다시 찍으세요.'};
     return F[code]||(/upstream_error|network|api_error|relay_down/.test(code||'')?'잠시 뒤 「다시 읽기」를 누르세요. 계속 안 되면 다른 AI로 바꾸거나 엑셀 입력 양식으로 넣으세요.':'');}
-  function failRec(rec,e){if(e&&/rate_daily|no_credit/.test(e.code)){waitRec(rec,e);return;}delete rec.wait;rec.read='보관만 됨 — '+errMsg(e);rec.fix=fixMsg(e&&e.code,rec.fmt);}
-  function emptyRec(rec,why){rec.read='보관만 됨 — 계약·담보를 찾지 못했습니다'+(why?' (AI 설명: '+String(why).slice(0,120)+')':'')+'.';rec.fix=fixMsg('empty');}
+  function failRec(rec,e){rec.ecode=(e&&e.code)||'error';if(e&&/rate_daily|no_credit/.test(e.code)){waitRec(rec,e);return;}delete rec.wait;rec.read='보관만 됨 — '+errMsg(e);rec.fix=fixMsg(e&&e.code,rec.fmt);}
+  function emptyRec(rec,why){rec.ecode='empty';rec.read='보관만 됨 — 계약·담보를 찾지 못했습니다'+(why?' (AI 설명: '+String(why).slice(0,120)+')':'')+'.';rec.fix=fixMsg('empty');}
   async function imgParts(blobs,label){var per=await imgLimit();if(!per)throw {code:'images_unavailable'};var parts=[];for(var i=0;i<blobs.length;i+=per)parts.push({images:blobs.slice(i,i+per),text:'('+label+' '+(i+1)+'~'+Math.min(i+per,blobs.length)+'번째 그림. 그림 속 표를 직접 보고 읽어라)'});return parts;}
   async function readOne(c,f,rec,kind,prog,group){
-    var ty=await sniff(f);rec.fmt=ty;delete rec.fix;delete rec.warn;delete rec.wait;PASTE_FILE=f.name;LAST_WHY='';
+    var ty=await sniff(f);rec.fmt=ty;delete rec.fix;delete rec.warn;delete rec.wait;delete rec.ecode;PASTE_FILE=f.name;LAST_WHY='';
     try{
       if(f.size>60e6)throw {code:'too_big'};
       if(ty==='doc'||ty==='hwp'||ty==='ppt')throw {code:'old_office'};
@@ -7459,8 +7517,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var rf=c&&c.files.filter(function(f){return f.id===fid;})[0];if(!rf)return '그 자료를 찾지 못했습니다.';
     if(!MEM[rf.id])return '원본 파일은 저장하지 않습니다. 같은 파일을 다시 첨부해 주세요.';
     if(BUSY)return '지금 다른 자료를 AI가 읽는 중입니다. 끝난 뒤 눌러 주세요.';
-    gatherDocs(c);c.contracts=c.contracts.filter(function(k){return k.src!==rf.id;});var pg=busyProg(rf.kind);BUSY.id=rf.id;rf.busy=1;rf.read='';if(ocr)rf.ocrNow=1;render();
-    readOne(c,MEM[rf.id],rf,rf.kind,pg).finally(function(){delete rf.busy;delete rf.ocrNow;busyEnd();touch(c);render();toast(ocr?'문자 인식으로 다시 읽었습니다.':'다시 읽었습니다.');});
+    gatherDocs(c);c.contracts=c.contracts.filter(function(k){return k.src!==rf.id;});var pg=busyProg(rf.kind),t0=aiLogStart();BUSY.id=rf.id;rf.busy=1;rf.read='';if(ocr)rf.ocrNow=1;render();
+    readOne(c,MEM[rf.id],rf,rf.kind,pg).finally(function(){delete rf.busy;delete rf.ocrNow;busyEnd();touch(c);render();aiLogSend(c,rf.kind,[rf.id],t0);toast(ocr?'문자 인식으로 다시 읽었습니다.':'다시 읽었습니다.');});
     return true;
   }
   /* 신계약이 이미 있을 때 새 신계약 자료: 바꿀지 더할지 묻는다 (사용자 결정 2026-10-24) */
@@ -7487,7 +7545,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     prog=busyProg(kind);
     try{
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
-    var queue=isPaste(),q=0,TY=[],batch=[],waitFrom=Infinity,up=useProv(),n0=up?(useGet().n[up]||0):0,est=0;AISTOP=null;
+    var queue=isPaste(),q=0,TY=[],batch=[],waitFrom=Infinity,up=useProv(),n0=up?(useGet().n[up]||0):0,est=0,t0=aiLogStart();AISTOP=null;
     for(var ti=0;ti<files.length;ti++)TY.push(await sniff(files[ti]));
     /* v10.0: 읽기 전에 AI를 몇 번 부를지 계산해 알려 주고, 하루 한도가 모자라면 먼저 묻는다 */
     if(up&&!queue){prog.textContent='AI를 몇 번 부를지 계산하는 중…';var ec=[];for(var ei=0;ei<files.length;ei++)ec.push(await estCalls(files[ei],TY[ei]));
@@ -7519,6 +7577,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       IMGQ[0].rec.busy=1;try{await readOne(c,IMGQ[0].f,IMGQ[0].rec,kind,prog,IMGQ);}finally{delete IMGQ[0].rec.busy;}partWait(IMGQ[0].rec);}}
     }finally{busyEnd();}
     touch(c);render();
+    if(!queue)aiLogSend(c,kind,batch,t0);
     var nw=c.files.filter(function(x){return x.kind===kind&&x.wait&&batch.indexOf(x.id)>=0;}).length,used=up?(useGet().n[up]||0)-n0:0;
     if(nw){toast((AISTOP&&AISTOP.code==='no_credit'?'AI 계정 잔액이 부족해':'오늘 AI 한도 때문에')+' 자료 '+nw+'개를 「읽기 대기」로 두었습니다. 한도가 다시 채워지면 「대기 자료 이어 읽기」를 누르세요.');return;}
     var n=c.files.filter(function(x){return x.kind===kind&&x.pend;}).length;
@@ -7530,25 +7589,25 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* v10.0: 「대기 자료 이어 읽기」 — 한도 때문에 멈춘 자료를 차례로 다시 읽는다 */
   async function resumeRun(c,kind){
     var W=c.files.filter(function(f){return f.kind===kind&&f.wait&&MEM[f.id];});if(!W.length)return;
-    AISTOP=null;var up=useProv(),n0=up?(useGet().n[up]||0):0,prog=busyProg(kind),done=0;
+    AISTOP=null;var up=useProv(),n0=up?(useGet().n[up]||0):0,prog=busyProg(kind),done=0,t0=aiLogStart();
     try{for(var i=0;i<W.length;i++){var rec=W[i];
       if(AISTOP||(up&&useLeft(up)===0)){waitRec(rec,AISTOP||{code:'rate_daily'});continue;}
       c.contracts=c.contracts.filter(function(k){return k.src!==rec.id;});delete rec.wait;rec.busy=1;BUSY.id=rec.id;prog.textContent='"'+rec.name+'" 읽는 중…';render();
       try{await readOne(c,MEM[rec.id],rec,kind,prog);}finally{delete rec.busy;}partWait(rec);if(!rec.wait)done++;}
     }finally{busyEnd();}
-    touch(c);render();var used=up?(useGet().n[up]||0)-n0:0,left=W.filter(function(f){return f.wait;}).length;
+    touch(c);render();aiLogSend(c,kind,W.map(function(f){return f.id;}),t0);var used=up?(useGet().n[up]||0)-n0:0,left=W.filter(function(f){return f.wait;}).length;
     toast('대기 자료 '+done+'개를 읽었습니다.'+(used?' (AI '+used+'번 사용)':'')+(left?' 아직 '+left+'개는 한도 때문에 대기 중입니다.':''));
   }
   var PEND_TXT='AI 읽기 대기 — 자료를 다 올린 뒤 아래 "AI에게 읽히기"를 누르면 한 번에 읽습니다.';
   /* 대기 중인 자료를 한 번의 질문으로 묶어 AI에게 보낸다 (복사·붙여넣기 창 1번) */
   async function readAll(c,kind){
-    var recs=c.files.filter(function(f){return f.kind===kind&&f.pend&&MEM[f.id];}),prog;if(!recs.length)return;prog=busyProg(kind);
+    var recs=c.files.filter(function(f){return f.kind===kind&&f.pend&&MEM[f.id];}),prog;if(!recs.length)return;prog=busyProg(kind);var t0=aiLogStart(),ids0=recs.map(function(r){return r.id;});
     var texts=[],imgs=[],imgNames=[];
     try{
       for(var i=0;i<recs.length;i++){var rec=recs[i],f=MEM[rec.id],no=i+1,t='';
         if(prog)prog.textContent='"'+f.name+'" 준비 중… ('+no+'/'+recs.length+')';
         /* v9.4: 형식은 파일 안을 보고 판단. 못 여는 파일은 그 파일만 이유·대처법을 표시하고 나머지는 계속 */
-        var ty=await sniff(f);rec.fmt=ty;delete rec.fix;
+        var ty=await sniff(f);rec.fmt=ty;delete rec.fix;delete rec.ecode;
         try{
           if(f.size>60e6)throw {code:'too_big'};
           if(ty==='doc'||ty==='hwp'||ty==='ppt')throw {code:'old_office'};
@@ -7573,8 +7632,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var anaOk=anaC&&LAST_ANA&&ana1Apply(c,LAST_ANA,['자료 읽기와 함께 분석했습니다. 계약·담보 표를 고쳤다면 1단계에서 「다시 분석」을 누르세요']);LAST_ANA=null;
       if(kind==='신규'&&dupNew(c)){toast('⚠ 같은 보험사·상품·보험료의 신계약이 두 번 잡혔습니다. 2단계 화면에서 하나를 지워 주세요.');}else
       toast('자료 '+recs.length+'건을 읽었습니다.'+(anaOk?' 1단계 보장분석 문장도 함께 채웠습니다.':'')+' 아래 계약·담보를 확인하세요.');
-    }catch(e){recs.forEach(function(rec){delete rec._no;if(rec.pend){rec.read=PEND_TXT+' (지난번: '+errMsg(e)+')';rec.fix=fixMsg(e&&e.code);}});toast(errMsg(e));}
-    busyEnd();
+    }catch(e){recs.forEach(function(rec){delete rec._no;if(rec.pend){rec.ecode=(e&&e.code)||'error';rec.read=PEND_TXT+' (지난번: '+errMsg(e)+')';rec.fix=fixMsg(e&&e.code);}});toast(errMsg(e));}
+    busyEnd();aiLogSend(c,kind,ids0,t0,'paste');
   }
 
   /* ---------------- 저장·출력 ---------------- */
