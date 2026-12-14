@@ -10,7 +10,7 @@
 (function(){
 'use strict';
 if(window.KIFCOV)return;
-var V='v1.3 (2026-12-14)';
+var V='v1.4 (2026-12-14)';
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function today(){var d=new Date(),z=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
@@ -19,15 +19,15 @@ function clone(x){return JSON.parse(JSON.stringify(x));}
 /* AI보장분석 기본형과 같은 보장 영역 이름 */
 var AREAS=['사망·후유장해','암 진단비','암 주요치료비','항암 치료비','뇌·심장 진단비','순환계 주요치료비','수술비','암 수술비','뇌·심장 수술비','입원·격리실','간호·간병','장기요양·치매','실손의료비','납입면제','기타'];
 /* 보장하는 치료 (꼬리표). [이름, 담보 이름에서 찾는 글자] */
-var TR=[['수술',/수술/],['중환자실',/중환자실/],['항암방사선',/방사선/],['항암약물',/약물/],['표적항암',/표적/],['면역항암',/면역/],['호르몬',/호르몬/],['양성자',/양성자/],['중입자',/중입자/],['로봇수술',/다빈치|로봇/],['혈전용해',/혈전/]];
+var TR=[['수술',/수술/],['중환자실',/중환자실/],['항암방사선',/방사선/],['항암약물',/약물/],['표적항암',/표적/],['면역항암',/면역/],['호르몬',/호르몬/],['양성자',/양성자/],['중입자',/중입자/],['로봇수술',/다빈치|로봇/],['혈전용해',/혈전\s*용해/],['혈전제거',/혈전\s*제거/]];
 var TRN=TR.map(function(t){return t[0];});
 /* v1.3 묶음 구성: 치료 꼬리표 말고 한 담보에 함께 묶이는 보장 (사전 칸 parts) */
-var PARTS=['진단','입원','통원','간병','생활비','사망','후유장해'];
+var PARTS=['진단','검사','입원','통원','재활','간병','생활비','통증완화','호스피스','특정치료','사망','후유장해'];
 /* 나눠 보기 묶음: 치료 꼬리표는 큰 갈래로 모음 (로봇수술은 수술 안, 양성자·중입자는 항암방사선 안, 표적·면역·호르몬은 항암약물 안) */
 var GRP_OF={'로봇수술':'수술','양성자':'항암방사선','중입자':'항암방사선','표적항암':'항암약물','면역항암':'항암약물','호르몬':'항암약물'};
-var GRP_ORD=['진단','수술','중환자실','항암방사선','항암약물','혈전용해','입원','통원','간병','생활비','사망','후유장해'];
+var GRP_ORD=['진단','검사','수술','중환자실','항암방사선','항암약물','혈전용해','혈전제거','특정치료','입원','통원','재활','통증완화','호스피스','간병','생활비','사망','후유장해'];
 /* 영역별로 점검하는 치료 단계 (화면의 「치료별 보장」 줄) */
-var STEPS={'암 주요치료비':['수술','중환자실','항암방사선','항암약물'],'항암 치료비':['항암방사선','항암약물','표적항암','면역항암','호르몬','양성자','중입자'],'순환계 주요치료비':['수술','중환자실','혈전용해']};
+var STEPS={'암 주요치료비':['수술','중환자실','항암방사선','항암약물'],'항암 치료비':['항암방사선','항암약물','표적항암','면역항암','호르몬','양성자','중입자'],'순환계 주요치료비':['수술','중환자실','혈전용해','혈전제거']};
 var YN=['포함','제외','별도담보','확인필요'];
 var GB=['급여','비급여','구분없음','확인필요'];
 
@@ -52,7 +52,8 @@ var IDX=null,BIDX=null,CIDX=null;
 /* 가입설계서마다 붙는 일반 조건 괄호(연간1회한·유사암제외·10년지급대상·갱신형 등)를 뺀 이름 — 사전과 이름이 조금 달라도 찾게 함. 치료 종류 괄호(수술시 등)는 남김 */
 var GEN=/연간|회한|유사암|지급대상|갱신|감액|최초|무배당|무해지|이내|한도|세부보장별|간편|\d+년|\d+세|만기|보장형|기본형|일반형|고급형/;
 function base(s){var k=key(s).replace(/\[[^\]]*\]/g,'');var prev;do{prev=k;k=k.replace(/\(([^()]*)\)/g,function(m,x){return GEN.test(x)?'':m;});}while(k!==prev);return k.replace(/^\(무\)|^무배당/,'');}
-function core(s){return base(s).replace(/\([^()]*\)/g,'').replace(/^\(무\)/,'');}
+/* 괄호를 모두 빼되, 치료 종류가 적힌 괄호(수술시·약물 등)는 남긴다 — 세부 담보가 묶음 전체 줄로 잘못 찾아지지 않게 */
+function core(s){return base(s).replace(/\(([^()]*)\)/g,function(m,x){return /수술|약물|방사선|중환자|호르몬|표적|면역|혈전|다빈치|로봇|양성자|중입자|입원|통원|진단|검사/.test(x)?m:'';}).replace(/^\(무\)/,'');}
 function index(){if(IDX)return IDX;IDX={};BIDX={};CIDX={};D.rows.forEach(function(r){var k=key(r.name);(IDX[k]=IDX[k]||[]).push(r);var b=base(r.name);(BIDX[b]=BIDX[b]||[]).push(r);var c=core(r.name);if(c)(CIDX[c]=CIDX[c]||[]).push(r);});return IDX;}
 /* 사전에서 담보 찾기: 이름이 같은 줄 중 보험사가 같은 줄 → 보험사 칸이 빈 줄 → 아무 줄 */
 function find(name,ins,ar){var L=look(name);
@@ -70,7 +71,8 @@ function look(name){var L=index()[key(name)];if(!L||!L.length)L=BIDX[base(name)]
 function area(name,ins){var r=find(name,ins);return r&&r.area||'';}
 /* 담보가 보장하는 치료: 사전 → 이름 글자 → 모름(확인 필요) */
 function tr(name,ins,ar){var r=find(name,ins,ar);
-  if(r&&(r.tr.length||r.chk.length))return {tr:r.tr.slice(),chk:r.chk.slice(),src:'사전',row:r};
+  /* 사전에 있는 담보는 사전 그대로 (치료 칸이 비어 있으면 치료 보장 없음 — 이름 글자로 짐작하지 않음) */
+  if(r)return {tr:r.tr.slice(),chk:r.chk.slice(),src:'사전',row:r};
   var t=String(name||''),g=[];TR.forEach(function(x){if(x[1].test(t))g.push(x[0]);});
   /* 「항암방사선약물치료비」처럼 둘 다 적힌 것은 둘 다. 「다빈치로봇수술」은 수술+로봇 */
   if(g.indexOf('로봇수술')>-1&&g.indexOf('수술')<0)g.push('수술');
