@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.5">
+<meta name="kif-build" content="2026-12-14.6">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1534,7 +1534,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
 <script src="ai-connect.js?v=20261208a"></script>
 <script src="policy.js?v=20261211b"></script>
 <script src="scriptlib.js?v=20261130b"></script>
-<script src="covdict.js?v=20261214f"></script>
+<script src="covdict.js?v=20261214g"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
 <script src="kif-helper.js?v=20261211b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -4537,7 +4537,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(/장해/.test(t)&&!/납입면제/.test(t))return '사망·후유장해';
     if(/장기요양|치매/.test(t))return '장기요양·치매';
     if(/간병|간호/.test(t))return '간호·간병';
-    if(/순환계|혈전용해/.test(t))return '순환계 주요치료비';
+    if(/순환계|혈전\s*(용해|제거)/.test(t))return '순환계 주요치료비';
     if(/암/.test(t)&&/주요치료비/.test(t))return '암 주요치료비';
     /* v10.0: 「주요치료비Ⅱ(수술시)」처럼 이름에 병 이름이 없으면 자료의 묶음 제목(sec)으로 정한다. 묶음 제목도 없으면 암 주요치료비로 본다 */
     if(/주요치료비/.test(t)){var g=s.replace(/\s/g,'');if(/뇌|심장|심혈관|허혈/.test(t))return '순환계 주요치료비';if(/암/.test(g))return '암 주요치료비';if(/순환계|뇌|심장|심혈관/.test(g))return '순환계 주요치료비';return '암 주요치료비';}
