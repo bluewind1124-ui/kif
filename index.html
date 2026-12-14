@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.6">
+<meta name="kif-build" content="2026-12-14.7">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -986,7 +986,23 @@ tr.grp td{background:var(--gold-soft);font-weight:700;font-size:.82rem}
 .xbook .xsh{background:#fff;padding:18px 18px 24px;font-family:'Malgun Gothic','Noto Sans KR',sans-serif}
 .cvbook .xsh.cvm{background:#fff;padding:16px 16px 18px;font-family:'Malgun Gothic','Noto Sans KR',sans-serif;color:#18202e}
 .cvbook .xsh.cvm+.xsh.cvm{margin-top:14px}
-.cvwrap{overflow-x:auto}
+.cvwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:auto}
+.cvwrap::-webkit-scrollbar{height:12px}.cvwrap::-webkit-scrollbar-thumb{background:#9aa8bd;border-radius:6px}.cvwrap::-webkit-scrollbar-track{background:#eef1f5}
+.cvhb{margin-left:6px;font-size:10.5px;padding:1px 7px;border:1px solid #c5cedb;border-radius:9px;background:#fff;color:#667185;cursor:pointer;vertical-align:middle}.cvhb:hover{border-color:#1f3864;color:#1f3864}
+.cvt tr.cvem td{color:#8a94a6}.cvhide{flex-wrap:wrap;gap:6px;margin:6px 0}
+.pdfhost .cvhb,.pdfhost .cvhide,#printHost .cvhb,#printHost .cvhide{display:none!important}
+.cvnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.cvnav[hidden],.cvtop[hidden]{display:none}
+.cvtop{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 2px}.cvtop>div{height:1px}
+.cvtop::-webkit-scrollbar{height:12px}.cvtop::-webkit-scrollbar-thumb{background:#9aa8bd;border-radius:6px}.cvtop::-webkit-scrollbar-track{background:#eef1f5}
+.cvt{border-collapse:separate;border-spacing:0}
+.cvt th,.cvt td{border-width:0 1px 1px 0}.cvt tr>:first-child{border-left-width:1px}.cvt thead tr:first-child>*{border-top-width:1px}
+.cvm .cvt .cvn{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 0 #c5cedb}
+.cvm .cvt thead th.cvn{background:#1f3864}.cvm .cvt tr.cvp td.cvn{background:#f3f5f8}
+.cvm .cvt .cvs{position:sticky;right:0;z-index:2;box-shadow:-2px 0 0 #c5cedb}
+.cvm .cvt tr.cvg td>span{position:sticky;left:10px}
+.cvco .cvt .cvn{position:static;box-shadow:none}
+.pdfhost .cvnav,.pdfhost .cvtop,#printHost .cvnav,#printHost .cvtop{display:none!important}
+.pdfhost .cvt .cvn,.pdfhost .cvt .cvs,#printHost .cvt .cvn,#printHost .cvt .cvs{position:static;box-shadow:none}
 .cvt{width:100%;border-collapse:collapse;font-size:12.5px;color:#18202e;background:#fff}
 .cvt th,.cvt td{border:1px solid #c5cedb;padding:5px 8px;vertical-align:middle;line-height:1.35}
 .cvt thead th{background:#1f3864;color:#fff;font-weight:700;text-align:center;min-width:92px}
@@ -1010,7 +1026,7 @@ tr.grp td{background:var(--gold-soft);font-weight:700;font-size:.82rem}
 .kvout{flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .cvscr{margin:4px 0 8px}
 .rpt.cvbook{max-width:100%;overflow-x:auto}.cvbook .xsh.cvm{min-width:0;max-width:100%;box-sizing:border-box}
-@media (max-width:760px){.cvbook .xsh.cvm{padding:10px 8px}.cvt{font-size:12px}.cvt .cvn{min-width:118px;max-width:140px;position:sticky;left:0;z-index:1;background:#fff}.cvt thead th.cvn{background:#1f3864}.cvt tr.cvg td{position:static}.cvt tr.cvp td.cvn{background:#f3f5f8}.cvt thead th{min-width:84px}}
+@media (max-width:760px){.cvbook .xsh.cvm{padding:10px 8px}.cvt{font-size:12px}.cvt .cvn{min-width:118px;max-width:140px;position:sticky;left:0;z-index:1;background:#fff}.cvt thead th.cvn{background:#1f3864}.cvt tr.cvg td{position:static}.cvt tr.cvp td.cvn{background:#f3f5f8}.cvt thead th{min-width:84px}.cvhb{display:block;margin:4px 0 0}.cvt .cvn{white-space:normal;word-break:keep-all}}
 @media print{#printHost .cvt{font-size:11px}#printHost .cvwrap{overflow:visible}#printHost .xsh.cvm{break-after:page;page-break-after:always}#printHost .xsh.cvm:last-child{break-after:auto;page-break-after:auto}}
 .xtab{display:inline-block;background:#1f3864;color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:4px 4px 0 0}
 .xt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:#000}
@@ -5144,7 +5160,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     else h+=[0,viewInfo,0,viewAnalysis1,viewReport][st.step](c);
     h+=(st.step>0?'<div class="ai-back"><button class="btn sm ghost" data-a="step" data-s="'+pv+'">◂ 이전: '+SN[pv]+'</button></div>':'')+'</section></div>';
     h+=wzFloat(c,DN,pv,SN);
-    root.innerHTML=h;syncNote();arcPick(c);wzFloatBind();gdSched();
+    root.innerHTML=h;syncNote();arcPick(c);wzFloatBind();gdSched();cvNavBind();
     var gd=document.getElementById('aiGuide');if(gd)gd.addEventListener('toggle',function(){st.gOpen=gd.open;});
     var wa=document.getElementById('wzAdv');if(wa)wa.addEventListener('toggle',function(){st.advOpen=wa.open;});
     var wm=document.getElementById('wzMore');if(wm)wm.addEventListener('toggle',function(){st.wzOpen=wm.open;});
@@ -5413,7 +5429,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var whos=[];idx.forEach(function(i){var w=c.contracts[i].who||'';if(whos.indexOf(w)<0)whos.push(w);}),prevW=null;
       if(idx.length&&st.kview!=='cov')h+='<p class="note kguide">계약(보험사)별로 한 줄씩 보입니다. 줄을 누르면 그 계약의 담보가 펼쳐집니다.'+(whos.length>1?' 가족 자료는 피보험자별로 묶었습니다.':'')+'</p>';
       if(idx.length)h+=kvOut(G);
-      if(st.kview==='cov'&&idx.length){var cvK=kvGrpK(c,G),nwX=cvK.filter(function(k){return k.nameWarn&&!k.nameOk;}).length;h+='<div class="tbl xbook cvbook cvscr">'+cvHtml(cvK,{title:kvTitle(c,G,'cov'),sub:'계약 '+(cvK.length-nwX)+'건을 담보 기준으로 모았습니다. 금액을 고치려면 「회사별」 보기에서 고치세요.'+(nwX?' 다른 사람 자료로 보이는 계약 '+nwX+'건은 뺐습니다.':'')})+'</div>';idx=[];}
+      if(st.kview==='cov'&&idx.length){var cvK=kvGrpK(c,G),nwX=cvK.filter(function(k){return k.nameWarn&&!k.nameOk;}).length;h+='<div class="tbl xbook cvbook cvscr">'+cvHtml(cvK,{hide:c.cvHide,edit:1,title:kvTitle(c,G,'cov'),sub:'계약 '+(cvK.length-nwX)+'건을 담보 기준으로 모았습니다. 금액을 고치려면 「회사별」 보기에서 고치세요.'+(nwX?' 다른 사람 자료로 보이는 계약 '+nwX+'건은 뺐습니다.':'')})+'</div>';idx=[];}
       var anyOpen=st.openK&&Object.keys(st.openK).some(function(x){return st.openK[x];}),autoK=anyOpen?-1:idx.filter(function(i){return !c.contracts[i].confirmed;})[0];
       idx.forEach(function(ki){var k=c.contracts[ki],okey=k.id||('i'+ki);
       if(whos.length>1&&(k.who||'')!==prevW){prevW=k.who||'';h+='<div class="kwho">피보험자 <b>'+esc(prevW||'(이름 없음)')+'</b>'+(prevW&&!sameName(prevW,c.name)?' <span class="note">이 고객('+esc(c.name)+')이 아닌 가족 계약은 "이 고객 자료 맞음"을 누르기 전까지 분석에서 빠집니다.</span>':'')+'</div>';}
@@ -5482,8 +5498,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function cvAge(t){t=String(t||'');if(/종신|9999/.test(t))return 999;var m=t.match(/(\d{2,3})\s*세/);return m?+m[1]:null;}
   function cvAgeTxt(a){return a>=999?'종신':a+'세';}
   function cvKs(K){return useK({contracts:K||[]});}
-  function cvMx(K){
-    var cols=[],rows=[],R={},skip=0;
+  function cvMx(K,hide){hide=hide||{};
+    var cols=[],rows=[],R={},skip=0,hid=[];
     repDedup(cvKs(K)).forEach(function(x){if(x.dup){skip++;return;}cols.push(x.k);});
     cols.forEach(function(k,ci){var seen={};
       (k.items||[]).forEach(function(it){var dk=dupKey(it);if(!k.dupOk&&seen[dk])return;seen[dk]=1;
@@ -5493,6 +5509,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         var a=(it.amt==null||it.amt==='')?null:n(it.amt),t=String(it.term||'').trim();
         if(a!=null){cl.amt+=a;cl.has=1;}cl.n++;if(t&&cl.terms.indexOf(t)<0)cl.terms.push(t);cl.parts.push({ci:ci,a:a,t:t});});});
     rows.sort(function(a,b){return AREAS.indexOf(a.area)-AREAS.indexOf(b.area)||a.fo-b.fo;});
+    /* v10.6 (2026-12-14 사용자: 「내용이 없는 담보는 줄에서 감추기」): 금액이 없는 줄은 감출 수 있다(자료는 그대로, 다시 보이기 가능) */
+    rows.forEach(function(r){var t=0,hs=0;Object.keys(r.cells).forEach(function(ci){t+=r.cells[ci].amt;if(r.cells[ci].has)hs=1;});r.empty=!hs||!t;});
+    rows=rows.filter(function(r){if(r.empty&&hide[r.key]){hid.push(r);return false;}return true;});
     var notes=[];
     rows.forEach(function(r){var T=[],P=[],tot=0,has=0;
       Object.keys(r.cells).forEach(function(ci){var cl=r.cells[ci];tot+=cl.amt;if(cl.has)has=1;cl.parts.forEach(function(p){P.push(p);var q=p.t.replace(/\s/g,'');if(q&&T.indexOf(q)<0)T.push(q);});});
@@ -5507,23 +5526,40 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         nt.push('보장기간이 다릅니다 — '+who+'. '+s);}
       if(r.area==='실손의료비'&&P.length>1)nt.push('실손의료비는 여러 건 가입해도 실제 쓴 의료비 안에서 나눠 받습니다(비례보상). 합계만큼 더 받지 않습니다.');
       if(nt.length){notes.push({r:r,t:nt});r.ni=notes.length;}});
-    return {cols:cols,rows:rows,notes:notes,skip:skip};}
+    return {cols:cols,rows:rows,notes:notes,skip:skip,hid:hid};}
+  /* v10.6 (2026-12-14 사용자: 「담보별로 볼 때 오른쪽으로 이동하는 이동키가 없다」): 표가 화면보다 넓으면
+     표 위에 이동 버튼(◀ 처음 · ◀ 왼쪽 · 오른쪽 ▶ · 합계로 ▶▶)과 위쪽 가로 막대를 보여 준다. 담보명 칸은 왼쪽, 합계 칸은 오른쪽에 고정 */
+  function cvNav(){return '<div class="cvnav" hidden><span class="note">표가 넓습니다 · 옆으로 밀거나 버튼으로 이동</span><span class="sp"></span>'+
+    [['0','◀◀ 처음'],['-1','◀ 왼쪽'],['1','오른쪽 ▶'],['end','합계로 ▶▶']].map(function(x){return '<button type="button" class="btn sm ghost" data-a="cvGo" data-d="'+x[0]+'">'+x[1]+'</button>';}).join('')+
+    '</div><div class="cvtop" hidden aria-hidden="true"><div></div></div>';}
+  function cvNavBind(){document.querySelectorAll('.cvm').forEach(function(sec){var w=sec.querySelector('.cvwrap'),nav=sec.querySelector('.cvnav'),top=sec.querySelector('.cvtop');if(!w||!nav||!top||w._cvb)return;w._cvb=1;
+      var fit=function(){var over=w.scrollWidth>w.clientWidth+2;nav.hidden=!over;top.hidden=!over;top.firstChild.style.width=w.scrollWidth+'px';
+        var at=w.scrollLeft,mx=w.scrollWidth-w.clientWidth;nav.querySelectorAll('[data-d]').forEach(function(b){var d=b.dataset.d;b.disabled=(d==='0'||d==='-1')?at<=1:at>=mx-1;});};
+      var tW=0,tT=0;
+      w.addEventListener('scroll',function(){var t=Date.now();if(t-tT>150){tW=t;top.scrollLeft=w.scrollLeft;}fit();},{passive:true});
+      top.addEventListener('scroll',function(){var t=Date.now();if(t-tW>150){tT=t;w.scrollLeft=top.scrollLeft;}},{passive:true});
+      if(window.ResizeObserver)new ResizeObserver(fit).observe(w);else window.addEventListener('resize',fit);fit();});}
+  function cvGo(b){var sec=b.closest('.cvm'),w=sec&&sec.querySelector('.cvwrap');if(!w)return;var d=b.dataset.d,nm=w.querySelector('.cvn'),st0=Math.max(120,w.clientWidth-(nm?nm.offsetWidth:0)-90);
+    var to=d==='0'?0:d==='end'?w.scrollWidth:w.scrollLeft+(+d)*st0;try{w.scrollTo({left:to,behavior:'smooth'});}catch(e){w.scrollLeft=to;}}
   function cvColLab(k,mix){var p=String(k.product||'').trim();return {t:(mix?(k.kind==='신규'?'[신규] ':'[기존] '):'')+(String(k.insurer||'').trim()||'보험사'),s:p.length>16?p.slice(0,15)+'…':p};}
-  function cvHtml(K,o){o=o||{};var M=cvMx(K),C=M.cols;
+  function cvHtml(K,o){o=o||{};var M=cvMx(K,o.hide),C=M.cols,ED=!!o.edit,EM=M.rows.filter(function(r){return r.empty;});
     if(!C.length)return '<section class="xsh cvm"><div class="xtab">'+esc(o.title||'담보별 표')+'</div><p class="note">표에 넣을 계약이 없습니다.</p></section>';
     var mix=C.some(function(k){return k.kind==='신규';})&&C.some(function(k){return k.kind!=='신규';}),N=C.length+2;
     var h='<section class="xsh cvm"><div class="xtab">'+esc(o.title||'담보별 표')+'</div>'+(o.sub?'<p class="cvsub">'+o.sub+'</p>':'')+
+      (ED&&(EM.length||M.hid.length)?'<div class="row cvhide">'+(EM.length?'<button type="button" class="btn sm ghost" data-a="cvHideAll" data-keys="'+esc(JSON.stringify(EM.map(function(r){return r.key;})))+'">금액 없는 담보 '+EM.length+'줄 모두 감추기</button>':'')+
+        (M.hid.length?'<span class="note">감춘 줄 '+M.hid.length+'개 ('+esc(M.hid.map(function(r){return r.name;}).slice(0,4).join(', '))+(M.hid.length>4?' 등':'')+')</span><button type="button" class="btn sm" data-a="cvShowAll">감춘 줄 다시 보이기</button>':'')+
+        '<span class="note">감추기는 이 표에서만 안 보이게 합니다(계약 자료·분석은 그대로). 출력·PDF·엑셀에도 감춘 대로 나옵니다.</span></div>':'')+cvNav()+
       '<div class="cvwrap"><table class="cvt"><thead><tr><th class="cvn">담보명</th>'+C.map(function(k){var L=cvColLab(k,mix);return '<th>'+esc(L.t)+(L.s?'<small>'+esc(L.s)+'</small>':'')+'</th>';}).join('')+'<th class="cvs">합계<small>만원</small></th></tr></thead><tbody>';
     var pa=null;
-    M.rows.forEach(function(r){if(r.area!==pa){pa=r.area;h+='<tr class="cvg"><td colspan="'+N+'">▌ '+esc(pa)+'</td></tr>';}
-      h+='<tr><td class="cvn">'+esc(r.name)+(r.ni?' <sup>※'+r.ni+'</sup>':'')+'</td>'+C.map(function(k,ci){var cl=r.cells[ci];if(!cl)return '<td class="cv0">·</td>';
+    M.rows.forEach(function(r){if(r.area!==pa){pa=r.area;h+='<tr class="cvg"><td colspan="'+N+'"><span>▌ '+esc(pa)+'</span></td></tr>';}
+      h+='<tr'+(r.empty?' class="cvem"':'')+'><td class="cvn">'+esc(r.name)+(r.ni?' <sup>※'+r.ni+'</sup>':'')+(ED&&r.empty?' <button type="button" class="cvhb" data-a="cvHide" data-key="'+esc(r.key)+'" title="금액이 없는 담보 — 이 줄 감추기" aria-label="'+esc(r.name)+' 줄 감추기">감추기</button>':'')+'</td>'+C.map(function(k,ci){var cl=r.cells[ci];if(!cl)return '<td class="cv0">·</td>';
         return '<td class="cva">'+(cl.has?fmt(cl.amt):'가입')+(cl.n>1?' <span class="cvx">('+cl.n+'건)</span>':'')+(cl.terms.length?'<small>'+esc(cl.terms.join(' / '))+'</small>':'')+'</td>';}).join('')+
         '<td class="cvs">'+(r.has?fmt(r.tot):'—')+(r.cn>1?'<small>'+r.cn+'개 계약</small>':'')+'</td></tr>';});
     var pm=C.map(function(k){return n(k.premium);});
     h+='<tr class="cvp"><td class="cvn">월 보험료(원)</td>'+pm.map(function(v){return '<td class="cva">'+(v?fmt(v):'—')+'</td>';}).join('')+'<td class="cvs">'+fmt(pm.reduce(function(a,b){return a+b;},0))+'</td></tr>';
     h+='</tbody></table></div>';
     if(M.notes.length)h+='<div class="cvnote"><b>※ 첨언 — 같은 담보라도 확인할 점</b><ol>'+M.notes.map(function(x,i){return '<li><b>※'+(i+1)+' '+esc(x.r.name)+'</b> — '+x.t.join(' ')+'</li>';}).join('')+'</ol></div>';
-    h+='<p class="cvleg">금액 단위: 가입금액 만원(월 보험료만 원) · 칸 아래 작은 글씨 = 보장기간 · 「·」 = 그 계약에 없는 담보 · 같은 담보는 담보명(관리자 담보 사전이 있으면 사전 기준)으로 묶었습니다 · 보장 종류끼리는 합치지 않고 같은 담보끼리만 더했습니다'+(M.skip?' · 같은 계약이 두 번 읽힌 '+M.skip+'건은 한 번만 넣었습니다':'')+'.</p></section>';
+    h+='<p class="cvleg">금액 단위: 가입금액 만원(월 보험료만 원) · 칸 아래 작은 글씨 = 보장기간 · 「·」 = 그 계약에 없는 담보 · 같은 담보는 담보명(관리자 담보 사전이 있으면 사전 기준)으로 묶었습니다 · 보장 종류끼리는 합치지 않고 같은 담보끼리만 더했습니다'+(M.skip?' · 같은 계약이 두 번 읽힌 '+M.skip+'건은 한 번만 넣었습니다':'')+(M.hid.length?' · 금액 없는 담보 '+M.hid.length+'줄은 감췄습니다':'')+'.</p></section>';
     return h;}
   /* 회사별(계약별) 표 — 계약 확인표를 출력용으로 (입력칸 없이) */
   function coHtml(K,o){o=o||{};var L=repDedup(cvKs(K)).filter(function(x){return !x.dup;}).map(function(x){return x.k;});
@@ -5539,7 +5575,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* 담보별 표 엑셀 */
   async function cvXlsx(c,K,title,btn){if(btn)btn.disabled=true;
     try{var X=await xlsxLib();if(!X){toast('엑셀 도구를 불러오지 못했습니다(인터넷 연결 확인).');return;}
-      var M=cvMx(K),C=M.cols,mix=C.some(function(k){return k.kind==='신규';})&&C.some(function(k){return k.kind!=='신규';}),A=[[title],[],['보장 종류','담보명'].concat(C.map(function(k){var L=cvColLab(k,mix);return L.t+(L.s?' '+L.s:'');}),['합계(만원)','보장기간'])];
+      var M=cvMx(K,c.cvHide),C=M.cols,mix=C.some(function(k){return k.kind==='신규';})&&C.some(function(k){return k.kind!=='신규';}),A=[[title],[],['보장 종류','담보명'].concat(C.map(function(k){var L=cvColLab(k,mix);return L.t+(L.s?' '+L.s:'');}),['합계(만원)','보장기간'])];
       M.rows.forEach(function(r){var T=[];Object.keys(r.cells).forEach(function(ci){r.cells[ci].terms.forEach(function(t){if(T.indexOf(t)<0)T.push(t);});});
         A.push([r.area,r.name+(r.ni?' ※'+r.ni:'')].concat(C.map(function(k,ci){var cl=r.cells[ci];return cl?(cl.has?cl.amt:'가입'):'';}),[r.has?r.tot:'',T.join(' / ')]));});
       A.push(['','월 보험료(원)'].concat(C.map(function(k){return n(k.premium)||'';}),[C.reduce(function(s,k){return s+n(k.premium);},0)]));
@@ -5883,7 +5919,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function rvAny(){return rvSheet()||rvScr()||rvCv();}
   function cvOutK(c){return useK(dataC(c));}
   function cvOutT(c,v){return (c.name||'고객')+' 고객 · '+(st.step===4?'After(유지하는 기존 + 신규)':'기존 계약')+' '+(v==='co'?'회사별 표':'담보별 표');}
-  function cvOutHtml(c){var v=st.rview,K=cvOutK(c);return v==='co'?coHtml(K,{title:cvOutT(c,'co')}):cvHtml(K,{title:cvOutT(c,'cov'),sub:st.step===4?'정리(삭제)한 기존 담보는 빼고, 유지하는 기존 계약과 신규 제안을 함께 놓았습니다.':''});}
+  function cvOutHtml(c){var v=st.rview,K=cvOutK(c);return v==='co'?coHtml(K,{title:cvOutT(c,'co')}):cvHtml(K,{hide:c.cvHide,edit:1,title:cvOutT(c,'cov'),sub:st.step===4?'정리(삭제)한 기존 담보는 빼고, 유지하는 기존 계약과 신규 제안을 함께 놓았습니다.':''});}
   function scrHtml(c){
     if(!window.KIFSCR)return '<div class="panel"><p class="note">설명 스크립트 도구를 불러오지 못했습니다. 새로고침해 주세요.</p></div>';
     var v=dataC(c),o=opt(c),R=analyze(v,o),stage=st.step===4?2:1;
@@ -7815,8 +7851,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(a==='example_off'){gather();var ex=exampleCustomer();st.customers.unshift(ex);st.cur=ex.id;st.step=3;persist();pushC(ex);render();toast('예시 고객을 불러왔습니다. 옵션을 바꿔 보세요.');return;}
     if(a==='pick'){gather();if(c)touch(c);st.cur=b.dataset.id;if(isSide(st.step)||st.step===0||b.dataset.to)st.step=1;render();window.scrollTo(0,root.offsetTop-80);return;}
     if(a==='kview'){gather();if(c)touch(c);st.kview=b.dataset.v==='cov'?'cov':'co';try{localStorage.setItem('kif_kview',st.kview);}catch(e){}var y0=window.scrollY;render();window.scrollTo(0,y0);return;}
-    if(a==='kvPrint'||a==='kvPdf'||a==='kvXlsx'){gather();if(c)touch(c);var gK=kvGrpK(c,b.dataset.g),gv=a==='kvXlsx'?'cov':b.dataset.v,gT=kvTitle(c,b.dataset.g,gv),gH=gv==='co'?coHtml(gK,{title:gT}):cvHtml(gK,{title:gT});
+    if(a==='kvPrint'||a==='kvPdf'||a==='kvXlsx'){gather();if(c)touch(c);var gK=kvGrpK(c,b.dataset.g),gv=a==='kvXlsx'?'cov':b.dataset.v,gT=kvTitle(c,b.dataset.g,gv),gH=gv==='co'?coHtml(gK,{title:gT}):cvHtml(gK,{hide:c.cvHide,title:gT});
       if(a==='kvXlsx'){cvXlsx(c,gK,gT,b);return;}if(a==='kvPdf'){cvPdf(c,gH,gv==='co'?'회사별표':'담보별표',b);return;}printHtml(gH,'rpt xbook cvbook');return;}
+    if(a==='cvGo'){cvGo(b);return;}
+    if((a==='cvHide'||a==='cvHideAll'||a==='cvShowAll')&&c){gather();var hd=c.cvHide=c.cvHide||{};if(a==='cvShowAll')c.cvHide={};else (a==='cvHide'?[b.dataset.key]:JSON.parse(b.dataset.keys||'[]')).forEach(function(k){hd[k]=1;});touch(c);var y1=window.scrollY;render();window.scrollTo(0,y1);return;}
     if(a==='cvPdf'){arcBasic(c);cvPdf(c,cvOutHtml(c),st.rview==='co'?'회사별표':'담보별표',b);return;}
     if(a==='cvXlsx'){cvXlsx(c,cvOutK(c),cvOutT(c,'cov'),b);return;}
     if(a==='sortK'){if(st.step===2&&c)gatherDocs(c);st.sort=b.dataset.m;saveSort();var y=window.scrollY;render();window.scrollTo(0,y);return;}
