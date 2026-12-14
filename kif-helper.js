@@ -1,4 +1,8 @@
-/* 한보금on 도우미 v1.1 (2026-12-11)
+/* 한보금on 도우미 v2.0 (2026-12-14)
+   v2.0: 「사용 방법」 안내 15가지, 「~하려고 해」 같은 말로 화면 열기 보강(보험금 계산기·계산기 고르기),
+         포털에 올라온 자료 찾기(교육자료·컨셉·가설·소식지·일정·시상·스크립트 자료실·담보 사전·원픽·비교 자료),
+         「제일 싼 암 진단비」 같은 가격 질문은 올라온 비교 자료(3대질병·담보별 비교견적)에서 출처·기준일과 함께 답함.
+         내 AI(API 키)가 있으면 못 알아들은 말만 AI가 메뉴·자료를 고름(숫자는 포털 계산).
    v1.1: 버튼 그림을 안경 쓴 로봇 「챗봇」 아이콘(chatbot.png, 시안 A 남색·금색)으로 바꿈.
    화면 오른쪽 아래 챗봇 버튼으로 여는 「한보금on 도우미」 챗봇. 모든 화면에 이 파일 하나를 넣는다.
    - 화면을 옮겨도 대화·창 열림 상태가 이어진다(sessionStorage, 이 탭 안에서만).
@@ -10,7 +14,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='1.1';
+var VER='2.0';
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -29,6 +33,8 @@ function onlyCho(t){return /^[ㄱ-ㅎ\s]+$/.test(String(t||'').trim());}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function rel(){var p=decodeURIComponent(location.pathname),r=decodeURIComponent(new URL(ROOT).pathname);return p.indexOf(r)===0?p.slice(r.length):p.replace(/^\//,'');}
 function vis(el){if(!el||!el.getClientRects().length)return false;var s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity!==0;}
+/* 받침에 맞는 조사(을/를, 이/가) */
+function jo(w,a,b){var c=String(w||'').trim().slice(-1).charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return w+((c-0xAC00)%28?a:b);return w+a+'('+b+')';}
 function won(n){return n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ko-KR')+'원';}
 
 /* ---------------- 화면 목록 · 설명 ----------------
@@ -71,7 +77,7 @@ var CALCS=[
   ['death','사망보장 필요액 계산기',/사망보장|사망보험금.*필요|필요.*사망/],['ci','중대질병 필요자금 계산기',/중대질병|암.*필요자금|ci계산/],['ltc','간병·장기요양 필요액 계산기',/간병|장기요양|요양/],
   ['kid','자녀보험 필요액 계산기',/자녀보험|어린이|태아/],['fit','적정 보험료 진단 계산기',/적정.*보험료|보험료.*적정|보험료.*진단/],['termwl','정기 vs 종신 비교 계산기',/정기.*종신|종신.*정기/],
   ['med','의료비 부담 계산기',/의료비/],['refund','환급률·연환산 수익률 계산기',/환급률.*계산|연환산|수익률.*환급/],['renew','갱신형 보험료 증가 계산기',/갱신/],
-  ['retire','은퇴자금 계산기',/은퇴자금|노후자금.*얼마|은퇴.*계산/],['annuity','연금 수령액 계산기',/연금.*수령액|연금.*얼마/],['draw','노후자금 인출 기간 계산기',/인출/],
+  ['retire','은퇴자금 계산기',/은퇴자금|노후자금.*얼마|은퇴.*계산|(노후|은퇴).*(얼마|필요)/],['annuity','연금 수령액 계산기',/연금.*수령액|연금.*얼마/],['draw','노후자금 인출 기간 계산기',/인출/],
   ['irp','연금저축·IRP 세액공제 계산기',/irp|연금저축|세액공제/],['nps','국민연금 수령 시기 비교 계산기',/국민연금/],['crevasse','은퇴 크레바스 계산기',/크레바스/],['pillar','3층 연금 점검 계산기',/3층/],
   ['sev','퇴직금 계산기',/퇴직금(?!.*임원)/],['sevtax','퇴직소득세 계산기',/퇴직소득세/],['fv','미래가치 계산기',/미래가치|목돈/],['pv','현재가치 계산기',/현재가치/],['comp','복리 vs 단리 계산기',/복리|단리/],
   ['goal','목표자금 월 저축액 계산기',/목표자금|월저축/],['loan','대출 상환 계산기',/대출/],['cagr','연평균 수익률 계산기',/연평균|cagr/],['real','물가 반영 실질가치 계산기',/물가|실질가치/],
@@ -87,6 +93,7 @@ function slots(q){var s={},c=[];
   if(/간편|유병/.test(q)){s.review='간편심사';c.push('간편심사');}else if(/일반심사/.test(q)){s.review='일반심사';c.push('일반심사');}
   s.clicks=c;return s;}
 var NAV=[
+  {id:'claimcalc',re:/(실손|실비).*(보험금|얼마|계산)|보험금.*(계산|얼마)|(자동차|교통)\s*사고.*(합의|보험금|계산)|합의금|산재|근재|배상\s*책임/,go:function(q){var h=/자동차|교통|합의금/.test(q)?['car','자동차보험']:/산재|근재|배상/.test(q)?['work','산재·근재·배상책임']:['silson','실손의료비'];return {p:'calc',claimc:h[0],name:'보험금 계산기 · '+h[1]};}},
   {id:'wl_cheap',re:/(종신|단기납).*(싼|저렴|최저|가성비|보험료.*(낮|적|싸)|제일.*낮)|(싼|저렴|최저).*(종신|단기납)/,go:function(q){var s=slots(q);return {tool:'wholelife',clicks:s.clicks.concat(['월 보험료']),sum:'wl',why:'월 보험료 낮은 순'};}},
   {id:'wl_rr',re:/(종신|단기납).*(환급률|환급.*(높|좋|많))|(환급률|환급.*높).*(종신|단기납)/,go:function(q){var s=slots(q);return {tool:'wholelife',clicks:s.clicks.concat(['환급률']),sum:'wl',why:'환급률 높은 순'};}},
   {id:'wl_death',re:/(종신|단기납).*사망.*(높|많|큰)/,go:function(q){var s=slots(q);if(!s.amount)s.clicks.unshift('5천만원');return {tool:'wholelife',clicks:s.clicks.concat(['사망보장금']),sum:'wl',why:'사망보장금 높은 순'};}},
@@ -96,7 +103,7 @@ var NAV=[
   {id:'nonlife',re:/담보별|손해보험|손보|비교견적(?!.*자동차)/,go:{tool:'nonlife'}},
   {id:'life',re:/생명보험|가이드북|생보/,go:{tool:'life'}},
   {id:'onepick',re:/원픽|이번달.*(추천|상품)|추천상품/,go:{tool:'onepick'}},
-  {id:'calc',re:/계산/,go:function(q){var c=CALCS.filter(function(x){return x[2].test(q);})[0];return c?{p:'calc',calc:c[0],name:c[1]}:{p:'calc'};}},
+  {id:'calc',re:/계산/,go:function(q){var c=CALCS.filter(function(x){return x[2].test(q);})[0]||calcGuess(q);return c?{p:'calc',calc:c[0],name:c[1]}:{p:'calc'};}},
   {id:'calc2',re:/상속세|증여세|법인세|퇴직금|국민연금|4대보험|가지급금|비상장/,go:function(q){var c=CALCS.filter(function(x){return x[2].test(q);})[0];return c?{p:'calc',calc:c[0],name:c[1]}:{p:'calc'};}},
   {id:'ai2r',re:/고급형.*리포트|고객리포트|리포트/,go:{p:'ai2',adv:'report'}},
   {id:'ai2',re:/고급형|연금설계|자산설계|상담설계|노후설계/,go:{p:'ai2'}},
@@ -117,6 +124,9 @@ var NAV=[
   {id:'compare',re:/상품비교|비교/,go:{p:'compare'}},
   {id:'home',re:/^홈$|홈으로|첫화면|처음화면/,go:{p:'home'}}
 ];
+/* 계산기 이름과 겹치는 낱말이 가장 많은 계산기(「노후에 얼마 필요한지 계산하려고 해」 → 은퇴자금) */
+function calcGuess(q){var w=String(q).replace(/계산(기|하려고|하고|해|할|하는|좀)?|하려고|싶어|해\s*줘|해요|좀|얼마|나와|되는지|인지/g,' ').split(/\s+/).map(function(x){return norm(x).replace(/(을|를|이|가|은|는|의|에|로|으로)$/,'');}).filter(function(x){return x.length>=2;});
+  var best=null,bs=0;CALCS.forEach(function(c){var nm=norm(c[1]),s=0;w.forEach(function(x){if(nm.indexOf(x)>=0)s+=2;else if(nm.indexOf(x.slice(0,2))>=0)s+=1;});if(s>bs){bs=s;best=c;}});return bs>=2?best:null;}
 function tName(t){if(!t)return '';if(t.name)return t.name;if(t.tool)return SCR[t.tool].n;if(t.adv)return '고급형 · '+(ADV_TABS[t.adv]||'');return (SCR[t.p]||{}).n||'';}
 
 /* ---------------- 문제 해결 규칙표 ----------------
@@ -265,6 +275,8 @@ function css(){
   '.kh-rank li span{color:var(--kh-mute);font-size:12px;flex:1 1 100%;order:3}.kh-rank em{font-style:normal;font-weight:700;margin-left:auto;color:var(--kh-ink)}.kh-rank li:first-child em{color:var(--kh-goldt)}',
   '.kh-rank li::before{counter-increment:kr;content:counter(kr) "위";font-weight:700;color:var(--kh-mute);font-size:12px;min-width:26px}.kh-rank{counter-reset:kr}',
   '.kh-src{font-size:12px;color:var(--kh-mute)}',
+  '.kh-find{list-style:decimal;padding-left:20px!important}.kh-find li{border-bottom:1px solid var(--kh-line);padding:4px 0}.kh-find li b{color:var(--kh-navy)}.kh-find em{font-style:normal;color:var(--kh-mute);font-size:12px;margin-left:6px}.kh-find .kh-s{display:block;color:var(--kh-ink2);font-size:12.5px}',
+  '.kh-k{display:inline-block;font-size:11px;font-weight:700;color:var(--kh-goldt);background:var(--kh-goldbg);border:1px solid var(--kh-goldl);border-radius:3px;padding:0 5px;margin-right:5px;vertical-align:1px}',
   '.kh-cause{color:var(--kh-ink2)}.kh-err{background:#fff;border-left:3px solid var(--kh-bad);padding:6px 8px;margin:4px 0 8px;font-size:12.5px;color:var(--kh-bad)}',
   '.kh-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
   '.kh-a{border:1px solid var(--kh-navy3);background:#fff;color:var(--kh-navy);border-radius:4px;padding:6px 10px;font:500 13px/1.3 var(--kh-f);cursor:pointer;text-align:left}',
@@ -298,11 +310,11 @@ function build(){
   var em=ROOT+'chatbot.png?v=1';
   box.innerHTML='<button type="button" class="kh-fab" aria-label="한보금on 도우미 열기" aria-expanded="false" aria-controls="khPn"><img src="'+em+'" alt=""></button><span class="kh-tip" aria-hidden="true">무엇을 도와드릴까요?</span>'+
     '<section class="kh-pn" id="khPn" role="dialog" aria-label="한보금on 도우미" hidden>'+
-    '<div class="kh-hd"><img src="'+em+'" alt="한보금on 챗봇"><div><b>한보금on 도우미</b><small>말로 찾기 · 문제 해결 · 입력 점검</small></div><button type="button" class="kh-new" title="대화를 비우고 새로 시작">새 대화</button><button type="button" class="kh-x" aria-label="도우미 닫기">✕</button></div>'+
+    '<div class="kh-hd"><img src="'+em+'" alt="한보금on 챗봇"><div><b>한보금on 도우미</b><small>화면 열기 · 자료 찾기 · 사용 방법 · 문제 해결</small></div><button type="button" class="kh-new" title="대화를 비우고 새로 시작">새 대화</button><button type="button" class="kh-x" aria-label="도우미 닫기">✕</button></div>'+
     '<div class="kh-where" aria-live="polite"></div>'+
     '<div class="kh-log" role="log" aria-live="polite"></div>'+
     '<div class="kh-quick"></div>'+
-    '<form class="kh-in"><textarea rows="1" placeholder="예: 제일 싼 종신보험 뭐야?" aria-label="도우미에게 물어보기"></textarea>'+
+    '<form class="kh-in"><textarea rows="1" placeholder="예: 달러 관련 자료 찾아줘" aria-label="도우미에게 물어보기"></textarea>'+
     ((window.SpeechRecognition||window.webkitSpeechRecognition)?'<button type="button" class="kh-mic" aria-label="말로 묻기" title="말로 묻기">'+MIC+'</button>':'')+
     '<button type="submit" class="kh-send">보내기</button></form>'+
     '<div class="kh-note">고객 자료와 파일은 이 기기 밖으로 보내지 않습니다.</div></section>';
@@ -346,8 +358,8 @@ function quick(){
   var id=curScr(),Q=[];
   if(id==='ai'||id==='ai2'||id==='adv')Q.push(['문제 해결',{k:'scan'}],['입력 점검',{k:'check'}],['다음에 할 일',{k:'next'}]);
   else if(TOOLS[id])Q.push(['이 화면 설명',{k:'help'}],['제일 싼 종신보험',{k:'say',q:'제일 싼 종신보험'}]);
-  else Q.push(['제일 싼 종신보험',{k:'say',q:'제일 싼 종신보험 뭐야?'}],['보장분석 하기',{k:'say',q:'보장분석'}],['문제 해결',{k:'scan'}]);
-  Q.push(['이 화면 설명',{k:'help'}],['고객 찾기',{k:'custask'}],['오늘 할 일',{k:'today'}],['전체 메뉴',{k:'menu'}]);
+  else Q.push(['사용 방법',{k:'howmenu'}],['자료 찾기',{k:'find'}],['제일 싼 암 진단비',{k:'say',q:'제일 싼 암 진단비는?'}],['문제 해결',{k:'scan'}]);
+  Q.push(['사용 방법',{k:'howmenu'}],['자료 찾기',{k:'find'}],['이 화면 설명',{k:'help'}],['고객 찾기',{k:'custask'}],['오늘 할 일',{k:'today'}],['전체 메뉴',{k:'menu'}]);
   var seen={};W.quick.innerHTML=Q.filter(function(x){if(seen[x[0]])return false;seen[x[0]]=1;return true;}).map(function(x){return '<button type="button" data-x="'+esc(JSON.stringify(x[1]))+'">'+esc(x[0])+'</button>';}).join('');
 }
 function actHtml(a){return '<div class="kh-acts">'+a.map(function(x){return '<button type="button" class="kh-a'+(x.s?' '+x.s:'')+'" data-x="'+esc(JSON.stringify(x.x))+'">'+esc(x.l)+'</button>';}).join('')+'</div>';}
@@ -360,7 +372,7 @@ function bot(t,a){push({w:'b',t:t,a:a||[]});}
 function user(t){push({w:'u',t:t});}
 function sep(t){push({w:'s',t:t});}
 function greet(fresh){
-  bot('<p>부장님, 한보금on 도우미입니다.</p><p>하고 싶은 일을 말씀하시면 그 화면으로 옮겨 드리고, 보장분석이 막히면 원인과 할 일을 알려 드립니다.</p><p class="kh-src">예: 「제일 싼 종신보험 뭐야?」, 「상속세 계산기」, 「자료를 못 읽어」, 「김민준 고객」</p>');
+  bot('<p>부장님, 한보금on 도우미입니다.</p><p>하고 싶은 일을 말씀하시면 그 화면을 열어 드리고, 포털에 올라온 자료를 찾아 드리고, 사용 방법과 막힌 곳의 해결법을 알려 드립니다.</p><p class="kh-src">예: 「상속세 계산하려고 해」, 「달러 관련 자료 찾아줘」, 「제일 싼 암 진단비는?」, 「제안서 출력하는 법」, 「자료를 못 읽어」</p>');
   if(fresh)where();
 }
 
@@ -388,13 +400,237 @@ function run(x,label){
     case 'notify':notify(x);return;
     case 'copy':copy(x.t);return;
     case 'step2':goStep(2);return;
+    case 'how':user(label);howto(x.id);return;
+    case 'howmenu':user('사용 방법');howMenu();return;
+    case 'item':user(label.replace(/^\d+\.\s*/,''));openItem(x.i);return;
+    case 'file':openFile(x.f,x.t);return;
+    case 'find':user('자료 찾기');bot('<p>찾을 자료를 말씀해 주세요. 포털에 올라온 교육자료·컨셉·소식지·스크립트·담보 사전·비교 자료에서 찾습니다.</p><p class="kh-src">예: 「달러 관련 자료」, 「간병 컨셉 자료」, 「암 주요치료비 스크립트」</p>');W.ta.value='';W.ta.placeholder='예: 달러 관련 자료 찾아줘';W.ta.focus();return;
   }
 }
+
+
+/* ================= v2.0 사용 방법 안내 · 자료 찾기 · 가격 답 =================
+   - 사용 방법: 아래 HOWTO 표(규칙)로 답한다. AI 없이 늘 같은 답.
+   - 자료 찾기: 포털에 올라온 자료(교육자료·이달의 컨셉·지난 컨셉·대표 상품 가설·소식지·개정 일정·시상·공지·교육센터 강의·
+     스크립트 자료실·담보 사전·원픽·상품 비교 자료)를 이 브라우저 안에서 낱말로 찾는다. 고객 자료는 보지 않는다.
+   - 가격 답(「제일 싼 암 진단비」): 올라온 비교 자료(3대질병 진단비 비교·담보별 비교견적)에 근거가 있을 때만,
+     자료 이름·기준일·기준 조건을 함께 보여 준다. 숫자는 늘 포털이 자료에서 직접 계산한다(AI는 숫자를 만들지 않는다).
+   - 내 AI(API 키)가 등록돼 있으면, 규칙으로 못 알아들은 말만 AI에게 「어느 메뉴·어느 자료인지」 고르게 한다.
+     AI에게는 메뉴 이름과 자료 제목 목록, FC가 쓴 질문(개인정보 가림)만 보낸다. */
+var HOWTO=[
+  {id:'ai',t:'AI보장분석(기본형) 하는 법',m:/보장분석|기본형|증권.*(분석|읽)|기계약/,go:{p:'ai'},s:['왼쪽 고객 목록에서 「새 고객」을 누르고 ① 고객 정보(이름·생년월일·성별)를 넣습니다.','② 기존 계약 입력에서 증권·가입설계서(PDF·사진·엑셀)를 첨부하면 AI가 담보를 읽습니다. 읽은 계약을 펼쳐 금액을 확인하고 「확인 완료」를 누릅니다.','③④ 상담 관점(옵션)과 샘플을 고르면 ⑤ 기계약 분석이 나옵니다.','제안할 상품이 있으면 ⑥ 제안안 입력에 가입설계서를 「신규」로 첨부하고, ⑦⑧ 옵션·샘플을 고르면 ⑨ 제안서가 만들어집니다.','인쇄·PDF·PPT로 저장하거나 「내 자료함」에 보관합니다. 숫자는 가입설계서와 꼭 대조하세요.']},
+  {id:'ai2',t:'AI보장분석(고급형) 하는 법',m:/고급형|연금설계|자산설계|상담설계|노후설계/,go:{p:'ai2'},s:['위쪽 「상담 설계」 탭에서 고객 정보와 보장·연금·자산 항목을 넣습니다.','증권이 있으면 AI가 읽어 입력칸을 채웁니다(내 AI 등록 필요). 숫자는 고급형 계산 규칙으로 포털이 계산합니다.','「고객 리포트」 탭에서 결과를 확인하고 PDF로 인쇄하거나 발표 화면으로 봅니다.']},
+  {id:'proposal',t:'제안서 만들고 출력하는 법',m:/제안서|리포트.*(출력|인쇄|만들)|출력|인쇄|ppt.*저장|pdf.*저장/,go:{p:'ai'},s:['AI보장분석 기본형에서 고객을 고르고 ⑥ 제안안 입력에 제안할 가입설계서를 「신규」로 첨부합니다.','⑦⑧에서 제안서 옵션과 샘플(출력 형태)을 고릅니다.','⑨ 제안서 화면 위쪽의 인쇄 · PDF · PPT 저장 버튼으로 출력합니다. 인쇄 창이 안 뜨면 주소창 오른쪽에서 팝업을 「항상 허용」하세요.','만든 제안서는 「내 자료함」에 고객별로 보관되어 다시 열 수 있습니다.']},
+  {id:'key',t:'내 AI(API 키) 등록하는 법',m:/api|키\s*등록|ai\s*(등록|연결)|내\s*ai|클로드|claude|gemini|제미나이|챗gpt|chatgpt/i,act:'aiset',s:['홈 화면의 「내 AI 등록하기」(또는 내 정보 › AI 연결하기)를 누릅니다.','쓰실 AI(Claude · ChatGPT · Gemini)를 고르고, 그 회사 사이트에서 받은 API 키를 붙여넣고 저장합니다.','한 번 등록하면 AI보장분석·약관 분석·상품 비교 읽기·도우미가 모두 같은 AI를 씁니다. 키가 없으면 「복사·붙여넣기」 방식으로도 쓸 수 있습니다.']},
+  {id:'install',t:'바탕화면·휴대폰에 아이콘 만드는 법',m:/아이콘|바탕\s*화면|홈\s*화면.*(추가|설치)|설치|앱으로/,go:{p:'home'},s:['PC: 관리자가 보내 드린 PC용 설치 링크(pc.html)를 크롬·엣지로 열고 「설치」를 누르면 바탕화면에 아이콘이 생깁니다.','휴대폰: 휴대폰용 링크(phone.html)를 열고 안내대로 「홈 화면에 추가」를 누릅니다. 아이폰은 사파리 공유 버튼 › 「홈 화면에 추가」입니다.','아이콘을 눌러도 안 열리면 작업 표시줄에 최소화된 창이 있는지 먼저 확인하세요.']},
+  {id:'pw',t:'비밀번호 바꾸는 법',m:/비밀번호/,go:{p:'me'},s:['맨 위 「내 정보」를 누릅니다.','「비밀번호 변경」 칸에 지금 비밀번호와 새 비밀번호를 넣고 「비밀번호 바꾸기」를 누릅니다.','비밀번호를 잊었으면 로그인 화면에서 초기화를 요청하면 관리자가 임시 비밀번호를 드립니다.']},
+  {id:'backup',t:'고객 자료 백업·다른 기기로 옮기는 법',m:/백업|옮기|다른\s*(기기|컴퓨터|pc|폰)|자료\s*보관|저장\s*폴더/i,go:{p:'me'},s:['고객 자료·상담기록은 서버가 아니라 이 기기 브라우저에만 저장됩니다.','「내 정보 › 고객 자료 보관」에서 파일로 저장(내 PC·내 클라우드 폴더)합니다.','다른 기기에서는 같은 메뉴의 불러오기로 그 파일을 열면 고객 자료가 옮겨집니다.']},
+  {id:'claimform',t:'보험금 청구서 작성·출력하는 법',m:/청구서|보험금\s*청구|청구\s*양식/,go:{p:'claimform'},s:['「보험금 청구서」 메뉴에서 보험사를 고릅니다(41곳).','주요 회사는 공통 칸(피보험자·사고 내용·계좌 등)에 한 번 입력하면 회사 양식에 자동으로 채워집니다.','「출력」으로 인쇄하거나 PDF로 저장합니다. 입력값은 저장하지 않고 화면을 떠나면 지워집니다.']},
+  {id:'policy',t:'약관 찾고 분석하는 법',m:/약관/,go:{p:'policy'},s:['「약관 분석」 메뉴에서 「공시실에서 약관 찾기」로 보험사·상품명을 넣어 약관을 불러오거나, 가지고 있는 약관 PDF를 올립니다.','AI가 약관 전체를 읽어 보장 범위·면책·감액 조항을 표로 정리합니다. 못 읽은 쪽이 있으면 표시됩니다.','중요한 판단은 약관 원문 해당 쪽을 꼭 함께 확인하세요.']},
+  {id:'compare',t:'상품 비교 보는 법',m:/상품\s*비교|비교\s*(도구|화면)|원픽|가이드북/,go:{p:'compare'},s:['「상품 비교」에서 비교 도구(원픽·생명보험 가이드북·담보별 비교견적·단기납 종신·3대질병·경영인 정기)를 고릅니다.','나이·성별·납입기간 같은 조건을 고르고 정렬 기준을 누르면 유리한 순서로 보여 줍니다.','도우미에게 「제일 싼 암 진단비」, 「종신 환급률 높은 순」처럼 물어도 됩니다. 자료 기준일을 꼭 함께 안내하세요.']},
+  {id:'calc',t:'금융계산기 쓰는 법',m:/계산기|계산/,go:{p:'calc'},s:['「금융계산기」에서 상황·키워드·초성으로 계산기를 찾습니다. 맨 앞은 보험금 계산기(실손·자동차·산재)입니다.','숫자를 넣으면 바로 계산되고, 결과는 복사해서 고객에게 보내거나 인쇄할 수 있습니다.','도우미에게 「상속세 계산하려고 해」처럼 말하면 그 계산기를 바로 엽니다.']},
+  {id:'arcbox',t:'내 자료함 쓰는 법',m:/자료함|보관본/,go:{p:'arcbox'},s:['기본형·고급형에서 인쇄·PDF·「자료함에 보관」을 누르면 자동으로 보관됩니다(고객·종류별 최근 5개).','「내 자료함」에서 고객 이름·날짜로 찾아 다시 보고 인쇄합니다.','이 기기에만 보관되니 「내 정보 › 고객 자료 보관」으로 백업해 두세요.']},
+  {id:'uw',t:'언더라이팅 인수기준 찾는 법',m:/언더|인수|병력|고지/,go:{p:'uw'},s:['「언더라이팅 인수기준」에서 질병·회사·담보로 찾습니다.','최대 3개사까지 나란히 비교할 수 있습니다.','사내 교육용 자료라 고객에게 보내지 마세요. 실제 인수는 보험사 심사 결과가 우선입니다.']},
+  {id:'zoom',t:'글자·화면 크게 보는 법',m:/확대|크게|글자\s*크기|작게|잘\s*안\s*보/,s:['맨 위 오른쪽 「가+」를 누르면 글자가 커지고 「가-」로 줄입니다(지금 크기는 가운데 %로 보입니다).','휴대폰에서는 두 손가락으로 벌려 확대할 수도 있습니다.','어두운 화면이 편하면 ☾ 버튼으로 테마를 바꿉니다.']},
+  {id:'helper',t:'도우미에게 물어보는 법',m:/도우미|챗봇|뭘\s*물어|뭐\s*물어|뭘\s*할\s*수|무엇을\s*할\s*수/,s:['가고 싶은 화면: 「상속세 계산하려고 해」, 「보험금 청구서」, 「소식지」','자료 찾기: 「달러 관련 자료 찾아줘」, 「지난 컨셉 중 간병 자료」, 「암 주요치료비 스크립트」','가격 비교: 「제일 싼 암 진단비」, 「50세 여자 뇌혈관 진단비 싼 곳」, 「종신 7년납 환급률 높은 순」','막혔을 때: 「자료를 못 읽어」, 「키가 만료됐대」 → 원인과 할 일을 알려 드립니다.']}
+];
+function howto(id){var h=HOWTO.filter(function(x){return x.id===id;})[0];if(!h)return false;
+  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:'내 AI 등록 열기',x:{k:h.act},s:'p'});
+  a.push({l:'다른 사용 방법',x:{k:'howmenu'}});
+  bot('<p><b>'+esc(h.t)+'</b></p><ol>'+h.s.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>',a);return true;}
+function howMenu(){bot('<p>어떤 사용 방법이 궁금하세요? 누르면 순서대로 알려 드립니다.</p>',HOWTO.map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));}
+
+/* ---------- 포털 자료 불러오기 ---------- */
+var CT=null,CTP=null,IDX=null,DJ={};
+function setContent(c){CT=c;IDX=null;}
+function jget(path){var u=new URL(path,ROOT).href;u+=(u.indexOf('?')<0?'?':'&')+'_='+Date.now();if(window.KIFD&&KIFD.url)u=KIFD.url(u);return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function content(){if(CT)return Promise.resolve(CT);if(!CTP)CTP=jget('content.json').then(function(c){setContent(c);return c;}).catch(function(){CTP=null;return null;});return CTP;}
+function cmpData(id){if(DJ[id])return DJ[id];DJ[id]=jget('classic/data/'+id+'.json').catch(function(){return jget('classic/base/'+id+'.json');}).catch(function(){delete DJ[id];return null;});return DJ[id];}
+function fileExt(f){return (String(f||'').split('?')[0].split('.').pop()||'').toUpperCase();}
+function ymOf(f){var m=String(f||'').match(/(20\d{2})-(\d{2})/);return m?m[1]+'.'+m[2]:'';}
+
+/* ---------- 찾기 목록 만들기 ---------- */
+function buildIdx(c){
+  var L=[],add=function(o){o.n=norm(o.t);o.x=norm([o.t,o.s||'',o.x||''].join(' '));o.i=L.length;L.push(o);};
+  var A=function(v){return Array.isArray(v)?v:[];};
+  A(c.mats).forEach(function(m){if(!m||!m[1])return;add({k:m[2]==='이달의 컨셉'?'이달의 컨셉 자료':'교육 자료',t:m[1],s:m[3]||'',d:ymOf(m[4])||String(m[3]||'').slice(0,7),f:m[4],ty:m[0]});});
+  var cps=A(c.concepts).slice();if(c.concept&&c.concept.title)cps.unshift(c.concept);var seenC={};
+  cps.forEach(function(p){if(!p||!p.title)return;var key=(p.month||'')+p.title;if(seenC[key])return;seenC[key]=1;
+    add({k:'이달의 컨셉',t:p.title,s:[p.product,p.target,p.desc].filter(Boolean).join(' · '),x:A(p.steps).join(' '),d:p.month||'',f:p.file||'',go:{p:'concept'}});});
+  A(c.hypo).forEach(function(h){if(!h||!h[0])return;add({k:'대표 상품 가설',t:h[0],s:[h[1],h[2]].filter(Boolean).join(' · '),d:ymOf(h[3]),f:h[3]||'',go:{p:'hypo'}});});
+  A(c.news).forEach(function(n){if(!n)return;add({k:'보험사 소식지',t:n[4]||((n[1]||'')+' 소식지'),s:[n[1],n[2]].filter(Boolean).join(' · '),d:n[5]||String(n[0]||'').slice(0,7),f:n[3]||'',go:{p:'news'}});});
+  A(c.sched).forEach(function(x){if(!x||!x.t)return;add({k:'상품 개정 일정',t:(x.co?x.co+' ':'')+x.t,s:x.k||'',d:x.d||'',f:x.src||'',go:{p:'sched'}});});
+  A(c.awards).forEach(function(a){if(!a||!a[0])return;add({k:'시상 공지',t:a[0],s:[a[1],a[3]].filter(Boolean).join(' · '),d:ymOf(a[4]),f:a[4]||'',go:{p:'award'}});});
+  A(c.notices).forEach(function(n){if(!n||!n[1])return;add({k:'공지',t:n[1],d:String(n[0]||''),f:n[2]||'',go:{p:'home'}});});
+  A(c.lect).forEach(function(l){if(!l)return;var t=l[1]||l[0];if(!t)return;add({k:'교육센터 강의',t:t,s:l[0]&&l[1]?l[0]:'',d:'',go:{p:'edu'}});});
+  var sl=c.scriptlib||{};A(sl.blocks).forEach(function(b){if(!b||b.on===false||!b.title)return;
+    var sf=A(sl.files).filter(function(f){return f&&f.title===b.file;})[0];
+    add({k:'스크립트 자료실',t:b.title,s:b.core||'',x:[b.say,A(b.nums).join(' '),A(b.areas).join(' '),b.kind,b.src].join(' '),d:b.srcDate?String(b.srcDate).slice(0,7).replace('-','.'):'',f:sf?sf.file:'',body:{core:b.core,nums:A(b.nums),say:b.say,caution:b.caution,src:b.src}});});
+  var cd=c.covdict||{};A(cd.rows).forEach(function(r){if(!r||!r.name)return;
+    add({k:'담보 사전',t:(r.ins?r.ins+' ':'')+r.name,s:[r.area,r.pay,r.lim].filter(Boolean).join(' · '),x:[A(r.tr).join(' '),r.note,r.yu,r.gb].join(' '),d:r.at?String(r.at).slice(0,7).replace('-','.'):'',body:{core:[r.area?'보장 영역: '+r.area:'',A(r.tr).length?'보장 치료: '+A(r.tr).join(', '):'',r.pay?'지급: '+r.pay:'',r.lim?'한도: '+r.lim:''].filter(Boolean).join(' / '),nums:r.note?[r.note]:[],src:r.src}});});
+  var op=c.onepick||{};A(op.cats).forEach(function(k){if(!k||!k.name)return;
+    add({k:'이번 달의 원픽',t:k.name,s:[k.lead].concat(A(k.cols).map(function(x){return (x.co||'')+' '+(x.prod||'');})).join(' · '),d:op.month||'',go:{tool:'onepick'}});});
+  var cm=c.cmpdata||{},CN={life:'생명보험 가이드북 비교',wholelife:'단기납 종신보험 비교',ceoterm:'경영인 정기보험 비교',critical3:'3대질병 진단비 비교',nonlife:'담보별 비교견적',onepick:'이번 달의 원픽'};
+  Object.keys(cm).forEach(function(id){var x=cm[id]||{};add({k:'상품 비교 자료',t:CN[id]||x.title||id,s:x.title||'',d:x.month||'',upd:x.upd||'',f:x.file||'',go:{tool:id}});});
+  return L;}
+function idx(){return content().then(function(c){if(!c)return null;if(!IDX)IDX=buildIdx(c);return IDX;});}
+
+/* ---------- 말 → 찾을 낱말 ---------- */
+var SYN={
+  '달러':['달러','usd','외화','$','美'],'외화':['달러','외화','usd'],'암':['암'],'뇌':['뇌','뇌혈관','뇌졸중','뇌출혈'],'심장':['심장','허혈','심근경색'],
+  '간병':['간병','요양','장기요양'],'치매':['치매','인지'],'실손':['실손','실비'],'실비':['실손','실비'],'간편':['간편','유병','355','3.5.5','3·10·5'],
+  '유병':['간편','유병'],'종신':['종신'],'연금':['연금'],'어린이':['어린이','자녀','태아'],'자녀':['어린이','자녀','태아'],'운전자':['운전자'],
+  '법인':['법인','경영인','ceo','대표'],'경영인':['경영인','법인','ceo'],'수술':['수술'],'입원':['입원'],'진단':['진단'],'치료':['치료'],'환급':['환급'],'상속':['상속'],'증여':['증여']};
+var STOP=/^(자료|자료들|자료중|자료중에|파일|거|것|게|좀|더|다|그|이|저|뭐|뭔|뭐야|뭐가|무엇|어디|어디에|어디있어|있어|있나|있나요|있는|있을까|있을까요|찾아|찾아줘|찾아줘요|찾고|찾을|찾기|찾는|찾아봐|검색|검색해|보여|보여줘|알려|알려줘|주세요|줘|싶어|싶은데|싶어요|해줘|해|요|관련|관련된|대한|대해|대해서|에대한|지난|예전|옛날|이전|중에|중|에서|담보|담보의|올라온|올린|포털|내용|좀더|그리고|또|나|저기|혹시|있으면|좋겠어|필요해|부탁해)$/;
+function words(q){
+  var t=String(q||'').replace(/[?!.,~·'"`「」()\[\]{}:;]/g,' ').split(/\s+/).filter(Boolean),out=[];
+  t.forEach(function(w){w=w.toLowerCase();if(STOP.test(w))return;
+    var b=w.replace(/(에\s*대한|에대해|에대한|관련된|관련|이랑|하고|에서|으로|에게|까지|부터|처럼|이나|이요|이에요|예요|입니다|인데|은요|는요|이야|야|은|는|이|가|을|를|의|에|로|와|과|도|만|요)$/,'');
+    if(b.length<1||STOP.test(b))return;if(b.length===1&&!/[암뇌]/.test(b))return;out.push(b);});
+  var seen={};return out.filter(function(w){if(seen[w])return false;seen[w]=1;return true;});}
+function variants(w){var v=[norm(w)];Object.keys(SYN).forEach(function(k){if(w===k||w.indexOf(k)===0)SYN[k].forEach(function(s){v.push(norm(s));});});
+  if(/진단금$/.test(w))v.push(norm(w.replace(/진단금$/,'진단비')));var s={};return v.filter(function(x){if(!x||s[x])return false;s[x]=1;return true;});}
+
+/* ---------- 자료 찾기 ---------- */
+var KORD={'이달의 컨셉':1,'이달의 컨셉 자료':1,'교육 자료':2,'스크립트 자료실':3,'담보 사전':4,'이번 달의 원픽':5,'상품 비교 자료':5,'대표 상품 가설':6,'보험사 소식지':7,'상품 개정 일정':8,'시상 공지':9,'공지':10,'교육센터 강의':11};
+function score(it,W){var s=0,hit=0;W.forEach(function(vs){var best=0;vs.forEach(function(v){if(it.n.indexOf(v)>=0)best=Math.max(best,3);else if(it.x.indexOf(v)>=0)best=Math.max(best,1);});if(best)hit++;s+=best;});
+  return {s:s,hit:hit};}
+function kindWant(q){var K=[['스크립트',/스크립트|화법|멘트/],['담보 사전',/담보\s*사전|사전/],['보험사 소식지',/소식지/],['교육 자료',/교육\s*자료|교안|교육/],['이달의 컨셉',/컨셉/],['대표 상품 가설',/가설/],['시상 공지',/시상|캠페인/],['상품 개정 일정',/개정|판매\s*종료|절판|일정/],['이번 달의 원픽',/원픽/]];
+  for(var i=0;i<K.length;i++)if(K[i][1].test(q))return K[i][0];return '';}
+function search(q,L){
+  var ws=words(q).filter(function(w){return !/^(스크립트|화법|멘트|사전|소식지|교육|교안|컨셉|가설|시상|캠페인|개정|일정|원픽|찾아줘|자료실)$/.test(w);}),W=ws.map(variants),want=kindWant(q);
+  var R=[];if(!W.length&&!want)return {ws:ws,r:R,want:want};
+  L.forEach(function(it){var sc=W.length?score(it,W):{s:1,hit:0};if(W.length&&!sc.s)return;
+    var all=!W.length||sc.hit===W.length;if(W.length>1&&!all&&sc.hit<Math.ceil(W.length/2))return;
+    var s=sc.s+(all?4:0)+(want&&it.k.indexOf(want)===0?3:0)-(want&&it.k.indexOf(want)!==0?2:0);
+    if(want&&!W.length&&it.k.indexOf(want)!==0)return;
+    R.push({it:it,s:s,full:all});});
+  if(W.length>1){var full=R.filter(function(x){return x.full;});if(full.length>=3)R=full;}
+  R.sort(function(a,b){if(b.s!==a.s)return b.s-a.s;var d=String(b.it.d||'').localeCompare(String(a.it.d||''));if(d)return d;return (KORD[a.it.k]||20)-(KORD[b.it.k]||20);});
+  var seenT={};R=R.filter(function(x){var k=x.it.n;if(seenT[k])return false;seenT[k]=1;return true;});
+  return {ws:ws,r:R,want:want};}
+var FINDQ=/자료|찾아|찾고|찾을|찾는|검색|관련|에\s*대한|있어\?|있나|어디\s*(있|에)|스크립트|화법|담보\s*사전|교안/;
+function find(q,quiet){
+  return idx().then(function(L){
+    if(!L){if(!quiet)bot('<p>포털 자료를 불러오지 못했습니다. 로그인 후 다시 물어봐 주세요.</p>');return 0;}
+    var S0=search(q,L),R=S0.r;
+    if(/달러|usd|외화/i.test(q))return usdProducts().then(function(u){show(S0,u,q,quiet);return R.length+(u?u.length:0);});
+    show(S0,null,q,quiet);return R.length;});}
+function show(S0,usd,q,quiet){
+  var R=S0.r;if(!R.length&&!(usd&&usd.length)){if(!quiet)bot('<p>올라온 자료에서 「'+esc(S0.ws.join(' ')||q)+'」에 맞는 것을 찾지 못했습니다.</p>');return;}
+  var top=R.slice(0,8),h='<p>올라온 자료에서 <b>'+esc(S0.ws.join(' · ')||S0.want)+'</b> 관련 자료 '+R.length+'건을 찾았습니다'+(R.length>8?' (앞의 8건)':'')+'.</p>';
+  if(top.length)h+='<ol class="kh-find">'+top.map(function(x){var it=x.it;return '<li><span class="kh-k">'+esc(it.k)+'</span><b>'+esc(it.t)+'</b>'+(it.d?'<em>'+esc(it.d)+'</em>':'')+(it.s?'<span class="kh-s">'+esc(String(it.s).slice(0,90))+(String(it.s).length>90?'…':'')+'</span>':'')+'</li>';}).join('')+'</ol>';
+  if(usd&&usd.length){h+='<p><b>상품 비교 자료 속 달러 상품</b></p><ul class="kh-find">'+usd.slice(0,8).map(function(u){return '<li><span class="kh-k">'+esc(u.tool)+'</span><b>'+esc(u.co)+'</b> '+esc(u.prod)+(u.raw?'<em>'+esc(u.raw)+'</em>':'')+'</li>';}).join('')+'</ul><p class="kh-src">'+esc(usd.src)+'</p>';}
+  var a=top.map(function(x,i){var it=x.it;return {l:(i+1)+'. '+(it.body?'내용 보기':it.f?'열기':'화면으로')+' · '+(it.t.length>14?it.t.slice(0,13)+'…':it.t),x:{k:'item',i:it.i},s:i===0?'p':''};});
+  if(usd&&usd.length)a.push({l:'단기납 종신 비교 열기',x:{k:'go',to:{tool:'wholelife'}}});
+  bot(h,a);}
+/* 비교 자료에서 달러 상품 뽑기 */
+function usdProducts(){
+  var T=[['wholelife','단기납 종신'],['ceoterm','경영인 정기']];
+  return Promise.all([content()].concat(T.map(function(t){return cmpData(t[0]);}))).then(function(D){
+    var c=D[0]||{},cm=c.cmpdata||{},out=[],seen={},src=[];
+    T.forEach(function(t,i){var d=D[i+1];if(!d||!d.sets)return;var n=0;
+      Object.keys(d.sets).forEach(function(k){(d.sets[k].rows||[]).forEach(function(r){if(!r.usd)return;var key=t[0]+r.co+r.prod;if(seen[key])return;seen[key]=1;n++;out.push({tool:t[1],co:r.co,prod:r.prod,raw:r.ga&&/\$/.test(r.ga)?'가입 '+r.ga:''});});});
+      if(n){var x=cm[t[0]]||{};src.push(t[1]+' 비교자료'+(x.month?' '+x.month:'')+(x.upd?'(업데이트 '+x.upd+')':''));}});
+    out.src='출처: '+src.join(' · ');return out;});}
+function openItem(i){
+  var it=(IDX||[])[i];if(!it){bot('<p>자료 목록이 바뀌었습니다. 다시 물어봐 주세요.</p>');return;}
+  if(it.body){var b=it.body;bot('<p><span class="kh-k">'+esc(it.k)+'</span> <b>'+esc(it.t)+'</b></p>'+(b.core?'<p>'+esc(b.core)+'</p>':'')+(b.nums&&b.nums.length?'<ul>'+b.nums.slice(0,5).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+      (b.say?'<p><b>설명 예시</b> '+esc(b.say)+'</p>':'')+(b.caution?'<p class="kh-src">주의: '+esc(b.caution)+'</p>':'')+(b.src?'<p class="kh-src">출처: '+esc(b.src)+(it.d?' ('+esc(it.d)+')':'')+'</p>':''),
+      it.f?[{l:'원본 자료 열기',x:{k:'file',f:it.f,t:it.t},s:'p'},{l:'설명 복사',x:{k:'copy',t:[b.core,b.say].filter(Boolean).join('\n')}}]:[{l:'설명 복사',x:{k:'copy',t:[b.core,b.say].filter(Boolean).join('\n')}}]);return;}
+  if(it.f){openFile(it.f,it.t);return;}
+  if(it.go)goTo(it.go);}
+function openFile(f,t){
+  if(PID==='portal'&&inPortal()&&KIFNAV.open&&KIFNAV.open(f,t)){if(innerWidth<=640)setTimeout(close,50);bot('<p>'+esc(jo(t||'자료','을','를'))+' 열었습니다. 다 보신 뒤 닫기(✕)를 누르고 도우미 버튼을 누르면 이 대화로 돌아옵니다.</p>');return;}
+  var u=new URL(f,ROOT).href;if(window.KIFD&&KIFD.url)u=KIFD.url(u);var w=window.open(u,'_blank','noopener');
+  bot(w===null?'<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>':'<p>'+esc(jo(t||'자료','을','를'))+' 새 창으로 열었습니다.</p>');}
+
+/* ---------- 가격 답: 제일 싼 ○○ 진단비 ---------- */
+var CHEAP=/싼|싸게|싸요|저렴|최저|가장\s*낮|제일\s*낮|보험료\s*(낮|적)|가성비|최소\s*보험료/;
+function cond(q){var a=q.match(/(\d{2})\s*세/)||q.match(/(\d)0\s*대/),age=a?(a[0].indexOf('대')>0?+a[1]*10:+a[1]):(/어린이|자녀|아이|태아/.test(q)?10:40);
+  var sx=/여자|여성|여\b|여\s*\d|\d+\s*세?\s*여|주부|엄마|아내/.test(q)?['여']:/남자|남성|남\b|\d+\s*세?\s*남|아빠|남편/.test(q)?['남']:['남','여'];
+  var kind=/생명|생보/.test(q)?'생명보험':/손해|손보/.test(q)?'손해보험':'';
+  var uw=/유병|간편|355|3\.5\.5/.test(q)?'유병자':/건강\s*고지|건강체/.test(q)?'건강고지':'일반심사';
+  return {age:age,sx:sx,kind:kind,uw:uw,child:/어린이|자녀|아이|태아/.test(q)};}
+function nearest(list,age){var b=null;list.forEach(function(x){var n=parseInt(x,10);if(b===null||Math.abs(n-age)<Math.abs(parseInt(b,10)-age))b=x;});return b;}
+function c3Key(q){if(/유사암|소액암/.test(q))return '유사암';if(/뇌/.test(q))return '뇌혈관';if(/심장|허혈|심근/.test(q))return '허혈성';if(/암/.test(q))return '암';return '';}
+function coverWords(q){return words(q.replace(CHEAP,' ').replace(/제일|가장|보험료|보험|회사|상품|어디|곳|순서|순|비교|\d+\s*세|\d0\s*대|남자|여자|남성|여성|생명|생보|손해|손보|일반심사|간편|유병/g,' ')).map(function(w){return w.replace(/진단금$/,'진단비').replace(/^(암진단|암진단비)$/,'암진단비');});}
+function price(q){
+  var k3=c3Key(q),cw=coverWords(q);if(!k3&&!cw.length)return Promise.resolve(false);
+  var C=cond(q);
+  return Promise.all([content(),k3?cmpData('critical3'):null,cmpData('nonlife')]).then(function(D){
+    var c=D[0]||{},cm=c.cmpdata||{},out=[],acts=[];
+    /* 1) 3대질병 진단비 비교 */
+    var d3=D[1];if(k3&&d3&&d3.sets){
+      var keys=Object.keys(d3.sets).filter(function(k){var p=k.split('|');return p[1]===C.uw&&(!C.kind||p[0]===C.kind);});
+      var ages=(d3.sets[keys[0]]||{}).ages||[],ag=nearest(ages,C.age);
+      C.sx.forEach(function(sx){var rows=[];keys.forEach(function(k){(d3.sets[k].rows||[]).forEach(function(r){if(r.age!==ag||!r[sx]||r[sx][k3]==null)return;rows.push({co:r.co,prod:r.prod,v:r[sx][k3],kind:k.split('|')[0]});});});
+        rows.sort(function(a,b){return a.v-b.v;});if(!rows.length)return;var od=odd(rows);rows=od.ok;
+        out.push('<p><b>'+esc(ag+' '+sx+'자 · '+C.uw+(C.kind?' · '+C.kind:' · 손보·생보 함께'))+'</b> — '+esc(k3)+' 진단비 '+esc((d3.meta&&d3.meta.damboAmt&&d3.meta.damboAmt[k3])||'')+' 담보 보험료 낮은 순</p><ol class="kh-rank">'+
+          rows.slice(0,3).map(function(r){return '<li><b>'+esc(r.co)+'</b><span>'+esc(r.prod)+(C.kind?'':' · '+r.kind)+'</span><em>월 '+won(r.v)+'</em></li>';}).join('')+'</ol>'+oddNote(od.bad));});
+      var x3=cm.critical3||{};
+      if(out.length){out.push('<p class="kh-src">출처: 3대질병 진단비 비교 · '+esc(x3.title||'3대질병 진단비 보험료')+(x3.month?' · 기준월 '+esc(x3.month):'')+(x3.upd?' · 업데이트 '+esc(x3.upd):'')+' · 조건: '+esc((d3.meta&&d3.meta['기준'])||'')+'</p>');acts.push({l:'3대질병 비교 화면 열기',x:{k:'go',to:{tool:'critical3'}},s:'p'});}}
+    /* 2) 담보별 비교견적(손해보험 가이드북) */
+    var dn=D[2];if(dn&&dn.groups){
+      var G=dn.groups.filter(function(g){var cat=C.child?/어린이/.test(g.category):C.uw==='유병자'?/간편/.test(g.category):/장기종합|건강보험/.test(g.category);
+        if(!cat)return false;if(C.kind==='생명보험'&&!/생명/.test(g.type+g.category))return false;if(C.kind!=='생명보험'&&/생명/.test(g.type))return false;if(C.uw==='건강고지'!==/건강고지/.test(g.type))return false;return true;});
+      var ag2=nearest(G.map(function(g){return String(g.age);}),C.age),blk=[];
+      C.sx.forEach(function(sx){var g=G.filter(function(g){return String(g.age)===ag2&&g.sex===sx;})[0];if(!g)return;
+        var cv=pickCover(g.covers,k3,cw);if(!cv)return;
+        var rows=Object.keys(cv.premium||{}).filter(function(co){return cv.premium[co]!=null;}).map(function(co){return {co:co,prod:String((g.products||{})[co]||'').replace(/[\u000b\n]+/g,' '),v:cv.premium[co]};}).sort(function(a,b){return a.v-b.v;});
+        if(!rows.length)return;var od=odd(rows);rows=od.ok;
+        blk.push('<p><b>'+esc(g.title)+'</b> — '+esc(cv.label)+(cv.basis?' '+esc(cv.basis):'')+' 담보 보험료 낮은 순</p><ol class="kh-rank">'+rows.slice(0,3).map(function(r){return '<li><b>'+esc(r.co)+'</b><span>'+esc(r.prod)+'</span><em>월 '+won(r.v)+'</em></li>';}).join('')+'</ol>'+oddNote(od.bad));});
+      if(blk.length){var m=dn.meta||{};out=out.concat(blk);out.push('<p class="kh-src">출처: 담보별 비교견적(손해·생명 가이드북) · U/W 기준일 '+esc(m['U/W기준일']||'')+' · '+esc(String(m['기준']||'').replace(/^\d+세\s*·\s*/,''))+'</p>');acts.push({l:'담보별 비교견적 열기',x:{k:'go',to:{tool:'nonlife'}},s:out.length&&k3?'':'p'});}}
+    if(!out.length)return false;
+    bot('<p>올라온 비교 자료에서 찾은 결과입니다. 숫자는 그 자료의 기준 조건 그대로이며, 담보 하나의 월 보험료입니다.</p>'+out.join('')+'<p class="kh-src">나이·성별·심사 방식이 다르면 순위가 바뀝니다. 「50세 여자」, 「간편」, 「생보만」처럼 덧붙여 물어보세요. 고객 안내 전에는 해당 회사 가입설계서로 꼭 확인하세요.</p>',
+      acts.concat([{l:'여자 기준으로',x:{k:'say',q:q.replace(/남자|남성/g,'')+' 여자'}},{l:'간편(유병자)으로',x:{k:'say',q:q+' 간편'}}]));
+    return true;});}
+/* 다른 회사보다 지나치게 낮은 값(중간값의 35% 미만)은 자료를 옮길 때 생긴 오류일 수 있어 순위에서 빼고 따로 알린다 */
+function odd(rows){var v=rows.map(function(r){return r.v;}).sort(function(a,b){return a-b;}),md=v[Math.floor(v.length/2)]||0;var ok=[],bad=[];rows.forEach(function(r){(md&&rows.length>=4&&r.v<md*0.35?bad:ok).push(r);});return {ok:ok,bad:bad};}
+function oddNote(bad){return bad.length?'<p class="kh-src">자료 값 확인 필요: '+bad.map(function(r){return esc(r.co)+' 월 '+won(r.v);}).join(', ')+' — 다른 회사보다 지나치게 낮아 자료 옮길 때 생긴 오류일 수 있어 순위에서 뺐습니다. 원본 비교표를 확인하세요.</p>':'';}
+function pickCover(cs,k3,cw){
+  var want=cw.map(norm).filter(Boolean);if(k3&&!want.length)want=[norm(k3==='뇌혈관'?'뇌혈관질환진단비':k3==='허혈성'?'허혈성심장질환진단비':k3==='유사암'?'유사암진단비':'암진단비')];
+  if(k3==='암'&&want.length===1&&want[0]==='암')want=['암진단비'];
+  var best=null,bs=-1;(cs||[]).forEach(function(c){var l=norm(c.label+' '+(c.key||''));var hit=want.filter(function(w){return l.indexOf(w)>=0||(w.length>2&&l.indexOf(w.replace(/비$/,''))>=0);}).length;if(!hit)return;
+    var s=hit*10-l.length/10-(/유사암/.test(l)&&k3!=='유사암'?20:0);if(s>bs){bs=s;best=c;}});
+  return best&&bs>0?best:null;}
+
+/* ---------- 내 AI(API 키)가 있으면: 못 알아들은 말을 AI가 고르게 ---------- */
+function aiReady(){var K=window.KIFAI;if(!K||!K.cfg)return false;try{var c=K.cfg(),p=c.prov,P=K.AIP||{};if(c.mode!=='ai')return false;
+  if(p==='company')return !!(K.companyOk&&K.companyOk());if(p==='claudeapp')return true;return !!(P[p]&&P[p].key&&c.keys[p]);}catch(e){return false;}}
+function aiRoute(q){
+  return idx().then(function(L){L=L||[];
+    var Q=window.KIFAI.scrub?KIFAI.scrub(q):q;
+    var S0=search(q,L).r.slice(0,40).map(function(x){return x.it;});
+    var rest=L.filter(function(it){return S0.indexOf(it)<0&&!/담보 사전|보험사 소식지/.test(it.k);}).slice(0,120);
+    var cat=S0.concat(rest).map(function(it){return it.i+'|'+it.k+'|'+it.t+(it.d?'|'+it.d:'');}).join('\n');
+    var menus=menuList().map(function(m){return m[0]+'|'+m[1]+'|'+((SCR[m[0]]||{}).w||'');}).join('\n');
+    var calcs=CALCS.map(function(x){return x[0]+'|'+x[1];}).join('\n');
+    var hows=HOWTO.map(function(h){return h.id+'|'+h.t;}).join('\n');
+    var pr='너는 보험 영업 포털 「한보금on」의 길잡이다. FC의 말을 읽고 아래 목록 중에서만 골라 JSON 하나로만 답하라. 목록에 없는 메뉴·자료·숫자·가격을 지어내지 마라.\n'+
+      '답 모양: {"type":"go|calc|find|price|howto|none","menu":"메뉴 id","calc":"계산기 id","ids":[자료 번호],"howto":"id","say":"FC에게 보여 줄 한 문장(존댓말, 50자 이내, 숫자·가격 금지)"}\n'+
+      '- 화면을 열고 싶어 하면 go(menu), 계산하려 하면 calc, 올라온 자료를 찾으면 find(ids 최대 6개, 관련 높은 순), 가장 싼·저렴한 보험료를 물으면 price, 사용 방법을 물으면 howto, 모르겠으면 none.\n'+
+      '\n[메뉴]\n'+menus+'\n\n[계산기]\n'+calcs+'\n\n[사용 방법]\n'+hows+'\n\n[올라온 자료: 번호|종류|제목|기준월]\n'+cat+'\n\n[FC의 말]\n'+Q;
+    return KIFAI.ask(pr,{text:'',images:[],scanned:[],want:'{"type":...} JSON 하나',check:function(r){return r&&typeof r==='object'&&typeof r.type==='string';}});
+  });}
+function aiTry(q){
+  if(!aiReady())return Promise.resolve(false);
+  bot('<p>규칙으로 바로 알아듣지 못해 등록하신 AI에게 어느 메뉴·자료인지 물어보고 있습니다…</p>');
+  return aiRoute(q).then(function(r){
+    var say=r.say?'<p>'+esc(String(r.say).replace(/\d[\d,]*\s*원/g,'').slice(0,80))+'</p>':'';
+    if(r.type==='go'&&r.menu){var m=menuList().filter(function(x){return x[0]===r.menu;})[0];if(m){if(say)bot(say);goTo(m[2]);return true;}}
+    if(r.type==='calc'&&r.calc){var c=CALCS.filter(function(x){return x[0]===r.calc;})[0];if(c){if(say)bot(say);goTo({p:'calc',calc:c[0],name:c[1]});return true;}}
+    if(r.type==='howto'&&r.howto&&howto(r.howto))return true;
+    if(r.type==='price')return price(q).then(function(ok){if(!ok)bot('<p>가격을 비교할 수 있는 올라온 자료를 찾지 못했습니다. 지금 비교 자료는 3대질병 진단비와 담보별 비교견적, 단기납 종신·경영인 정기입니다.</p>');return true;});
+    if(r.type==='find'&&Array.isArray(r.ids)&&IDX){var its=r.ids.map(function(i){return IDX[+i];}).filter(Boolean).slice(0,6);
+      if(its.length){show({r:its.map(function(it){return {it:it,s:1};}),ws:[],want:'AI가 고른'},null,q,false);if(say)bot(say+'<p class="kh-src">AI가 자료 제목을 보고 고른 결과입니다. 내용은 열어서 확인하세요.</p>');return true;}}
+    return false;
+  }).catch(function(e){bot('<p>AI에게 묻지 못했습니다('+esc((window.KIFAI&&KIFAI.err?KIFAI.err(e):'')||(e&&e.code)||'연결 오류')+'). 아래에서 골라 주세요.</p>');return false;});}
 
 /* ---------- 말 알아듣기 ---------- */
 function ask(q){
   q=String(q||'').trim();if(!q)return;if(!S.open)open(true);
-  user(q);W.ta.placeholder='예: 제일 싼 종신보험 뭐야?';
+  user(q);W.ta.placeholder='예: 달러 관련 자료 찾아줘';
   var n=norm(q);
   /* 초성만 쓴 경우: 메뉴 이름 초성과 맞춰 본다 */
   if(onlyCho(q)){var c=n,hit=menuList().filter(function(m){return cho(norm(m[1])).indexOf(c)===0||cho(norm(m[1])).indexOf(c)>=0;});
@@ -409,22 +645,38 @@ function ask(q){
     if(sc.length){scan(false,rs.length?rs[0].id:'');return;}
     if(rs.length){showRule(rs[0].id);if(rs.length>1)bot('<p>이런 경우일 수도 있습니다.</p>',rs.slice(1,4).map(function(r){return {l:r.t,x:{k:'rule',id:r.id}};}));return;}
     scan(true);return;}
-  /* 3) 점검 · 설명 · 다음 */
+  /* 3) 사용 방법 */
+  if(/(어떻게|방법|하는\s*법|쓰는\s*법|사용법|순서|요령)/.test(q)&&!CHEAP.test(q)){
+    var hw=HOWTO.filter(function(h){return h.m.test(q);});
+    if(hw.length){howto(hw[0].id);if(hw.length>1)bot('<p>이것도 찾으셨나요?</p>',hw.slice(1,4).map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));return;}
+    if(/사용\s*(법|방법)|쓰는\s*법|어떻게\s*(써|사용)/.test(q)&&!NAV.some(function(r){return r.id!=='home'&&(r.re.test(n)||r.re.test(q));})){help();howMenu();return;}}
+  /* 4) 점검 · 설명 · 다음 */
   if(/점검|빠진|빈\s*칸|입력.*확인|확인해\s*줘/.test(q)){check();return;}
   if(/전체\s*메뉴|메뉴\s*(뭐|목록|전체)|무슨\s*메뉴/.test(q)){menu();return;}
-  if(/(이|지금|여기)\s*(화면|메뉴|페이지).*(뭐|설명|어떻게)|설명해|사용법|어떻게\s*(써|사용)/.test(q)&&!NAV.some(function(r){return r.id!=='home'&&r.re.test(n);})){help();return;}
+  if(/(이|지금|여기)\s*(화면|메뉴|페이지).*(뭐|설명|어떻게)|설명해/.test(q)&&!NAV.some(function(r){return r.id!=='home'&&r.re.test(n);})){help();return;}
   if(/다음.*(뭐|할\s*일|단계)|이제\s*뭐|뭐\s*하면/.test(q)){next();return;}
   if(/오늘.*할\s*일|할\s*일/.test(q)){today();return;}
   if(/관리자.*(알려|알리|신고|문의)/.test(q)){notify({});return;}
-  /* 4) 화면 이동 */
-  for(var i=0;i<NAV.length;i++){var r=NAV[i];if(r.re.test(n)||r.re.test(q)){var t=typeof r.go==='function'?r.go(q):JSON.parse(JSON.stringify(r.go));
-    /* 지금 보고 있는 비교 화면에서 조건만 바꾸는 경우 */
-    goTo(t);return;}}
-  /* 5) 지금 단기납 종신 화면이면 조건 말만으로도 */
+  /* 5) 가격 질문: 「제일 싼 암 진단비」 — 단기납 종신은 비교 화면 정렬로(아래 화면 이동 규칙) */
+  if(CHEAP.test(q)&&!/종신|단기납/.test(q)){price(q).then(function(ok){if(ok)return;navOrFind(q,n);});return;}
+  /* 6) 자료 찾기: 「달러 관련 자료 찾아줘」 */
+  if(FINDQ.test(q)&&!/자료\s*(관리|올리|보관|함)|못\s*찾|고객\s*찾/.test(q)){find(q).then(function(cnt){if(cnt)return;var t=navRule(q,n);if(t){goTo(t);return;}fallback(q);});return;}
+  navOrFind(q,n);
+}
+function navRule(q,n){for(var i=0;i<NAV.length;i++){var r=NAV[i];if(r.re.test(n)||r.re.test(q))return typeof r.go==='function'?r.go(q):JSON.parse(JSON.stringify(r.go));}return null;}
+function navOrFind(q,n){
+  /* 화면 이동 */
+  var t=navRule(q,n);if(t){goTo(t);return;}
+  /* 지금 단기납 종신 화면이면 조건 말만으로도 */
   if(curScr()==='wholelife'){var s=slots(q),cl=s.clicks.slice();if(/보험료|싼/.test(q))cl.push('월 보험료');if(/환급률/.test(q))cl.push('환급률');if(cl.length){goTo({tool:'wholelife',clicks:cl,sum:'wl'});return;}}
-  /* 6) 못 알아들음: 비슷한 메뉴 2~3개 */
-  var cand=guess(q);
-  bot('<p>말씀을 정확히 알아듣지 못했습니다. 이 중에 찾으시는 화면이 있나요?</p>',cand.map(function(m){return {l:m[1],x:{k:'go',to:m[2]}};}).concat([{l:'전체 메뉴 보기',x:{k:'menu'}}]));
+  /* 규칙에 없는 말: 먼저 올라온 자료에서 찾아보고, 없으면 AI(등록한 경우) → 비슷한 메뉴 */
+  idx().then(function(L){var r=L?search(q,L):null;if(r&&r.r.length&&r.r[0].s>=4){find(q);return;}fallback(q);});
+}
+function fallback(q){
+  aiTry(q).then(function(ok){if(ok)return;
+    var cand=guess(q);
+    bot('<p>말씀을 정확히 알아듣지 못했습니다. 이 중에 찾으시는 화면이 있나요?</p>'+(aiReady()?'':'<p class="kh-src">「내 AI 등록」에서 API 키를 등록해 두면 이런 말도 AI가 알아듣고 메뉴·자료를 골라 드립니다.</p>'),
+      cand.map(function(m){return {l:m[1],x:{k:'go',to:m[2]}};}).concat([{l:'사용 방법 보기',x:{k:'howmenu'}},{l:'전체 메뉴 보기',x:{k:'menu'}}]));});
 }
 function menuList(){return [
   ['home','홈',{p:'home'}],['compare','상품 비교',{p:'compare'}],['wholelife','단기납 종신보험 비교',{tool:'wholelife'}],['critical3','3대질병 진단비 비교',{tool:'critical3'}],['ceoterm','경영인 정기보험 비교',{tool:'ceoterm'}],
@@ -461,6 +713,7 @@ function arrive(){
   var t=a.t||{},id=t.tool||t.p||(t.adv?'ai2':''),sc=SCR[id]||{};
   var txt='<p><b>'+esc(a.name||scrName(id))+'</b> 화면으로 왔습니다.'+(sc.nx?' 다음은 '+esc(sc.nx.replace(/^\s+/,'')):'')+'</p>';
   if(t.calc)txt='<p><b>'+esc(t.name||'금융계산기')+'</b>를 열었습니다. 숫자를 넣으면 바로 계산됩니다.</p>';
+  if(t.claimc){var fr=document.querySelector('iframe[name="calcfr"]');if(fr)fr.src=ROOT+'calc/claim.html?embed=1#'+t.claimc;else if(PID==='calc'&&/claim/.test(location.pathname))location.hash=t.claimc;txt='<p><b>'+esc(t.name)+'</b> 화면을 열었습니다. 진료비·사고 내용을 넣으면 받을 보험금을 계산합니다.</p>';}
   if(!t.sum)bot(txt);else S.wait={txt:txt,at:Date.now()},save();
   where();quick();
 }
@@ -652,7 +905,7 @@ function listen(){
   var fin='';
   REC.onresult=function(e){var t='';for(var i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=t;}W.ta.value=t;};
   REC.onerror=function(e){if(e.error==='not-allowed')bot('<p>마이크 사용이 막혀 있습니다. 주소창 왼쪽 자물쇠 › 마이크 › 허용으로 바꿔 주세요.</p>');};
-  REC.onend=function(){W.mic.classList.remove('on');W.mic.setAttribute('aria-label','말로 묻기');W.ta.placeholder='예: 제일 싼 종신보험 뭐야?';REC=null;var q=(fin||W.ta.value).trim();if(q){W.ta.value='';ask(q);}};
+  REC.onend=function(){W.mic.classList.remove('on');W.mic.setAttribute('aria-label','말로 묻기');W.ta.placeholder='예: 달러 관련 자료 찾아줘';REC=null;var q=(fin||W.ta.value).trim();if(q){W.ta.value='';ask(q);}};
   try{REC.start();}catch(e){REC=null;W.mic.classList.remove('on');}
 }
 
@@ -676,7 +929,7 @@ function start(){
 }
 
 window.KIFHELPER={version:VER,open:function(){open();},close:close,ask:ask,
-  content:function(c){if(c&&Array.isArray(c.helperRules)){loadRules(c.helperRules);try{localStorage.setItem(RK,JSON.stringify(c.helperRules));}catch(e){}}},
+  content:function(c){if(c&&typeof c==='object')setContent(c);if(c&&Array.isArray(c.helperRules)){loadRules(c.helperRules);try{localStorage.setItem(RK,JSON.stringify(c.helperRules));}catch(e){}}},
   rules:function(){return RULES.slice();}};
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();

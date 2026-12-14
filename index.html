@@ -1563,7 +1563,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
 <script src="scriptlib.js?v=20261130b"></script>
 <script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
-<script src="kif-helper.js?v=20261211b"></script>
+<script src="kif-helper.js?v=20261214a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -2146,7 +2146,9 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* 한보금on 도우미(kif-helper.js)가 화면을 옮길 때 쓰는 문 — 로그인한 뒤에만 */
   window.KIFNAV={ready:function(){return !!me&&!document.getElementById('app').hidden;},cur:function(){return me?cur:'';},tool:function(){return cur==='compare'?CMP.open:'';},
     go:function(id){if(!me||!PAGES[id])return false;go(id);return true;},
-    cmp:function(id){if(!me)return false;var x=cmpFind(id);if(x&&x.on!==false){cmpOpen(x);return true;}CMP.open='';go('compare');return false;}};
+    cmp:function(id){if(!me)return false;var x=cmpFind(id);if(x&&x.on!==false){cmpOpen(x);return true;}CMP.open='';go('compare');return false;},
+    /* 도우미 v2.0: 찾은 자료(교육자료·소식지·시상 등)를 포털 보기 창으로 연다 */
+    open:function(f,t){if(!me||!f)return false;try{openMat([(String(f).split('.').pop()||'').toUpperCase(),t||'','','',f]);return true;}catch(e){return false;}}};
   /* ---------- 관리자 콘텐츠: content.json 불러오기 · 편집 · 사이트 반영 ----------
      FC 화면은 열릴 때마다 사이트의 content.json을 읽어 공지·소식지·시상·컨셉 등을 바꿔 보여준다.
      관리자는 여기서 고친 내용을 복사해 GitHub의 content.json 편집 화면에 붙여넣고 저장(Commit)하면 반영된다. */
