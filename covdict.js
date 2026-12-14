@@ -10,7 +10,7 @@
 (function(){
 'use strict';
 if(window.KIFCOV)return;
-var V='v1.4 (2026-12-14)';
+var V='v1.5 (2026-12-14)';
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function today(){var d=new Date(),z=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
@@ -60,15 +60,22 @@ function find(name,ins,ar){var L=look(name);
   /* 「주요치료비Ⅱ(중환자실입원시)」처럼 병 이름이 빠진 이름은 정해진 보장 영역(묶음 제목)으로 앞말을 붙여 한 번 더 찾는다 */
   if((!L||!L.length)&&/^\s*주요치료/.test(String(name||''))){var pre=ar==='암 주요치료비'?['암']:ar==='순환계 주요치료비'?['순환계질환','순환계질환(3-5종)']:[];for(var i=0;i<pre.length&&(!L||!L.length);i++)L=look(pre[i]+String(name).trim());}
   var ik=insKey(ins);
-  /* v1.3 면밀히 찾기: 괄호를 모두 뺀 이름이 같고, 그 회사(또는 모든 회사) 사전에 그런 담보가 딱 하나뿐이면 같은 담보로 본다 */
-  if(!L||!L.length){index();var C=(CIDX[core(name)]||[]).filter(function(r){return !r.ins||!ik||sameIns(insKey(r.ins),ik);});if(C.length===1)L=C;}
-  if(!L||!L.length)return null;
-  if(ik){var a=L.filter(function(r){return sameIns(insKey(r.ins),ik);})[0];if(a)return a;}
-  /* 보험사가 다르면 이름이 같아도 보장 내용이 다를 수 있어 쓰지 않는다(보험사를 모를 때만 다른 회사 줄을 씀) */
-  return L.filter(function(r){return !r.ins;})[0]||(ik?null:L[0]);}
+  function pick(L){if(!L||!L.length)return null;
+    if(ik){var a=L.filter(function(r){return sameIns(insKey(r.ins),ik);})[0];if(a)return a;}
+    /* 보험사가 다르면 이름이 같아도 보장 내용이 다를 수 있어 쓰지 않는다(보험사를 모를 때만 다른 회사 줄을 씀) */
+    return L.filter(function(r){return !r.ins;})[0]||(ik?null:L[0]);}
+  var r=pick(L);if(r)return r;
+  /* v1.3 면밀히 찾기: 괄호를 모두 뺀 이름이 같고, 그 회사(또는 모든 회사 공통) 사전에 그런 담보가 하나뿐이면 같은 담보로 본다.
+     v1.5: 이름이 같은 줄이 다른 회사 것뿐일 때도 이 단계로 공통 줄을 찾고, 후보가 여럿이어도 보장 영역·치료가 모두 같으면 그 줄을 씀 */
+  index();var C=(CIDX[core(name)]||[]).filter(function(r){return !r.ins||!ik||sameIns(insKey(r.ins),ik);});
+  if(C.length>1){var same=C.filter(function(r){return sameIns(insKey(r.ins),ik);});if(same.length===1)C=same;}
+  if(C.length>1){var sg=function(r){return r.area+'|'+r.tr.join(',')+'|'+(r.parts||[]).join(',');};if(C.every(function(r){return sg(r)===sg(C[0]);}))C=[C[0]];}
+  return C.length===1?C[0]:null;}
 function sameIns(a,b){if(!a||!b)return false;var x=a.split('#'),y=b.split('#');return (x[1]||'')===(y[1]||'')&&(x[0]===y[0]||x[0].indexOf(y[0])>-1||y[0].indexOf(x[0])>-1);}
 function look(name){var L=index()[key(name)];if(!L||!L.length)L=BIDX[base(name)];return L;}
 function area(name,ins){var r=find(name,ins);return r&&r.area||'';}
+/* v1.5 「확인 필요」 = 치료 확인이 남은 줄, 또는 치료비 영역(암·항암·순환계)인데 보장 치료가 비어 있는 줄. 진단비·입원비·운전자 등 치료 구분이 없는 담보는 넣지 않음 */
+function needChk(r){return !!(r.chk.length||(!r.tr.length&&/^(암 주요치료비|항암 치료비|순환계 주요치료비)$/.test(r.area)));}
 /* 담보가 보장하는 치료: 사전 → 이름 글자 → 모름(확인 필요) */
 function tr(name,ins,ar){var r=find(name,ins,ar);
   /* 사전에 있는 담보는 사전 그대로 (치료 칸이 비어 있으면 치료 보장 없음 — 이름 글자로 짐작하지 않음) */
@@ -198,10 +205,10 @@ function adminHtml(){
   /* 4. 시험 */
   h+='<div class="panel"><h3>4. 담보 이름 시험해 보기 <span class="note">저장 전 사전으로 결과를 보여 줍니다</span></h3><div class="row" style="gap:8px;flex-wrap:wrap"><input class="in" id="cvdTest" style="flex:2 1 260px" placeholder="담보명 (예: 하이클래스암주요치료비Ⅱ(연간1회한))" value="'+esc(UI.test)+'"><input class="in" id="cvdTestIns" style="flex:1 1 120px" placeholder="보험사 (선택)" value="'+esc(UI.testIns)+'"><button class="btn sm" type="button" data-cvd="test">확인</button></div>'+testHtml()+'</div>';
   /* 5. 목록 */
-  var L=X.rows.filter(function(r){if(UI.f==='chk')return r.chk.length||(!r.tr.length);if(UI.f!=='all')return r.area===UI.f;return true;});
+  var L=X.rows.filter(function(r){if(UI.f==='chk')return needChk(r);if(UI.f!=='all')return r.area===UI.f;return true;});
   var cnt={};X.rows.forEach(function(r){cnt[r.area||'—']=(cnt[r.area||'—']||0)+1;});
   h+='<div class="panel"><h3>5. 사전 목록 <span class="note">'+X.rows.length+'줄</span></h3><div class="row" style="gap:8px;flex-wrap:wrap"><input class="in" id="cvdQ" style="flex:1 1 220px" placeholder="담보명·보험사로 찾기" value="'+esc(UI.q)+'"><button class="btn sm ghost" type="button" data-cvd="new">＋ 한 줄 직접 쓰기</button></div>'+
-    '<div class="nchips cm-tabs" style="margin-top:6px">'+[['all','전체',X.rows.length],['chk','확인 필요',X.rows.filter(function(r){return r.chk.length||!r.tr.length;}).length]].concat(AREAS.filter(function(a){return cnt[a];}).map(function(a){return [a,a,cnt[a]];})).map(function(t){return '<button type="button" class="tg'+(t[0]===UI.f?' on':'')+'" data-cvdf="'+esc(t[0])+'">'+esc(t[1])+' <span class="note">'+t[2]+'</span></button>';}).join('')+'</div>'+
+    '<div class="nchips cm-tabs" style="margin-top:6px">'+[['all','전체',X.rows.length],['chk','확인 필요',X.rows.filter(needChk).length]].concat(AREAS.filter(function(a){return cnt[a];}).map(function(a){return [a,a,cnt[a]];})).map(function(t){return '<button type="button" class="tg'+(t[0]===UI.f?' on':'')+'" data-cvdf="'+esc(t[0])+'">'+esc(t[1])+' <span class="note">'+t[2]+'</span></button>';}).join('')+'</div>'+
     (UI.edit==='new'?'<div class="cvd-res">'+form(null,'n')+'<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" type="button" data-cvd="addnew">사전에 넣기</button><button class="btn sm ghost" type="button" data-cvd="cancel">취소</button></div></div>':'')+
     (L.length?'<div class="wrap" style="margin-top:8px"><table class="cvd-t"><thead><tr><th>보험사</th><th>담보명</th><th>영역</th><th>보장 치료</th><th class="hidem">유사암</th><th class="hidem">전이·재발</th><th class="hidem">지급</th><th class="hidem">근거</th><th style="width:120px"></th></tr></thead><tbody>'+
       L.slice(0,300).map(function(r){var i=X.rows.indexOf(r);

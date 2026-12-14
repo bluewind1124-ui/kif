@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.8">
+<meta name="kif-build" content="2026-12-14.9">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1561,7 +1561,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
 <script src="ai-connect.js?v=20261208a"></script>
 <script src="policy.js?v=20261211b"></script>
 <script src="scriptlib.js?v=20261130b"></script>
-<script src="covdict.js?v=20261214g"></script>
+<script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
 <script src="kif-helper.js?v=20261211b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -4618,7 +4618,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   /* 규칙(2026-12-14 사용자): AI보장분석은 항상 담보 사전을 확인해 쓴다 — AI에 보내는 「담보사전」 (사전에 있는 담보 + 치료비 영역 담보) */
   function dictData(list){var out=[],seen={};(list||[]).forEach(function(it){if(it._virt)return;var nm=String(it.name||''),ins=it._ins||'',r=window.KIFCOV?KIFCOV.find(nm,ins,it.area):null;
       var b=bsplit(it,ins);if(!r&&!b&&!TR_AREAS.test(it.area||''))return;var key=nm+'|'+ins;if(seen[key])return;seen[key]=1;var t=trInfo(it,ins);
-      out.push({담보:nm,보험사:ins,영역:it.area||'',사전:r?'사전에 있음'+(r.name!==nm?' (사전 이름: '+r.name+')':''):'사전에 없음 — 담보 이름으로 짐작',보장치료:t.tr,확인필요:t.chk.length?t.chk:(t.tr.length?[]:['보장 치료 전체']),
+      out.push({담보:nm,보험사:ins,영역:it.area||'',사전:r?'사전에 있음'+(r.name!==nm?' (사전 이름: '+r.name+')':''):'사전에 없음 — 담보 이름으로 짐작',보장치료:t.tr,확인필요:t.chk.length?t.chk:(t.tr.length||!TR_AREAS.test(it.area||'')?[]:['보장 치료 전체']),
         묶음담보:b?'예 — 나눈 담보명: '+b.labels.join(' / ')+(b.src==='이름'?' (이름으로 짐작, 확인 필요)':''):'아니오',
         유사암:r&&r.yu||'',전이재발암:r&&r.meta||'',급여비급여:r&&r.gb||'',지급방식:r&&r.pay||'',한도:r&&r.lim||'',조건:r&&r.note||''});});return out;}
   function exampleCustomer(){
