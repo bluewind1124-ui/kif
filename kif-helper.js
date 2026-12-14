@@ -1,4 +1,5 @@
-/* 한보금on 도우미 v2.0 (2026-12-14)
+/* 한보금on 도우미 v2.1 (2026-12-14)
+   v2.1: 인사말의 고정 호칭 「부장님」을 로그인한 사람 이름(「○○님, 안녕하세요」)으로 바꿈. 이름을 모르면 「안녕하세요」.
    v2.0: 「사용 방법」 안내 15가지, 「~하려고 해」 같은 말로 화면 열기 보강(보험금 계산기·계산기 고르기),
          포털에 올라온 자료 찾기(교육자료·컨셉·가설·소식지·일정·시상·스크립트 자료실·담보 사전·원픽·비교 자료),
          「제일 싼 암 진단비」 같은 가격 질문은 올라온 비교 자료(3대질병·담보별 비교견적)에서 출처·기준일과 함께 답함.
@@ -14,7 +15,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='2.0';
+var VER='2.1';
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -371,8 +372,11 @@ function push(m){S.m.push(m);save();if(W.log){W.log.insertAdjacentHTML('beforeen
 function bot(t,a){push({w:'b',t:t,a:a||[]});}
 function user(t){push({w:'u',t:t});}
 function sep(t){push({w:'s',t:t});}
+/* 인사말에 쓸 이름: 로그인한 사람 이름(포털), 없으면 비워 「안녕하세요」만 */
+function who(){try{if(window.KIFNAV&&KIFNAV.me){var m=KIFNAV.me();if(m&&m.name)return String(m.name).slice(0,10);}}catch(e){}
+  try{var t=JSON.parse(localStorage.getItem('kif_tok')||'null'),p=t&&t.token?JSON.parse(decodeURIComponent(escape(atob(String(t.token).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))))):null;if(p&&p.name)return String(p.name).slice(0,10);}catch(e){}return '';}
 function greet(fresh){
-  bot('<p>부장님, 한보금on 도우미입니다.</p><p>하고 싶은 일을 말씀하시면 그 화면을 열어 드리고, 포털에 올라온 자료를 찾아 드리고, 사용 방법과 막힌 곳의 해결법을 알려 드립니다.</p><p class="kh-src">예: 「상속세 계산하려고 해」, 「달러 관련 자료 찾아줘」, 「제일 싼 암 진단비는?」, 「제안서 출력하는 법」, 「자료를 못 읽어」</p>');
+  var nm=who();bot('<p>'+(nm?esc(nm)+'님, 안녕하세요. ':'안녕하세요. ')+'한보금on 도우미입니다.</p><p>하고 싶은 일을 말씀하시면 그 화면을 열어 드리고, 포털에 올라온 자료를 찾아 드리고, 사용 방법과 막힌 곳의 해결법을 알려 드립니다.</p><p class="kh-src">예: 「상속세 계산하려고 해」, 「달러 관련 자료 찾아줘」, 「제일 싼 암 진단비는?」, 「제안서 출력하는 법」, 「자료를 못 읽어」</p>');
   if(fresh)where();
 }
 
