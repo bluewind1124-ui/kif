@@ -5077,7 +5077,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         '<h4 class="aig">고급 · 개인 API 키 <span class="note">키를 직접 만들어 넣는 방식</span></h4><div class="optg">'+adv.map(card).join('')+'</div>';
       if(AIP[p].key){
         h+='<div class="fgrid" style="margin-top:10px"><label class="f">'+AIP[p].name+' API 키<input class="in" id="aiKey" type="password" autocomplete="off" value="'+esc(c.keys[p]||'')+'" placeholder="키를 붙여넣기"></label>'+
-          '<label class="f">모델 <span class="note">비워 두면 관리자 기본값</span><input class="in" id="aiModelIn" value="'+esc(c.models[p]||'')+'" placeholder="'+esc(AI_ADMIN_MODELS[p]||AIP[p].model)+'"></label></div>'+
+          '<label class="f">모델 <span class="note">기본값 = 보장분석 추천 모델</span>'+(function(){var K=window.KIFAI,cur=String(c.models[p]||'').trim(),sel=K&&K.mdlSelect?K.mdlSelect(p,cur,'aiModelIn','in'):'',hid=sel&&(!cur||oldModel(cur)||(K.MODEL_OPTS[p]||[]).some(function(o){return o[0]===cur;}));
+            return sel+'<input class="in" id="aiModelIn" value="'+esc(oldModel(cur)?'':cur)+'" placeholder="모델 이름 직접 입력 (예: '+esc(AI_ADMIN_MODELS[p]||AIP[p].model)+')"'+(hid?' hidden':'')+'>';})()+'</label></div>'+
           '<p class="note">키 만드는 곳: <a href="'+AIP[p].url+'" target="_blank" rel="noopener">'+AIP[p].url+'</a> · 키는 이 기기 브라우저에만 저장되고, AI를 부를 때 해당 회사로만 보내집니다. 사용량에 따라 그 회사에서 요금이 나옵니다.</p>';
       }else if(p==='company'){
         h+='<p class="note" style="margin-top:10px">'+(AI_PROXY?'관리자가 켜 둔 회사 AI입니다. 요금은 회사에서 한꺼번에 냅니다.':'관리자가 <b>관리자 › 콘텐츠 관리 › 회사 AI 서버 주소</b>를 넣으면 쓸 수 있습니다.')+'</p>'+

@@ -1,8 +1,13 @@
 {
-  "version": "v10.1",
+  "version": "v10.2",
   "updated": "2026-12-14",
-  "build": "2026-12-14.2",
+  "build": "2026-12-14.3",
   "history": [
+    {
+      "version": "v10.2",
+      "date": "2026-12-14",
+      "text": "AI 모델 고르기(v10.2, 사용자 요청): 보장분석에 맞춘 AI별 추천 모델을 기본값으로 — Claude claude-opus-5-5, ChatGPT gpt-6.2-sol, Gemini gemini-3.8-flash(무료 키 가능). 「내 AI 등록」·「AI 연결 설정」의 모델 칸을 목록으로 바꿔 FC가 직접 고를 수 있음(AI마다 추천·더 정확·더 저렴 3가지 + 직접 입력). 비워 두면 추천 모델."
+    },
     {
       "version": "v10.1",
       "date": "2026-12-14",
