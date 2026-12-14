@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.2">
+<meta name="kif-build" content="2026-12-14.3">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -927,6 +927,7 @@ tr.grp td{background:var(--gold-soft);font-weight:700;font-size:.82rem}
 .rvtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.rvtabs button{padding:8px 16px;border:1px solid var(--line-strong,#c5cedb);border-radius:20px;background:var(--surface,#fff);color:var(--ink,#18202e);font-weight:600;cursor:pointer}.rvtabs button.on{background:var(--navy,#14213d);border-color:var(--navy,#14213d);color:#fff}
 .rtool .prow{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line,#e1e6ed)}.rvsheet{overflow-x:auto}
 .busytxt{color:#2563c9;animation:kifBusy 1.4s ease-in-out infinite}@keyframes kifBusy{50%{opacity:.45}}
+.usebar{margin:6px 0;padding:6px 10px;border-radius:8px;background:#eef3fb;line-height:1.7}.usebar .bad{color:#b42318}.usebar .btn{margin-left:4px}
 .pendbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px dashed #cb9c3a;border-radius:10px;background:#fbf6ea}.pendbar .bad{color:#b42318}
 .nwf{border-top:1px dashed var(--line);padding-top:8px}.npick .nrow{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.npick .nhd{display:flex;gap:8px;align-items:center}.npick .ncur{font-size:.86rem}.npick .ncur em{font-style:normal;color:var(--muted)}.npick .ncur.bad{color:#b42318}.npick .row.wide{grid-column:1/-1}.nwf .wide{grid-column:1/-1}
 .aibar .optc{text-align:left;font:inherit;color:var(--ink)}.aig{margin:12px 0 0;font-size:.9rem}
@@ -1342,7 +1343,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
 :root[data-theme="dark"] .scr button{background:rgba(17,33,64,.95);color:var(--kgold-2)}
 :root[data-theme="dark"] .top{background:rgba(17,33,64,.86);border-color:var(--line)}
 :root[data-theme="dark"] .nchips .tg.on{background:var(--kgold);border-color:var(--kgold);color:#0f2240}
-:root[data-theme="dark"] .aifirst,:root[data-theme="dark"] .ai1,:root[data-theme="dark"] .nu-sch,:root[data-theme="dark"] .pendbar,:root[data-theme="dark"] .smp-ocr{background:var(--gold-soft)}
+:root[data-theme="dark"] .aifirst,:root[data-theme="dark"] .ai1,:root[data-theme="dark"] .nu-sch,:root[data-theme="dark"] .pendbar,:root[data-theme="dark"] .usebar,:root[data-theme="dark"] .smp-ocr{background:var(--gold-soft)}
 :root[data-theme="dark"] .ai-guide{background:var(--gold-soft);border-color:#6b5520}
 :root[data-theme="dark"] .ai-guide>summary:after,:root[data-theme="dark"] .ai-guide .gk .tip,:root[data-theme="dark"] .ai-sg .sgt,:root[data-theme="dark"] .smp-drop b{color:var(--gold)}
 :root[data-theme="dark"] .ai-guide .gk,:root[data-theme="dark"] .ai-sg,:root[data-theme="dark"] .smp-c,:root[data-theme="dark"] .cm-bulk,:root[data-theme="dark"] .pick-sum{background:var(--surface-2);border-color:var(--line-strong)}
@@ -1504,7 +1505,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
 <script src="ai-connect.js?v=20261208a"></script>
 <script src="policy.js?v=20261211b"></script>
 <script src="scriptlib.js?v=20261130b"></script>
-<script src="covdict.js?v=20261214b"></script>
+<script src="covdict.js?v=20261214d"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
 <script src="kif-helper.js?v=20261211b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -4522,7 +4523,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   window.KIFCOV_classify=function(nm){return classify(nm);};
   /* v10.0 담보 사전: 담보가 보장하는 치료 꼬리표 (암 주요치료비·항암 치료비·순환계 주요치료비만) */
   var TR_AREAS=/^(암 주요치료비|항암 치료비|순환계 주요치료비)$/;
-  function trInfo(it,ins){return window.KIFCOV?KIFCOV.tr(it.name,ins==null?it._ins:ins):{tr:[],chk:[]};}
+  function trInfo(it,ins){return window.KIFCOV?KIFCOV.tr(it.name,ins==null?it._ins:ins,it.area):{tr:[],chk:[]};}
   function trBadge(it,ins){if(!TR_AREAS.test(it.area||''))return '';var r=trInfo(it,ins);
     if(!r.tr.length&&!r.chk.length)return ' <span class="trb q" title="담보 이름만으로는 어떤 치료를 보장하는지 알 수 없습니다. 관리자 › 담보 사전에 넣으면 구분됩니다">보장 치료 확인 필요</span>';
     return ' '+r.tr.map(function(t){return '<span class="trb">'+esc(t)+'</span>';}).join('')+r.chk.map(function(t){return '<span class="trb q">'+esc(t)+'?</span>';}).join('');}
@@ -4533,7 +4534,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function trLine(list,a){var T=trSum(list,a);if(!T)return '';
     return '<span class="trl">치료별 보장: '+T.S.map(function(t){return T.has[t]?'<b class="y">'+t+' ✓</b>':(T.q[t]||T.unk)?'<b class="q">'+t+' ?</b>':'<b class="n">'+t+' ✗</b>';}).join('')+(T.unk?'<b class="q">(보장 치료 확인 필요 담보 '+T.unk+'개)</b>':'')+'</span>';}
   /* 규칙(2026-12-14 사용자): AI보장분석은 항상 담보 사전을 확인해 쓴다 — AI에 보내는 「담보사전」 (사전에 있는 담보 + 치료비 영역 담보) */
-  function dictData(list){var out=[],seen={};(list||[]).forEach(function(it){var nm=String(it.name||''),ins=it._ins||'',r=window.KIFCOV?KIFCOV.find(nm,ins):null;
+  function dictData(list){var out=[],seen={};(list||[]).forEach(function(it){var nm=String(it.name||''),ins=it._ins||'',r=window.KIFCOV?KIFCOV.find(nm,ins,it.area):null;
       if(!r&&!TR_AREAS.test(it.area||''))return;var key=nm+'|'+ins;if(seen[key])return;seen[key]=1;var t=trInfo(it,ins);
       out.push({담보:nm,보험사:ins,영역:it.area||'',사전:r?'사전에 있음'+(r.name!==nm?' (사전 이름: '+r.name+')':''):'사전에 없음 — 담보 이름으로 짐작',보장치료:t.tr,확인필요:t.chk.length?t.chk:(t.tr.length?[]:['보장 치료 전체']),
         유사암:r&&r.yu||'',전이재발암:r&&r.meta||'',급여비급여:r&&r.gb||'',지급방식:r&&r.pay||'',한도:r&&r.lim||'',조건:r&&r.note||''});});return out;}
@@ -4788,21 +4789,80 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
           body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}].concat(imgs.map(function(i){return {inline_data:{mime_type:i.mime,data:i.data}};}))}],generationConfig:{responseMimeType:'application/json'}})});
       }
     }catch(e){throw {code:'network'};}
+    useHdr(p,r);
+    /* v10.0: 잔액 부족·하루 한도·1분 한도를 구분한다(Gemini는 한도에 걸린 순간에만 종류와 풀리는 시간을 알려 줌) */
+    if(r.status===429||r.status===400||r.status===402){var eb='';try{eb=JSON.stringify(await r.clone().json());}catch(e){}
+      if(/insufficient_quota|credit balance|billing_hard_limit|exceeded your current quota/i.test(eb))throw {code:'no_credit',prov:p};
+      if(r.status===429){if(/PerDay|per day|daily/i.test(eb)){useStop(p);throw {code:'rate_daily',prov:p};}var wm=eb.match(/retryDelay\\?"\s*:\s*\\?"(\d+)/);throw {code:'rate_limited',wait:wm?+wm[1]:0};}}
     if(r.status===401||r.status===403)throw {code:'bad_key'};
-    if(r.status===429)throw {code:'rate_limited'};
     if(r.status===404)throw {code:'bad_model'};
     if(r.status>=500)throw {code:'upstream_error'};
     if(!r.ok){var et='';try{et=(await r.json()).error;et=et&&(et.message||et);}catch(e){}throw {code:'api_error',message:String(et||r.status)};}
     j=await r.json();
+    /* v10.0: 답이 길이 한도에서 잘렸으면 표시(잘린 부분을 반으로 나눠 다시 읽음) */
+    if(p==='claude'&&j.stop_reason==='max_tokens')throw {code:'invalid_json'};
+    if(p==='openai'&&j.choices&&j.choices[0]&&j.choices[0].finish_reason==='length')throw {code:'invalid_json'};
+    if(p==='gemini'&&j.candidates&&j.candidates[0]&&j.candidates[0].finishReason==='MAX_TOKENS')throw {code:'invalid_json'};
     if(p==='claude'){if(j.stop_reason==='refusal')throw {code:'refused'};return (j.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');}
     if(p==='openai')return j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'';
     var cd=j.candidates&&j.candidates[0];return cd&&cd.content&&(cd.content.parts||[]).map(function(x){return x.text||'';}).join('')||'';
   }
   function apiAdapter(c){
     var p=c.prov,key=c.keys[p],model=aiModel(c,p);
-    return {json:async function(prompt,o){var imgs=await Promise.all(((o&&o.images)||[]).map(blobB64));return pickJson(await apiCall(p,key,model,prompt,imgs));},
+    return {json:async function(prompt,o){var imgs=await Promise.all(((o&&o.images)||[]).map(blobB64));useAdd(p);return pickJson(await apiCall(p,key,model,prompt,imgs));},
       limits:async function(){return {images:{maxCount:4}};}};
   }
+  /* ===== v10.0 (2026-12-14) AI 사용량·한도 — 모든 FC 자동 =====
+     포털이 이 기기에서 AI를 부른 횟수를 AI별로 하루 단위로 센다(하루 = 미국 서부 날짜: Gemini 하루 한도가 그때 다시 채워짐, 한국 시간 오후 4~5시).
+     하루 한도는 Gemini 무료 키 기본 20번(FC가 고칠 수 있음, 0 = 제한 없음). Claude·ChatGPT는 AI 답에 실려 오는 「이번 분 남은 요청」도 보여 준다. */
+  var KEY_USE='kif_ai_use',KEY_CAP='kif_ai_cap',USE_DEF={gemini:20},AISTOP=null;
+  function useDay(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());}catch(e){return new Date(Date.now()-8*3600e3).toISOString().slice(0,10);}}
+  function useGet(){var u=load(KEY_USE,null)||{};if(u.d!==useDay())u={d:useDay(),hdr:u.hdr||{}};u.n=u.n||{};u.hdr=u.hdr||{};u.stop=u.stop||{};return u;}
+  function useAdd(p){var u=useGet();u.n[p]=(u.n[p]||0)+1;save(KEY_USE,u);}
+  function useStop(p){var u=useGet();u.stop[p]=1;save(KEY_USE,u);}
+  function useCap(p){var c=load(KEY_CAP,null)||{};return c[p]!=null?(+c[p]||0):(USE_DEF[p]||0);}
+  function useLeft(p){var cp=useCap(p),u=useGet();if(u.stop[p])return 0;if(!cp)return null;return Math.max(0,cp-(u.n[p]||0));}
+  function useHdr(p,r){try{var H=r.headers,hv=function(k){var v=H.get(k);return v==null||v===''?null:parseInt(v,10);},x=null;
+    if(p==='claude')x={rq:hv('anthropic-ratelimit-requests-remaining'),rl:hv('anthropic-ratelimit-requests-limit')};
+    else if(p==='openai')x={rq:hv('x-ratelimit-remaining-requests'),rl:hv('x-ratelimit-limit-requests')};
+    if(x&&x.rq!=null){var u=useGet();x.at=Date.now();u.hdr[p]=x;save(KEY_USE,u);}}catch(e){}}
+  function useProv(){var c=aiCfg();return c.mode==='ai'&&AIP[c.prov]&&AIP[c.prov].key&&c.keys[c.prov]?c.prov:'';}
+  /* 업로드 칸 위 한 줄: 오늘 몇 번 썼는지·남은 횟수 */
+  function aiUseBar(){var p=useProv();if(!p||isPaste())return '';var u=useGet(),nn=u.n[p]||0,cp=useCap(p),lf=useLeft(p),h=u.hdr[p],nm=AIP[p].name.replace(/ \(.*\)/,'');
+    var t='📊 오늘 <b>'+esc(nm)+'</b> AI 사용 <b>'+nn+'번</b>';
+    if(u.stop[p])t+=' · <b class="bad">오늘 한도를 다 썼습니다</b> (한국 시간 오후 4~5시쯤 다시 채워짐)';
+    else if(cp)t+=' · 하루 한도 '+cp+'번 중 <b class="'+(lf<=5?'bad':'')+'">남은 '+lf+'번</b>';
+    else t+=' · 하루 한도 없음';
+    if(h&&h.rq!=null&&Date.now()-h.at<120000)t+=' · 이번 1분 남은 요청 '+fmt(h.rq)+(h.rl?'/'+fmt(h.rl):'')+'번';
+    return '<div class="usebar note">'+t+' <button class="btn sm ghost" type="button" data-a="aiCap">하루 한도 바꾸기</button></div>';}
+  function capAsk(p){return new Promise(function(res){var w=document.createElement('div');w.className='pmodal';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.innerHTML='<div class="pbox"><h3>'+esc(AIP[p].name)+' 하루 한도</h3><p class="note">내 AI 키로 하루에 AI를 부를 수 있는 횟수입니다. 포털이 이 숫자에 맞춰 남은 횟수를 보여 주고, 모자라면 읽기 전에 알려 줍니다.<br>'+
+      (p==='gemini'?'Gemini <b>무료 키</b>는 보통 하루 20번 안팎입니다(정확한 숫자는 Google AI Studio › 사용량에서 확인). <b>결제를 켠 키</b>면 0을 넣으세요.':'Claude·ChatGPT 유료 키는 하루 한도가 없어 보통 0(제한 없음)으로 둡니다. 충전 금액이 떨어지면 따로 알려 드립니다.')+'</p>'+
+      '<input class="in" type="number" min="0" step="1" data-cap value="'+useCap(p)+'" style="width:140px;margin:6px 0"> <span class="note">번 (0 = 제한 없음)</span>'+
+      '<div class="row"><button class="btn" type="button" data-v="ok">저장</button><button class="btn ghost" type="button" data-v="reset">오늘 센 횟수 0으로</button><button class="btn ghost" type="button" data-v="">닫기</button></div></div>';
+    document.body.appendChild(w);var inp=w.querySelector('[data-cap]');
+    w.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;var v=b.dataset.v;
+      if(v==='ok'){var cc=load(KEY_CAP,null)||{};cc[p]=Math.max(0,parseInt(inp.value,10)||0);save(KEY_CAP,cc);var u=useGet();delete u.stop[p];save(KEY_USE,u);}
+      if(v==='reset'){var u2=useGet();u2.n[p]=0;delete u2.stop[p];save(KEY_USE,u2);}
+      w.remove();res(v);});setTimeout(function(){inp.focus();inp.select();},30);});}
+  /* 읽기 전 예상: 파일마다 AI를 몇 번 부를지(PDF는 쪽수로 계산, 담보 쪽 최대 30쪽 ÷ 5쪽) */
+  async function estCalls(f,ty){
+    if(ty==='xls')return 0;if(ty==='img'||ty==='heic')return 0.25;
+    if(ty==='pdf'){var np=5;try{if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';var d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;np=d.numPages;try{d.destroy();}catch(e){}}}catch(e){}
+      return Math.max(1,Math.ceil(Math.min(np,30)/5));}
+    return 1;}
+  function estTxt(n){return 'AI 약 '+n+'번 · 약 '+Math.max(1,Math.round(n*0.5))+'~'+Math.max(2,n*2)+'분';}
+  /* 하루 한도가 모자랄 때 묻기 */
+  function shortAsk(need,left,fit,total,nm){return new Promise(function(res){var w=document.createElement('div');w.className='pmodal';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.innerHTML='<div class="pbox"><h3>⚠ 오늘 남은 AI 횟수가 모자랍니다</h3><p class="note">이번 자료 '+total+'개를 읽으려면 <b>AI를 약 '+need+'번</b> 불러야 하는데, '+esc(nm)+' 하루 한도가 <b>'+left+'번</b> 남았습니다.<br>'+
+      (fit?'<b>앞의 '+fit+'개</b>는 지금 읽고, 나머지 '+(total-fit)+'개는 「읽기 대기」로 두었다가 한도가 다시 채워진 뒤(한국 시간 오후 4~5시쯤) 「대기 자료 이어 읽기」로 읽을 수 있습니다.':'남은 횟수로는 한 개도 다 읽기 어렵습니다. 자료는 「읽기 대기」로 두고, 한도가 다시 채워진 뒤 이어 읽으세요.')+
+      '<br>급하면 「AI 연결 설정」에서 다른 AI 키(Claude·ChatGPT)로 바꾸면 바로 읽을 수 있습니다.</p>'+
+      '<div class="row">'+(fit?'<button class="btn" type="button" data-v="fit">앞의 '+fit+'개만 지금 읽기</button>':'<button class="btn" type="button" data-v="fit">모두 대기로 두기</button>')+'<button class="btn ghost" type="button" data-v="all">그래도 모두 시도</button></div></div>';
+    document.body.appendChild(w);w.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;w.remove();res(b.dataset.v);});});}
+  function waitRec(rec,e){rec.wait=e&&e.code==='no_credit'?'no_credit':'rate_daily';delete rec.fix;rec.read='읽기 대기 — '+(rec.wait==='no_credit'?'AI 계정 잔액(크레딧)이 부족해':'오늘 AI 사용 한도가 모자라')+' 아직 읽지 않았습니다. 아래 「대기 자료 이어 읽기」로 읽습니다.';}
+  function waitBar(L,kind){var W=L.filter(function(f){return f.wait;}),ok=W.filter(function(f){return MEM[f.id];});if(!W.length)return '';
+    return '<div class="pendbar"><button class="btn" data-a="aiResume" data-kind="'+kind+'"'+(ok.length&&!BUSY?'':' disabled')+'>대기 자료 이어 읽기 ('+ok.length+'건)</button>'+
+      '<span class="note">'+(W.some(function(f){return f.wait==='no_credit';})?fixMsg('no_credit'):'AI 한도 때문에 멈춘 자료입니다. 무료 키 하루 한도는 <b>한국 시간 오후 4~5시쯤</b> 다시 채워지니 그 뒤에 누르세요. 급하면 「AI 연결 설정」에서 다른 AI 키(Claude·ChatGPT)로 바꾸거나, Google AI Studio에서 결제를 켜면 바로 읽을 수 있습니다.')+(W.length>ok.length?' <b class="bad">'+(W.length-ok.length)+'건은 화면을 새로 열어 원본이 사라졌습니다 — 같은 파일을 다시 올리면 이어서 읽습니다.</b>':'')+'</span></div>';}
   /* 회사 AI: 관리자가 만든 중계 서버로 보낸다. 회사 키는 서버에만 있고 이 화면에는 없다 */
   async function relayCall(c,prompt,imgs){
     var r,j={};
@@ -5319,14 +5379,14 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function upBox(c,kind,title,hint){
     var L=c.files.filter(function(f){return f.kind===kind;});
     return '<div class="upbox '+(kind==='신규'?'nw':'')+'" id="up-'+kind+'"><div class="uh"><span class="pill '+(kind==='신규'?'new':'')+'">'+kind+'</span><b>'+title+'</b><span class="note">'+hint+'</span></div>'+
-      '<input class="in" type="file" data-upkind="'+kind+'"'+(BUSY?' disabled':'')+' multiple accept="'+UP_ACC+'" aria-label="'+title+' 파일 선택">'+upHelp()+
-      '<ul class="list flist">'+(L.length?L.map(function(f){var k=c.contracts.filter(function(x){return x.src===f.id;}).length,bad=/보관만/.test(f.read||''),rb=bad,rd=esc(f.read||'');
+      '<input class="in" type="file" data-upkind="'+kind+'"'+(BUSY?' disabled':'')+' multiple accept="'+UP_ACC+'" aria-label="'+title+' 파일 선택">'+aiUseBar()+upHelp()+
+      '<ul class="list flist">'+(L.length?L.map(function(f){var k=c.contracts.filter(function(x){return x.src===f.id;}).length,bad=/보관만/.test(f.read||'')||!!f.wait,rb=bad,rd=esc(f.read||'');
         if(f.busy)rd=BUSY&&BUSY.id===f.id?'<b class="busytxt" data-busytxt>'+esc(BUSY.txt||'AI가 읽는 중…')+'</b>':(bad=1,'읽는 도중 화면이 새로고침되어 멈췄습니다 — 삭제한 뒤 같은 파일을 다시 첨부하세요.');
         else if(f.pend&&!MEM[f.id]){bad=1;rd='원본 파일이 사라져(새로고침·창 닫힘) AI가 읽을 수 없습니다 — 삭제한 뒤 같은 파일을 다시 첨부하세요.';}
         return '<li><span class="pill">'+esc(f.type)+'</span><span class="t">'+esc(f.name)+' <span class="note">'+esc(f.at)+'</span><br><span class="note '+(bad?'bad':'')+'">'+rd+'</span>'+(f.fix&&!f.busy?'<br><span class="note upfix">👉 이렇게 해 보세요: '+esc(f.fix)+'</span>':'')+(f.warn?'<br><span class="note bad">⚠ '+esc(f.warn)+'</span>':'')+(f.skipK&&f.skipK.length?'<br><span class="note">기존 계약으로 보여 신규에서 뺀 것: '+f.skipK.map(function(k,j){return '<b>'+esc((k.insurer||'')+' '+(k.product||''))+'</b>(담보 '+k.items.length+'개'+(c.contracts.some(function(x){return x.kind!=='신규'&&sameProd(x,k);})?' · 이미 기존 계약에 있음':'')+') <button class="btn sm ghost" type="button" data-a="skipAdd" data-id="'+f.id+'" data-j="'+j+'">신규로 넣기</button>';}).join(' ')+' — 고객의 기존 계약이면 ② 기존 계약 입력에서 증권·보장분석 자료로 넣으세요.</span>':'')+'</span>'+
           (rb&&!f.busy?'<button class="btn sm ghost" data-a="reFile" data-id="'+f.id+'">다시 읽기</button>':'')+
-          (rb&&!f.busy&&(f.fmt==='pdf'||f.type==='pdf')?'<button class="btn sm ghost" data-a="ocrFile" data-id="'+f.id+'" title="글자 없는 스캔본·글자가 깨진 PDF를 이 컴퓨터 안에서 문자 인식(OCR)으로 읽은 뒤 AI에 보냅니다">문자 인식으로 다시 읽기</button>':'')+
-          '<button class="btn sm ghost danger" data-a="delFile" data-id="'+f.id+'" data-n="'+k+'">삭제</button></li>';}).join(''):'<li class="note">첨부한 자료가 없습니다.</li>')+'</ul>'+pendBar(L,kind)+'</div>';
+          (rb&&!f.busy&&!f.wait&&(f.fmt==='pdf'||f.type==='pdf')?'<button class="btn sm ghost" data-a="ocrFile" data-id="'+f.id+'" title="글자 없는 스캔본·글자가 깨진 PDF를 이 컴퓨터 안에서 문자 인식(OCR)으로 읽은 뒤 AI에 보냅니다">문자 인식으로 다시 읽기</button>':'')+
+          '<button class="btn sm ghost danger" data-a="delFile" data-id="'+f.id+'" data-n="'+k+'">삭제</button></li>';}).join(''):'<li class="note">첨부한 자료가 없습니다.</li>')+'</ul>'+pendBar(L,kind)+waitBar(L,kind)+'</div>';
   }
   /* v9.4: 올릴 수 있는 자료와 못 읽을 때 할 일(접힘) */
   function upHelp(){return '<details class="uphelp"><summary class="note">📎 올릴 수 있는 자료 · 못 읽을 때 이렇게 하세요</summary><ul class="note">'+
@@ -7026,15 +7086,26 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       k.items.forEach(function(i){m.items.push(i);});});
     return out.filter(function(k){return k.items.length;});
   }
+  /* v10.0: 답이 잘린 부분은 반으로 나눠 다시 읽는다(글은 쪽 단위, 그림은 장 단위) */
+  function splitPart(pt){
+    if(pt.images&&pt.images.length>1){var h=Math.ceil(pt.images.length/2);return [{images:pt.images.slice(0,h),text:pt.text},{images:pt.images.slice(h),text:pt.text}];}
+    var pg=String(pt.text||'').split(/\n(?=\[p\d+\])/);if(pg.length>1){var m=Math.ceil(pg.length/2);return [{text:pg.slice(0,m).join('\n'),images:pt.images},{text:pg.slice(m).join('\n')}];}
+    return null;}
   async function aiReadParts(parts,kind,prog,label){
-    var got=[],fails=[],why='';
+    parts=parts.slice();var got=[],fails=[],why='',up=useProv();
     for(var i=0;i<parts.length;i++){
+      /* v10.0: 하루 한도를 다 썼으면 더 보내지 않는다(남은 부분은 실패로 표시, 이어 읽기 가능) */
+      if(AISTOP||(up&&useLeft(up)===0)){var se=AISTOP||{code:'rate_daily'};AISTOP=se;if(!got.length)throw se;for(var r2=i;r2<parts.length;r2++)fails.push(se);break;}
       prog.textContent=label+' AI가 읽는 중… '+(parts.length>1?(i+1)+'/'+parts.length+' 부분 ':'')+'(한 부분에 30초~2분)';
-      /* v9.4: 무료 AI 키의 분당 한도(429)·일시 오류(5xx·연결)는 잠깐 기다렸다가 자동으로 다시 보낸다(최대 2번) */
+      /* v9.4: 무료 AI 키의 분당 한도(429)·일시 오류(5xx·연결)는 잠깐 기다렸다가 자동으로 다시 보낸다(최대 2번)
+         v10.0: 답이 잘리면(invalid_json) 그 부분을 반으로 나눠 다시, 답 형식이 틀리면(bad_json) 한 번 더 */
       for(var at=0;;at++){
         try{var gi=await aiCall(parts[i].text,parts[i].images,kind,parts.length>1?(i+1)+'/'+parts.length:'');if(!gi.length&&LAST_WHY)why=LAST_WHY;gi.forEach(function(k){k.items.forEach(function(it){it._pt=i;});});got=got.concat(gi);break;}
-        catch(e){if(e&&/not_granted|unavailable|sampling_disabled|capability|not_declared|session_expired|paste_cancel|need_code|no_proxy|bad_key|bad_model|images_unavailable/.test(e.code))throw e;
-          if(at<2&&!isPaste()&&e&&/rate_limited|upstream_error|network|relay_down/.test(e.code)){var wt=e.code==='rate_limited'?(at?60:30):8;for(var s2=wt;s2>0;s2--){prog.textContent=label+' AI 사용 한도·연결 문제로 '+s2+'초 기다렸다가 다시 보냅니다… ('+(at+1)+'/2)';await new Promise(function(r){setTimeout(r,1000);});}continue;}
+        catch(e){if(e&&/rate_daily|no_credit/.test(e.code)){AISTOP=e;if(!got.length)throw e;for(var r3=i;r3<parts.length;r3++)fails.push(e);i=parts.length;break;}
+          if(e&&/not_granted|unavailable|sampling_disabled|capability|not_declared|session_expired|paste_cancel|need_code|no_proxy|bad_key|bad_model|images_unavailable/.test(e.code))throw e;
+          if(!isPaste()&&e&&e.code==='invalid_json'&&(parts[i].sp||0)<3){var sp=splitPart(parts[i]);if(sp){var dp=(parts[i].sp||0)+1;sp[0].sp=sp[1].sp=dp;parts.splice(i,1,sp[0],sp[1]);prog.textContent=label+' 답이 길어 잘렸습니다 — 나눠서 다시 읽는 중…';at=-1;continue;}}
+          if(at<1&&!isPaste()&&e&&/bad_json|invalid_json/.test(e.code)){prog.textContent=label+' AI 답 모양이 틀려 한 번 더 묻는 중…';continue;}
+          if(at<2&&!isPaste()&&e&&/rate_limited|upstream_error|network|relay_down/.test(e.code)){var wt=e.code==='rate_limited'?(e.wait?Math.min(90,Math.max(10,e.wait+3)):(at?60:30)):8;for(var s2=wt;s2>0;s2--){prog.textContent=label+' AI '+(e.code==='rate_limited'?'1분 사용 한도':'연결 문제')+'로 '+s2+'초 기다렸다가 다시 보냅니다… ('+(at+1)+'/2)';await new Promise(function(r){setTimeout(r,1000);});}continue;}
           fails.push(e);break;}
       }
     }
@@ -7059,7 +7130,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     refused:'AI가 이 요청을 처리하지 않았습니다. 다시 시도하거나 직접 입력하세요.',
     api_error:'AI 회사에서 오류를 돌려줬습니다.',
     sampling_disabled:'이 계정에서 AI 사용이 꺼져 있습니다.',session_expired:'Claude 로그인이 만료되었습니다. 다시 로그인한 뒤 "다시 읽기".',
-    rate_limited:'AI 사용량 한도에 걸렸습니다. 잠시 뒤 "다시 읽기"를 누르세요.',
+    rate_limited:'AI 1분 사용량 한도에 걸렸습니다. 잠시 뒤 "다시 읽기"를 누르세요.',
+    rate_daily:'오늘 AI 사용 한도를 다 썼습니다.',no_credit:'AI 계정 잔액(크레딧)이 부족합니다.',
     prompt_too_large:'자료가 너무 커서 한 번에 보낼 수 없었습니다.',invalid_json:'AI 답이 중간에 잘렸습니다(담보가 매우 많은 자료).',
     images_unavailable:'이 화면에서는 사진·스캔 PDF를 AI에 보낼 수 없습니다.',image_rejected:'사진이 너무 크거나 형식이 맞지 않습니다.',
     refused:'AI가 이 자료 읽기를 거절했습니다.',empty_completion:'AI가 아무것도 읽어내지 못했습니다.',upstream_error:'일시적인 연결 오류입니다. "다시 읽기"를 누르세요.',pdf:(e&&e.message)||'PDF를 열지 못했습니다.',x:'엑셀 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).',
@@ -7081,16 +7153,18 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     too_big:'파일이 너무 큽니다(60MB 넘음). 담보 표가 있는 쪽만 PDF로 따로 저장하거나, 해당 쪽을 사진으로 찍어 올리세요.',
     images_unavailable:'지금 AI 연결 방식으로는 그림(스캔 PDF·사진)을 보낼 수 없습니다. 「AI 연결 설정」에서 내 AI 키(Claude·ChatGPT·Gemini)를 등록하면 그림도 읽습니다.',
     rate_limited:'무료 AI 키는 1분에 보낼 수 있는 양이 정해져 있습니다. 1~2분 뒤 「다시 읽기」를 누르세요. 자주 걸리면 AI 회사 사이트에서 결제(유료 등급)를 켜면 풀립니다.',
+    rate_daily:'무료 AI 키는 하루에 쓸 수 있는 횟수가 정해져 있는데 오늘 다 썼습니다. 한국 시간 오후 4~5시쯤 다시 채워지면 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르세요. 급하면 「AI 연결 설정」에서 Claude·ChatGPT 키로 바꾸거나, Google AI Studio에서 결제를 켜면 바로 풀립니다.',
+    no_credit:'AI 회사 계정에 충전된 금액(크레딧)이 떨어졌습니다. Claude는 console.anthropic.com › Billing, ChatGPT는 platform.openai.com › Billing에서 충전한 뒤 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르세요.',
     invalid_json:'담보가 아주 많아 AI 답이 잘렸습니다. 「다시 읽기」를 누르거나, 계약별로 나눈 PDF(쪽 나누기)로 올리세요.',
     bad_json:'「다시 읽기」를 누르세요. 계속 안 되면 다른 AI(예: Claude)로 바꿔 보세요.',
     empty_doc:'자료 안에 글자나 표가 없습니다. 원본을 PDF로 저장하거나 화면을 사진으로 찍어 올리세요.',
     empty:'자료에 계약별 담보 표(담보명·가입금액)가 있는지 확인하세요. 영역별 합계만 있는 요약 보장분석이면 증권이나 「계약별 보장내역」 쪽이 든 자료를 함께 올리세요. 사진이면 표 전체가 반듯하고 밝게 나오도록 다시 찍으세요.'};
     return F[code]||(/upstream_error|network|api_error|relay_down/.test(code||'')?'잠시 뒤 「다시 읽기」를 누르세요. 계속 안 되면 다른 AI로 바꾸거나 엑셀 입력 양식으로 넣으세요.':'');}
-  function failRec(rec,e){rec.read='보관만 됨 — '+errMsg(e);rec.fix=fixMsg(e&&e.code,rec.fmt);}
+  function failRec(rec,e){if(e&&/rate_daily|no_credit/.test(e.code)){waitRec(rec,e);return;}delete rec.wait;rec.read='보관만 됨 — '+errMsg(e);rec.fix=fixMsg(e&&e.code,rec.fmt);}
   function emptyRec(rec,why){rec.read='보관만 됨 — 계약·담보를 찾지 못했습니다'+(why?' (AI 설명: '+String(why).slice(0,120)+')':'')+'.';rec.fix=fixMsg('empty');}
   async function imgParts(blobs,label){var per=await imgLimit();if(!per)throw {code:'images_unavailable'};var parts=[];for(var i=0;i<blobs.length;i+=per)parts.push({images:blobs.slice(i,i+per),text:'('+label+' '+(i+1)+'~'+Math.min(i+per,blobs.length)+'번째 그림. 그림 속 표를 직접 보고 읽어라)'});return parts;}
   async function readOne(c,f,rec,kind,prog,group){
-    var ty=await sniff(f);rec.fmt=ty;delete rec.fix;delete rec.warn;PASTE_FILE=f.name;LAST_WHY='';
+    var ty=await sniff(f);rec.fmt=ty;delete rec.fix;delete rec.warn;delete rec.wait;PASTE_FILE=f.name;LAST_WHY='';
     try{
       if(f.size>60e6)throw {code:'too_big'};
       if(ty==='doc'||ty==='hwp'||ty==='ppt')throw {code:'old_office'};
@@ -7182,32 +7256,57 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     prog=busyProg(kind);
     try{
     if(!cap.sample&&cap.sampleP)await cap.sampleP;
-    var queue=isPaste(),q=0,TY=[];
+    var queue=isPaste(),q=0,TY=[],batch=[],waitFrom=Infinity,up=useProv(),n0=up?(useGet().n[up]||0):0,est=0;AISTOP=null;
     for(var ti=0;ti<files.length;ti++)TY.push(await sniff(files[ti]));
+    /* v10.0: 읽기 전에 AI를 몇 번 부를지 계산해 알려 주고, 하루 한도가 모자라면 먼저 묻는다 */
+    if(up&&!queue){prog.textContent='AI를 몇 번 부를지 계산하는 중…';var ec=[];for(var ei=0;ei<files.length;ei++)ec.push(await estCalls(files[ei],TY[ei]));
+      est=Math.ceil(ec.reduce(function(a,b){return a+b;},0));var left=useLeft(up);
+      if(left!=null&&est>left){var cum=0,fit=0;for(var fi=0;fi<ec.length;fi++){cum+=ec[fi];if(Math.ceil(cum)<=left)fit=fi+1;else break;}
+        var ans=await shortAsk(est,left,fit,files.length,AIP[up].name);if(ans==='fit')waitFrom=fit;}
+      else if(est)toast('이번 자료 '+files.length+'개: '+estTxt(est)+' 걸릴 것으로 예상합니다.');}
     /* v9.4: 사진을 2장 이상 한 번에 올리면(증권을 쪽마다 찍은 경우) 함께 읽는다 */
     var IMGQ=!queue&&TY.filter(function(t){return t==='img'||t==='heic';}).length>=2?[]:null;
     for(var i=0;i<files.length;i++){
       var f=files[i],rec={id:uid(),kind:kind,name:f.name,size:f.size,type:(f.name.split('.').pop()||'').toLowerCase(),at:nowStr(),read:'',fmt:TY[i]};
       /* 같은 이름 자료를 다시 올리면 예전 자료와 거기서 읽은 계약을 지우고 새로 읽는다(덮어쓰기) */
-      var same=c.files.filter(function(x){return x.kind===kind&&x.name===f.name;}).map(function(x){return x.id;});
+      /* v10.0: 한 번에 올린 파일끼리는 이름이 같아도(휴대폰 사진 image.jpg 등) 서로 지우지 않는다 */
+      var same=c.files.filter(function(x){return x.kind===kind&&x.name===f.name&&batch.indexOf(x.id)<0;}).map(function(x){return x.id;});
       if(same.length){c.files=c.files.filter(function(x){return same.indexOf(x.id)<0;});c.contracts=c.contracts.filter(function(k){return same.indexOf(k.src)<0;});same.forEach(function(id){delete MEM[id];});}
-      c.files.push(rec);MEM[rec.id]=f;
+      c.files.push(rec);MEM[rec.id]=f;batch.push(rec.id);
       /* 복사·붙여넣기 방식: AI 창을 파일마다 띄우지 않고, 다 올린 뒤 'AI에게 읽히기'로 한 번에 읽힌다 (엑셀 양식은 바로 읽음) */
       if(queue){
         if((TY[i]==='xls'||(TY[i]==='zip'&&/xls/.test(rec.type)))&&window.XLSX){try{var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),res=parseWB(wb,kind);if(res.contracts.length){var mx=res.contracts.some(function(k){return k.kind==='신규';})&&res.contracts.some(function(k){return k.kind!=='신규';});addParsed(c,res.contracts,rec,'엑셀 읽기 완료('+res.how+')',kind,false,mx);continue;}}catch(e){}}
         rec.pend=1;rec.read=PEND_TXT;q++;continue;}
       /* 바로 읽는 방식(API 키·회사 AI): 파일을 목록에 먼저 보여 주고 옆에 「AI가 읽는 중」을 띄운다 */
+      if(i>=waitFrom||AISTOP||(up&&useLeft(up)===0)){waitRec(rec,AISTOP||{code:'rate_daily'});continue;}
       if(IMGQ&&(TY[i]==='img'||TY[i]==='heic')){IMGQ.push({f:f,rec:rec,ty:TY[i]});rec.read='함께 읽을 사진 — 차례를 기다리는 중…';continue;}
       rec.busy=1;BUSY.id=rec.id;prog.textContent='"'+f.name+'" 읽는 중…';render();
       try{await readOne(c,f,rec,kind,prog);}finally{delete rec.busy;}
+      partWait(rec);
     }
-    if(IMGQ&&IMGQ.length){BUSY.id=IMGQ[0].rec.id;prog.textContent='사진 '+IMGQ.length+'장을 함께 읽는 중…';render();
-      IMGQ[0].rec.busy=1;try{await readOne(c,IMGQ[0].f,IMGQ[0].rec,kind,prog,IMGQ);}finally{delete IMGQ[0].rec.busy;}}
+    if(IMGQ&&IMGQ.length){if(AISTOP||(up&&useLeft(up)===0))IMGQ.forEach(function(x){waitRec(x.rec,AISTOP||{code:'rate_daily'});});else{BUSY.id=IMGQ[0].rec.id;prog.textContent='사진 '+IMGQ.length+'장을 함께 읽는 중…';render();
+      IMGQ[0].rec.busy=1;try{await readOne(c,IMGQ[0].f,IMGQ[0].rec,kind,prog,IMGQ);}finally{delete IMGQ[0].rec.busy;}partWait(IMGQ[0].rec);}}
     }finally{busyEnd();}
     touch(c);render();
+    var nw=c.files.filter(function(x){return x.kind===kind&&x.wait&&batch.indexOf(x.id)>=0;}).length,used=up?(useGet().n[up]||0)-n0:0;
+    if(nw){toast((AISTOP&&AISTOP.code==='no_credit'?'AI 계정 잔액이 부족해':'오늘 AI 한도 때문에')+' 자료 '+nw+'개를 「읽기 대기」로 두었습니다. 한도가 다시 채워지면 「대기 자료 이어 읽기」를 누르세요.');return;}
     var n=c.files.filter(function(x){return x.kind===kind&&x.pend;}).length;
     if(kind==='신규'&&dupNew(c)){toast('⚠ 같은 보험사·상품·보험료의 신계약이 두 번 잡혔습니다. 2단계 화면에서 하나를 지워 주세요.');return;}
-    toast(q?'자료 '+files.length+'개를 첨부했습니다. 다 올렸으면 "AI에게 읽히기 ('+n+'건)"을 누르세요.':kind+' 자료 '+files.length+'개를 처리했습니다.');
+    toast(q?'자료 '+files.length+'개를 첨부했습니다. 다 올렸으면 "AI에게 읽히기 ('+n+'건)"을 누르세요.':kind+' 자료 '+files.length+'개를 처리했습니다.'+(used?' (AI '+used+'번 사용)':''));
+  }
+  /* v10.0: 한도에 걸려 일부만 읽힌 자료 = 다시 읽기 대상 */
+  function partWait(rec){if(AISTOP&&/부분 실패/.test(rec.read||'')){rec.wait=AISTOP.code==='no_credit'?'no_credit':'rate_daily';delete rec.fix;rec.read+=' — 한도 때문에 일부만 읽었습니다. 「대기 자료 이어 읽기」로 처음부터 다시 읽습니다.';}}
+  /* v10.0: 「대기 자료 이어 읽기」 — 한도 때문에 멈춘 자료를 차례로 다시 읽는다 */
+  async function resumeRun(c,kind){
+    var W=c.files.filter(function(f){return f.kind===kind&&f.wait&&MEM[f.id];});if(!W.length)return;
+    AISTOP=null;var up=useProv(),n0=up?(useGet().n[up]||0):0,prog=busyProg(kind),done=0;
+    try{for(var i=0;i<W.length;i++){var rec=W[i];
+      if(AISTOP||(up&&useLeft(up)===0)){waitRec(rec,AISTOP||{code:'rate_daily'});continue;}
+      c.contracts=c.contracts.filter(function(k){return k.src!==rec.id;});delete rec.wait;rec.busy=1;BUSY.id=rec.id;prog.textContent='"'+rec.name+'" 읽는 중…';render();
+      try{await readOne(c,MEM[rec.id],rec,kind,prog);}finally{delete rec.busy;}partWait(rec);if(!rec.wait)done++;}
+    }finally{busyEnd();}
+    touch(c);render();var used=up?(useGet().n[up]||0)-n0:0,left=W.filter(function(f){return f.wait;}).length;
+    toast('대기 자료 '+done+'개를 읽었습니다.'+(used?' (AI '+used+'번 사용)':'')+(left?' 아직 '+left+'개는 한도 때문에 대기 중입니다.':''));
   }
   var PEND_TXT='AI 읽기 대기 — 자료를 다 올린 뒤 아래 "AI에게 읽히기"를 누르면 한 번에 읽습니다.';
   /* 대기 중인 자료를 한 번의 질문으로 묶어 AI에게 보낸다 (복사·붙여넣기 창 1번) */
@@ -7575,6 +7674,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(a==='reFile'||a==='ocrFile'){var m0=reFileRun(c,b.dataset.id,a==='ocrFile');if(m0!==true&&m0)toast(m0);return;}
     if(a==='addLog'){gatherInfo(c);if(!c.name){toast('이름을 먼저 입력하세요.');return;}touch(c);render();toast('상담 기록을 추가했습니다.');return;}
     if(a==='delLog'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='삭제?';return;}gatherInfo(c);c.logs.splice(+b.dataset.i,1);c.memo=logText(c);touch(c);render();return;}
+    if(a==='aiCap'){var cp0=useProv();if(cp0)capAsk(cp0).then(function(){render();});return;}
+    if(a==='aiResume'){if(BUSY){toast('지금 AI가 다른 자료를 읽는 중입니다. 끝난 뒤 눌러 주세요.');return;}gatherDocs(c);b.disabled=true;b.textContent='이어 읽는 중…';resumeRun(c,b.dataset.kind);return;}
     if(a==='aiReadAll'){if(BUSY){toast('지금 AI가 다른 자료를 읽는 중입니다. 끝난 뒤 눌러 주세요.');return;}gatherDocs(c);b.disabled=true;b.textContent='AI에게 보내는 중…';readAll(c,b.dataset.kind).then(function(){touch(c);render();});return;}
     if(a==='delFam'){gatherInfo(c);c.family.splice(+b.dataset.i,1);render();return;}
     if(a==='addHx'){gatherInfo(c);c.history.push({date:'',type:'통원',dx:'',days:'',visits:'',surg:'',note:''});render();return;}

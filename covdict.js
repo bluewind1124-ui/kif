@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 if(window.KIFCOV)return;
-var V='v1.1 (2026-12-14)';
+var V='v1.2 (2026-12-14)';
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function uid(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function today(){var d=new Date(),z=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
@@ -29,7 +29,7 @@ var GB=['급여','비급여','구분없음','확인필요'];
 var D={rows:[],at:'',v:1};
 var W=null,DIRTY=false;
 function key(s){return String(s||'').replace(/[\s·・]/g,'').replace(/[（]/g,'(').replace(/[）]/g,')').replace(/[Ⅰ]/g,'I').replace(/[Ⅱ]/g,'II').replace(/[Ⅲ]/g,'III').replace(/[Ⅳ]/g,'IV').toLowerCase();}
-function insKey(s){return String(s||'').replace(/\s|주식회사|\(주\)|㈜|보험|손해|생명|화재|해상/g,'').toLowerCase();}
+function insKey(s){s=String(s||'');var k=s.replace(/\s|주식회사|\(주\)|㈜|보험|손해|손보|생명|화재|해상|라이프/g,'').replace(/^디비/,'db').toLowerCase();return k?k+(/생명|라이프/.test(s)?'#생명':''):'';}
 function splitPj(a){var o=[];a.forEach(function(x){x=String(x).trim();if(/양성자.*중입자|중입자.*양성자/.test(x)){o.push('양성자','중입자');}else o.push(x);});return o;}
 function normRow(r){r=r&&typeof r==='object'?r:{};var tr=splitPj(Array.isArray(r.tr)?r.tr:String(r.tr||'').split(/[,\/]/)).map(function(x){return String(x).trim();}).filter(function(x){return TRN.indexOf(x)>-1;});
   var chk=splitPj(Array.isArray(r.chk)?r.chk:[]).filter(function(x){return TRN.indexOf(x)>-1&&tr.indexOf(x)<0;});
@@ -47,12 +47,18 @@ var GEN=/연간|회한|유사암|지급대상|갱신|감액|최초|무배당|무
 function base(s){var k=key(s).replace(/\[[^\]]*\]/g,'');var prev;do{prev=k;k=k.replace(/\(([^()]*)\)/g,function(m,x){return GEN.test(x)?'':m;});}while(k!==prev);return k.replace(/^\(무\)|^무배당/,'');}
 function index(){if(IDX)return IDX;IDX={};BIDX={};D.rows.forEach(function(r){var k=key(r.name);(IDX[k]=IDX[k]||[]).push(r);var b=base(r.name);(BIDX[b]=BIDX[b]||[]).push(r);});return IDX;}
 /* 사전에서 담보 찾기: 이름이 같은 줄 중 보험사가 같은 줄 → 보험사 칸이 빈 줄 → 아무 줄 */
-function find(name,ins){var L=index()[key(name)];if(!L||!L.length)L=BIDX[base(name)];if(!L||!L.length)return null;var ik=insKey(ins);
-  if(ik){var a=L.filter(function(r){var rk=insKey(r.ins);return rk&&(rk===ik||rk.indexOf(ik)>-1||ik.indexOf(rk)>-1);})[0];if(a)return a;}
-  return L.filter(function(r){return !r.ins;})[0]||L[0];}
+function find(name,ins,ar){var L=look(name);
+  /* 「주요치료비Ⅱ(중환자실입원시)」처럼 병 이름이 빠진 이름은 정해진 보장 영역(묶음 제목)으로 앞말을 붙여 한 번 더 찾는다 */
+  if((!L||!L.length)&&/^\s*주요치료/.test(String(name||''))){var pre=ar==='암 주요치료비'?['암']:ar==='순환계 주요치료비'?['순환계질환','순환계질환(3-5종)']:[];for(var i=0;i<pre.length&&(!L||!L.length);i++)L=look(pre[i]+String(name).trim());}
+  if(!L||!L.length)return null;var ik=insKey(ins);
+  if(ik){var a=L.filter(function(r){return sameIns(insKey(r.ins),ik);})[0];if(a)return a;}
+  /* 보험사가 다르면 이름이 같아도 보장 내용이 다를 수 있어 쓰지 않는다(보험사를 모를 때만 다른 회사 줄을 씀) */
+  return L.filter(function(r){return !r.ins;})[0]||(ik?null:L[0]);}
+function sameIns(a,b){if(!a||!b)return false;var x=a.split('#'),y=b.split('#');return (x[1]||'')===(y[1]||'')&&(x[0]===y[0]||x[0].indexOf(y[0])>-1||y[0].indexOf(x[0])>-1);}
+function look(name){var L=index()[key(name)];if(!L||!L.length)L=BIDX[base(name)];return L;}
 function area(name,ins){var r=find(name,ins);return r&&r.area||'';}
 /* 담보가 보장하는 치료: 사전 → 이름 글자 → 모름(확인 필요) */
-function tr(name,ins,ar){var r=find(name,ins);
+function tr(name,ins,ar){var r=find(name,ins,ar);
   if(r&&(r.tr.length||r.chk.length))return {tr:r.tr.slice(),chk:r.chk.slice(),src:'사전',row:r};
   var t=String(name||''),g=[];TR.forEach(function(x){if(x[1].test(t))g.push(x[0]);});
   /* 「항암방사선약물치료비」처럼 둘 다 적힌 것은 둘 다. 「다빈치로봇수술」은 수술+로봇 */
