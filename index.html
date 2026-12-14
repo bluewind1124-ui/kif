@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.7">
+<meta name="kif-build" content="2026-12-14.8">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -988,6 +988,17 @@ tr.grp td{background:var(--gold-soft);font-weight:700;font-size:.82rem}
 .cvbook .xsh.cvm+.xsh.cvm{margin-top:14px}
 .cvwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:auto}
 .cvwrap::-webkit-scrollbar{height:12px}.cvwrap::-webkit-scrollbar-thumb{background:#9aa8bd;border-radius:6px}.cvwrap::-webkit-scrollbar-track{background:#eef1f5}
+.cv-fl{position:fixed;z-index:59;display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(255,255,255,.97);border:1px solid #c5cedb;border-radius:12px;box-shadow:0 6px 20px rgba(15,34,64,.18);box-sizing:border-box}
+.cv-fl[hidden]{display:none}
+.cv-fl button{border:1px solid #1f3864;background:#fff;color:#1f3864;font-weight:700;font-size:.86rem;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.cv-fl button[data-d="1"],.cv-fl button[data-d="end"]{background:#1f3864;color:#fff}
+.cv-fl button:disabled{opacity:.35;cursor:default}
+.cvfl-m{flex:1;min-width:40px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;color:#1f3864}
+.cvfl-m i{display:block;position:relative;width:100%;max-width:260px;height:6px;border-radius:3px;background:#e3e8ef}.cvfl-m u{position:absolute;top:0;height:6px;border-radius:3px;background:#b8892d}
+@media (max-width:560px){.cvm .cvt .cvs{position:static!important;box-shadow:none!important}.cvm .cvt .cvn{min-width:92px!important;max-width:108px!important;font-size:11.5px}.cv-fl{gap:4px;padding:5px}.cv-fl button{padding:7px 8px;font-size:.8rem}.cvfl-m b{display:none}}
+@media (max-width:380px){.cv-fl button[data-d="0"],.cv-fl button[data-d="end"]{display:none}}
+@media print{.cv-fl{display:none!important}}
+body.cvfl-on #gdTog{bottom:calc(72px + env(safe-area-inset-bottom,0px))}body.wzfl-on.cvfl-on #gdTog{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 .cvhb{margin-left:6px;font-size:10.5px;padding:1px 7px;border:1px solid #c5cedb;border-radius:9px;background:#fff;color:#667185;cursor:pointer;vertical-align:middle}.cvhb:hover{border-color:#1f3864;color:#1f3864}
 .cvt tr.cvem td{color:#8a94a6}.cvhide{flex-wrap:wrap;gap:6px;margin:6px 0}
 .pdfhost .cvhb,.pdfhost .cvhide,#printHost .cvhb,#printHost .cvhide{display:none!important}
@@ -5529,17 +5540,33 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     return {cols:cols,rows:rows,notes:notes,skip:skip,hid:hid};}
   /* v10.6 (2026-12-14 사용자: 「담보별로 볼 때 오른쪽으로 이동하는 이동키가 없다」): 표가 화면보다 넓으면
      표 위에 이동 버튼(◀ 처음 · ◀ 왼쪽 · 오른쪽 ▶ · 합계로 ▶▶)과 위쪽 가로 막대를 보여 준다. 담보명 칸은 왼쪽, 합계 칸은 오른쪽에 고정 */
-  function cvNav(){return '<div class="cvnav" hidden><span class="note">표가 넓습니다 · 옆으로 밀거나 버튼으로 이동</span><span class="sp"></span>'+
-    [['0','◀◀ 처음'],['-1','◀ 왼쪽'],['1','오른쪽 ▶'],['end','합계로 ▶▶']].map(function(x){return '<button type="button" class="btn sm ghost" data-a="cvGo" data-d="'+x[0]+'">'+x[1]+'</button>';}).join('')+
-    '</div><div class="cvtop" hidden aria-hidden="true"><div></div></div>';}
+  /* v10.7 (2026-12-14 사용자: 「좌우 이동키가 화면 아래 단계 이동 막대 바로 위에 나오게」): 좌우 이동 버튼은 화면 아래에 떠 있는
+     막대(#cvFl)로 — 단계 이동 막대(#wzFl)가 보이면 그 바로 위, 없으면 화면 맨 아래. 넓은 담보별 표가 화면에 보일 때만 나온다. 표 위에는 가로 막대만 */
+  function cvNav(){return '<div class="cvnav" hidden><span class="note">표가 넓습니다 · 옆으로 밀거나 화면 아래 「◀ 왼쪽 · 오른쪽 ▶」 버튼으로 이동</span></div><div class="cvtop" hidden aria-hidden="true"><div></div></div>';}
+  var CVFL={w:null,raf:0};
+  function cvFlEl(){var f=document.getElementById('cvFl');if(f)return f;f=document.createElement('div');f.id='cvFl';f.className='cv-fl';f.hidden=true;f.setAttribute('role','toolbar');f.setAttribute('aria-label','담보별 표 좌우 이동');
+    f.innerHTML=[['0','◀◀ 처음'],['-1','◀ 왼쪽']].map(function(x){return '<button type="button" data-d="'+x[0]+'">'+x[1]+'</button>';}).join('')+'<span class="cvfl-m"><b>담보별 표</b><i><u></u></i></span>'+[['1','오른쪽 ▶'],['end','합계로 ▶▶']].map(function(x){return '<button type="button" data-d="'+x[0]+'">'+x[1]+'</button>';}).join('');
+    f.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(b&&CVFL.w)cvGo(b,CVFL.w);});document.body.appendChild(f);return f;}
+  function cvFlPos(){CVFL.raf=0;var f=cvFlEl(),best=null,bh=0,vh=window.innerHeight;
+    document.querySelectorAll('.cvm .cvwrap').forEach(function(w){if(!w.offsetParent||w.scrollWidth<=w.clientWidth+2)return;var r=w.getBoundingClientRect(),h=Math.min(r.bottom,vh-60)-Math.max(r.top,60);if(h>bh){bh=h;best=w;}});
+    if(!best||bh<60||document.documentElement.classList.contains('kifprint')){f.hidden=true;CVFL.w=null;document.body.classList.remove('cvfl-on');return;}
+    CVFL.w=best;f.hidden=false;document.body.classList.add('cvfl-on');var wz=document.getElementById('wzFl'),wr=wz&&!wz.hidden?wz.getBoundingClientRect():null,br=best.getBoundingClientRect();
+    if(wr&&wr.height){f.style.bottom=(vh-wr.top+6)+'px';f.style.left=wr.left+'px';f.style.width=wr.width+'px';}
+    else{f.style.bottom='calc(12px + env(safe-area-inset-bottom,0px))';f.style.left=Math.max(8,br.left)+'px';f.style.width=Math.min(br.width,window.innerWidth-16)+'px';}
+    var at=best.scrollLeft,mx=best.scrollWidth-best.clientWidth;f.querySelectorAll('[data-d]').forEach(function(b){var d=b.dataset.d;b.disabled=(d==='0'||d==='-1')?at<=1:at>=mx-1;});
+    var u=f.querySelector('.cvfl-m u');if(u){u.style.width=Math.max(8,best.clientWidth/best.scrollWidth*100)+'%';u.style.left=(mx>0?at/mx*(100-Math.max(8,best.clientWidth/best.scrollWidth*100)):0)+'%';}}
+  function cvFlUp(){if(!CVFL.raf)CVFL.raf=requestAnimationFrame(cvFlPos);}
+  window.addEventListener('scroll',cvFlUp,{passive:true});window.addEventListener('resize',cvFlUp);
+  window.addEventListener('beforeprint',function(){var f=document.getElementById('cvFl');if(f)f.hidden=true;});
   function cvNavBind(){document.querySelectorAll('.cvm').forEach(function(sec){var w=sec.querySelector('.cvwrap'),nav=sec.querySelector('.cvnav'),top=sec.querySelector('.cvtop');if(!w||!nav||!top||w._cvb)return;w._cvb=1;
-      var fit=function(){var over=w.scrollWidth>w.clientWidth+2;nav.hidden=!over;top.hidden=!over;top.firstChild.style.width=w.scrollWidth+'px';
-        var at=w.scrollLeft,mx=w.scrollWidth-w.clientWidth;nav.querySelectorAll('[data-d]').forEach(function(b){var d=b.dataset.d;b.disabled=(d==='0'||d==='-1')?at<=1:at>=mx-1;});};
+      var fit=function(){var over=w.scrollWidth>w.clientWidth+2;nav.hidden=!over;top.hidden=!over;top.firstChild.style.width=w.scrollWidth+'px';cvFlUp();};
       var tW=0,tT=0;
       w.addEventListener('scroll',function(){var t=Date.now();if(t-tT>150){tW=t;top.scrollLeft=w.scrollLeft;}fit();},{passive:true});
       top.addEventListener('scroll',function(){var t=Date.now();if(t-tW>150){tT=t;w.scrollLeft=top.scrollLeft;}},{passive:true});
-      if(window.ResizeObserver)new ResizeObserver(fit).observe(w);else window.addEventListener('resize',fit);fit();});}
-  function cvGo(b){var sec=b.closest('.cvm'),w=sec&&sec.querySelector('.cvwrap');if(!w)return;var d=b.dataset.d,nm=w.querySelector('.cvn'),st0=Math.max(120,w.clientWidth-(nm?nm.offsetWidth:0)-90);
+      if(window.ResizeObserver)new ResizeObserver(fit).observe(w);else window.addEventListener('resize',fit);fit();});
+    var wz=document.getElementById('wzFl');if(wz&&window.MutationObserver&&!wz._cvmo){wz._cvmo=1;new MutationObserver(cvFlUp).observe(wz,{attributes:true,attributeFilter:['hidden']});}
+    setTimeout(cvFlUp,60);setTimeout(cvFlUp,400);}
+  function cvGo(b,w){if(!w){var sec=b.closest('.cvm');w=sec&&sec.querySelector('.cvwrap');}if(!w)return;var d=b.dataset.d,nm=w.querySelector('.cvn'),st0=Math.max(120,w.clientWidth-(nm?nm.offsetWidth:0)-90);
     var to=d==='0'?0:d==='end'?w.scrollWidth:w.scrollLeft+(+d)*st0;try{w.scrollTo({left:to,behavior:'smooth'});}catch(e){w.scrollLeft=to;}}
   function cvColLab(k,mix){var p=String(k.product||'').trim();return {t:(mix?(k.kind==='신규'?'[신규] ':'[기존] '):'')+(String(k.insurer||'').trim()||'보험사'),s:p.length>16?p.slice(0,15)+'…':p};}
   function cvHtml(K,o){o=o||{};var M=cvMx(K,o.hide),C=M.cols,ED=!!o.edit,EM=M.rows.filter(function(r){return r.empty;});
