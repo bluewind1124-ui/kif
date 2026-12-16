@@ -35,6 +35,10 @@
  *   오류 종류」만 보내면(op 'ailog') 하루 단위로 남기고, 관리자가 「사용 기록」 화면에서 본다(op 'ailogs').
  *   고객 이름·생년월일·계약 내용·파일 이름·API 키는 받지도 남기지도 않는다. 40일 지나면 저절로 지워진다.
  *   저장: KV 키 'al:<한국 날짜>:<시각>:<임의값>'마다 한 건, 내용은 키의 메타데이터(1KB 이하)에 넣어 목록 한 번으로 읽는다.
+ * 포털 활용도 v9 (2026-12-16): 포털이 FC마다 「이번 달 화면을 켜 놓고 쓴 시간·접속한 날·메뉴별 사용 시간과 연 횟수」를
+ *   기기 안에 모았다가 몇 시간에 한 번만 보내면(op 'use') 'us:<월>:<사번>:<기기>' 키 하나에 덮어쓴다(같은 값을 여러 번 보내도 두 번 세지 않음).
+ *   관리자는 「FC 활용도(월별)」 화면에서 월·지사별로 본다(op 'usage'). 고객 정보·입력 내용은 받지 않는다. 400일 지나면 저절로 지워진다.
+ *   무료 KV 쓰기 한도(하루 1,000번)를 아끼려고 기기마다 2시간에 한 번 이하로만 쓴다.
  * 자료 내주기 (v2, 2026-11-13): GET /d/<경로>?t=<로그인 증표>
  *   로그인 증표가 맞을 때만 비공개 저장소에서 파일을 꺼내 준다. 로그인 안 한 사람은 401.
  *   내줄 수 있는 경로: content.json, files/, news/, refs/, classic/data/, classic/base/, classic/cmp_, uw/
@@ -217,6 +221,26 @@ function cleanEv(e) {
   o.e = (Array.isArray(e.e) ? e.e : []).slice(0, 6).map((x) => str(x, 16)).filter(Boolean);
   return o;
 }
+/* v9: 포털 활용도 — 월별·기기별 한 키. 내용은 메타데이터(1KB 이하)에 넣어 목록 한 번으로 읽는다 */
+const US_TTL = 400 * 86400;
+const MON_RE = /^\d{4}-(0[1-9]|1[0-2])$/, DEV_RE = /^[a-z0-9]{6,16}$/, MENU_RE = /^[a-z0-9_]{1,16}$/;
+const kmon = (t) => kday(t).slice(0, 7);
+function cleanUse(b) {
+  const num = (v, mx) => { v = Math.round(Number(v) || 0); return v < 0 ? 0 : v > mx ? mx : v; };
+  const m = b.m && typeof b.m === 'object' ? b.m : {};
+  let L = Object.keys(m).filter((k) => MENU_RE.test(k)).slice(0, 60).map((k) => { const x = Array.isArray(m[k]) ? m[k] : [m[k], 0]; return [k, num(x[0], 2678400), num(x[1], 99999)]; })
+    .filter((x) => x[1] || x[2]).sort((a, c) => c[1] - a[1] || c[2] - a[2]);
+  const o = { t: num(b.t, 2678400), d: num(b.d, 2147483647), s: num(b.s, 99999), v: String(b.v || '').replace(/[^\w.-]/g, '').slice(0, 20), dv: b.dv === 'phone' ? 'phone' : 'pc', m: '' };
+  /* 메타데이터 1KB를 넘지 않게: 작은 메뉴부터 '기타'로 합친다 */
+  const pack = (A) => A.map((x) => x.join(':')).join(',');
+  for (let n = L.length; n >= 1; n--) {
+    const top = L.slice(0, n), rest = L.slice(n);
+    if (rest.length) top.push(['etc', rest.reduce((z, x) => z + x[1], 0), rest.reduce((z, x) => z + x[2], 0)]);
+    if (JSON.stringify(Object.assign({}, o, { m: pack(top) })).length <= 900 || n === 1) { L = top; break; }
+  }
+  o.m = pack(L);
+  return o;
+}
 const pub = (r) => ({ id: r.id, nm: r.nm || '', role: r.role, st: r.st, ca: r.ca || 0, la: r.la || 0, rq: r.rq || null, must: !!r.must, ex: r.ex || null, fail: r.fail || 0, lock: r.lock || 0, lf: r.lf || 0 });
 const normId = (id) => String(id || '').trim().toLowerCase();
 const okPh = (ph) => typeof ph === 'string' && ph.length >= 40 && ph.length <= 100;
@@ -241,7 +265,7 @@ export default {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 8, yk: 2, ailog: 1,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 9, yk: 2, ailog: 1, use: 1,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -342,6 +366,16 @@ export default {
       return out(200, { ok: true });
     }
 
+    if (op === 'use') { /* v9: 이번 달 포털 활용도(이 기기 누적값)를 덮어쓴다 — 지난달 마지막 값도 한 번 받음 */
+      const mon = String(b.mon || ''), dev = String(b.dev || '').toLowerCase();
+      if (!MON_RE.test(mon) || !DEV_RE.test(dev)) return fail(400, '활용도 형식이 잘못되었습니다.');
+      const cm = kmon(now), pm = kmon(Date.parse(cm + '-01T00:00:00+09:00') - 86400e3);
+      if (mon !== cm && mon !== pm) return out(200, { ok: true, skip: 1 });
+      try { await env.ACCOUNTS.put('us:' + mon + ':' + me.id + ':' + dev, '1', { metadata: Object.assign(cleanUse(b), { at: now }), expirationTtl: US_TTL }); }
+      catch (e) { return fail(500, '활용도를 남기지 못했습니다.'); }
+      return out(200, { ok: true });
+    }
+
     /* ---- 관리자 ---- */
     if (me.role !== 'admin') return fail(403, '관리자만 할 수 있습니다.');
     if (op === 'ailogs') { /* v8: 사용 기록 보기 — 최근 days일(1~31) */
@@ -355,6 +389,24 @@ export default {
       logs.forEach((x) => { const e = R && R.map[x.id]; const u = users[x.id]; x.nm = (e && e.nm) || (u && u.nm) || ''; x.br = e ? e.br : ''; x.bo = e ? e.bo : ''; });
       logs.sort((a, c) => c.at - a.at);
       return out(200, { ok: true, ver: 8, days, from, more, logs });
+    }
+    if (op === 'usage') { /* v9: 월별 포털 활용도 — 사람마다 기기 값을 더해서 돌려준다 */
+      const mon = MON_RE.test(String(b.mon || '')) ? String(b.mon) : kmon(now);
+      const R = await loadRoster(env), per = {}; let cur, more = false;
+      for (let pg = 0; pg < 20; pg++) {
+        const r = await env.ACCOUNTS.list({ prefix: 'us:' + mon + ':', cursor: cur, limit: 1000 });
+        r.keys.forEach((k) => {
+          const x = k.metadata; if (!x) return; const id = k.name.split(':')[2];
+          const p = per[id] || (per[id] = { id, t: 0, d: 0, s: 0, dev: 0, ph: 0, at: 0, m: {} });
+          p.t += x.t || 0; p.d |= x.d || 0; p.s += x.s || 0; p.dev++; if (x.dv === 'phone') p.ph++; if ((x.at || 0) > p.at) { p.at = x.at; p.v = x.v || ''; }
+          String(x.m || '').split(',').forEach((q) => { const a = q.split(':'); if (!a[0]) return; const e = p.m[a[0]] || (p.m[a[0]] = [0, 0]); e[0] += +a[1] || 0; e[1] += +a[2] || 0; });
+        });
+        if (r.list_complete) break; cur = r.cursor; if (pg === 19) more = true;
+      }
+      const who = (id) => { const e = R && R.map[id], u = users[id]; return { nm: (e && e.nm) || (u && u.nm) || '', br: e ? e.br : (u && u.ex ? u.ex.org : ''), bo: e ? e.bo : '' }; };
+      const list = Object.values(per).map((p) => Object.assign(p, who(p.id), { role: users[p.id] ? users[p.id].role : '' }));
+      const acc = Object.values(users).filter((u) => u.st !== 'pending').map((u) => Object.assign({ id: u.id, st: u.st, role: u.role }, who(u.id)));
+      return out(200, { ok: true, ver: 9, mon, more, list, acc });
     }
     if (op === 'list') {
       const R = await loadRoster(env), q = await loadReqs(env);
