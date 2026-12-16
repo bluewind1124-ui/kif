@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-16.2">
+<meta name="kif-build" content="2026-12-16.3">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4191,12 +4191,15 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var brOf=function(x){return x.br||(x.role==='admin'?'관리자 계정':'소속 확인 안 됨');};
     if(USE.br){acc=acc.filter(function(a){return brOf(a)===USE.br;});L=L.filter(function(x){return brOf(x)===USE.br;});}
     var M={},B={},tot=0;
-    acc.forEach(function(a){var k=brOf(a),b=B[k]||(B[k]={k:k,n:0,u:0,t:0,m:{}});b.n++;});
-    L.forEach(function(x){tot+=x.t;var k=brOf(x),b=B[k]||(B[k]={k:k,n:0,u:0,t:0,m:{}});if(x.t>0)b.u++;b.t+=x.t;
+    acc.forEach(function(a){var k=brOf(a),b=B[k]||(B[k]={k:k,n:0,u:0,t:0,lg:0,m:{}});b.n++;});
+    L.forEach(function(x){tot+=x.t;var k=brOf(x),b=B[k]||(B[k]={k:k,n:0,u:0,t:0,lg:0,m:{}});if(x.t>0)b.u++;b.t+=x.t;
       Object.keys(x.m||{}).forEach(function(id){var v=x.m[id],e=M[id]||(M[id]={id:id,t:0,v:0,p:0});e.t+=v[0];e.v+=v[1];if(v[0]||v[1])e.p++;var bm=b.m[id]=(b.m[id]||0)+v[0];});});
-    var used=L.filter(function(x){return x.t>0;}),seen={};L.forEach(function(x){seen[x.id]=1;});
-    var none=acc.filter(function(a){return !seen[a.id]||!(L.filter(function(x){return x.id===a.id;})[0]||{}).t;});
-    return {acc:acc,L:L,used:used,none:none,tot:tot,M:Object.keys(M).map(function(k){return M[k];}).sort(function(a,b){return b.t-a.t||b.v-a.v;}),
+    var used=L.filter(function(x){return x.t>0;}),ut={};used.forEach(function(x){ut[x.id]=1;});
+    var la=USE.la||{},kmon=function(t){return t?new Date(t+9*3600e3).toISOString().slice(0,7):'';};
+    acc.forEach(function(a){a.la=la[a.id]||0;a.lg=kmon(a.la)===USE.mon;if(a.lg||ut[a.id])B[brOf(a)].lg++;});
+    var lgOnly=acc.filter(function(a){return a.lg&&!ut[a.id];}),seenAny=acc.filter(function(a){return a.lg||ut[a.id];});
+    var none=acc.filter(function(a){return !ut[a.id]&&!a.lg;});
+    return {acc:acc,L:L,used:used,none:none,lgOnly:lgOnly,seenAny:seenAny,hasLa:!!USE.la,tot:tot,M:Object.keys(M).map(function(k){return M[k];}).sort(function(a,b){return b.t-a.t||b.v-a.v;}),
       B:Object.keys(B).map(function(k){return B[k];}).sort(function(a,b){return b.t-a.t||String(a.k).localeCompare(String(b.k),'ko');}),brOf:brOf};
   }
   function useTop(m,n){return Object.keys(m||{}).map(function(k){return [k,Array.isArray(m[k])?m[k][0]:m[k]];}).filter(function(x){return x[1]>0&&x[0]!=='etc';}).sort(function(a,b){return b[1]-a[1];}).slice(0,n).map(function(x){return useMenuName(x[0]);});}
@@ -4215,35 +4218,43 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     if(USE.err)h+='<p class="note">'+(/알 수 없는 요청|그 아이디가 없/.test(USE.err)?'<span class="pill warn">계정 서버 v9 필요</span> 지금 계정 서버는 활용도를 받지 못합니다. 클라우드플레어 kif-auth 코드를 새 worker.js(v9)로 바꾸면 그때부터 쌓입니다.':esc(USE.err))+'</p>';
     if(!C)return h+'</div>';
     var nAcc=C.acc.length,nU=C.used.length,pct=function(a,b){return b?Math.round(a*100/b)+'%':'-';};
-    h+='<div class="use-kpi">'+[['승인 인원',nAcc+'명'],['이번 달 접속',nU+'명 ('+pct(nU,nAcc)+')'],['총 사용 시간',useHM(C.tot)],['1인 평균(접속자)',nU?useHM(C.tot/nU):'-'],['평균 접속일',nU?(Math.round(C.used.reduce(function(z,x){return z+useDays(x.d);},0)/nU*10)/10)+'일':'-']]
-      .map(function(k){return '<div><span>'+k[0]+'</span><b>'+k[1]+'</b></div>';}).join('')+'</div>';
+    h+='<div class="use-kpi">'+[['승인 인원',nAcc+'명'],['이 달 접속 (로그인 기록 포함)',C.seenAny.length+'명 ('+pct(C.seenAny.length,nAcc)+')'],['활용도 기록 있는 FC',nU+'명'],['총 사용 시간',useHM(C.tot)],['1인 평균(접속자)',nU?useHM(C.tot/nU):'-'],['평균 접속일',nU?(Math.round(C.used.reduce(function(z,x){return z+useDays(x.d);},0)/nU*10)/10)+'일':'-']]
+      .map(function(k){return '<div><span>'+k[0]+'</span><b>'+k[1]+'</b></div>';}).join('')+'</div>'+
+      '<p class="note">※ 「이 달 접속」은 활용도 기록(2026-12-16부터 모음)에 더해, 계정 서버에 원래 남아 있던 <b>계정별 마지막 로그인 날짜</b>가 이 달인 사람을 함께 셉니다. 이 기록은 사람마다 마지막 1번만 남아 있어서 <b>지난달 이전</b>은 실제보다 적게 나오고, 사용 시간·메뉴는 활용도 기록이 쌓인 뒤부터 나옵니다.'+(C.hasLa?'':' (지금은 로그인 기록을 읽지 못했습니다.)')+'</p>';
     var mx=C.M.length?C.M[0].t:1;
     h+='<h4>메뉴별 활용 순위</h4>'+(C.M.length?'<div class="tbl"><table><thead><tr><th>순위</th><th>메뉴</th><th>사용 시간</th><th style="min-width:140px">비율</th><th>연 횟수</th><th>쓴 사람</th></tr></thead><tbody>'+
       C.M.map(function(e,i){return '<tr><td>'+(i+1)+'</td><td><b>'+esc(useMenuName(e.id))+'</b></td><td>'+useHM(e.t)+'</td><td><div class="use-bar"><i style="width:'+Math.max(2,Math.round(e.t*100/mx))+'%"></i></div><span class="note">'+pct(e.t,C.tot)+'</span></td><td>'+e.v+'번</td><td>'+e.p+'명</td></tr>';}).join('')+'</tbody></table></div>':'<p class="note">이 달에 모인 기록이 없습니다.</p>');
-    if(!USE.br)h+='<h4>지사별</h4><div class="tbl"><table><thead><tr><th>지사</th><th>승인 인원</th><th>접속 인원</th><th>접속률</th><th>총 사용 시간</th><th>1인 평균</th><th>가장 많이 쓴 메뉴</th></tr></thead><tbody>'+
-      C.B.map(function(b){return '<tr><td><b>'+esc(b.k)+'</b></td><td>'+b.n+'명</td><td>'+b.u+'명</td><td>'+pct(b.u,b.n)+'</td><td>'+useHM(b.t)+'</td><td>'+(b.u?useHM(b.t/b.u):'-')+'</td><td>'+esc(useTop(b.m,2).join(', ')||'-')+'</td></tr>';}).join('')+'</tbody></table></div>';
+    if(!USE.br)h+='<h4>지사별</h4><div class="tbl"><table><thead><tr><th>지사</th><th>승인 인원</th><th>이 달 접속<br><span class="note">로그인 기록 포함</span></th><th>접속률</th><th>활용도 기록</th><th>총 사용 시간</th><th>1인 평균</th><th>가장 많이 쓴 메뉴</th></tr></thead><tbody>'+
+      C.B.map(function(b){return '<tr><td><b>'+esc(b.k)+'</b></td><td>'+b.n+'명</td><td>'+b.lg+'명</td><td>'+pct(b.lg,b.n)+'</td><td>'+b.u+'명</td><td>'+useHM(b.t)+'</td><td>'+(b.u?useHM(b.t/b.u):'-')+'</td><td>'+esc(useTop(b.m,2).join(', ')||'-')+'</td></tr>';}).join('')+'</tbody></table></div>';
     var U=C.used.slice().sort(function(a,b){return b.t-a.t;});
     var row=function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.id)+'</td><td><b>'+esc(x.nm||'-')+'</b></td><td>'+esc([C.brOf(x),x.bo].filter(Boolean).join(' · '))+'</td><td>'+useDays(x.d)+'일</td><td>'+x.s+'번</td><td>'+useHM(x.t)+'</td><td>'+esc(useTop(x.m,3).join(', ')||'-')+'</td><td class="note">'+(x.ph?'휴대폰 '+x.ph:'')+(x.ph&&x.dev>x.ph?' · ':'')+(x.dev>x.ph?'PC '+(x.dev-x.ph):'')+'</td></tr>';};
     var th='<div class="tbl"><table><thead><tr><th>순위</th><th>사번</th><th>이름</th><th>지사 · 지점</th><th>접속일</th><th>접속 횟수</th><th>사용 시간</th><th>많이 쓴 메뉴</th><th>기기</th></tr></thead><tbody>';
     /* 몇백 명이 되어도 스크롤이 길지 않게: 상위 10명만 보이고 나머지는 접어 둔다 */
     h+='<h4>FC별 <span class="note">사용 시간 많은 순 · 상위 10명</span></h4>'+(U.length?th+U.slice(0,10).map(row).join('')+'</tbody></table></div>'+
       (U.length>10?'<details class="acc-br" style="margin-top:8px"><summary><b>11위부터 모두 보기</b> <span class="pill">'+(U.length-10)+'명</span> <span class="note">지사만 보려면 위 「전체 지사」에서 고르세요</span></summary>'+th+U.slice(10).map(function(x,i){return row(x,i+10);}).join('')+'</tbody></table></div></details>':''):'<p class="note">이 달에 접속한 FC가 없습니다.</p>');
+    var fd=function(t){return t?fmtT(t):'-';},byBr=function(a,b){return String(C.brOf(a)).localeCompare(String(C.brOf(b)),'ko')||String(a.nm||a.id).localeCompare(String(b.nm||b.id),'ko');};
+    var LG=C.lgOnly.slice().sort(byBr);
+    if(LG.length)h+='<details class="acc-br" style="margin-top:10px"><summary><b>로그인 기록으로만 확인된 접속</b> <span class="pill ok">'+LG.length+'명</span> <span class="note">활용도 수집 전에 접속한 FC · 사용 시간·메뉴는 아직 없음</span></summary><div class="tbl"><table><thead><tr><th>지사 · 지점</th><th>사번</th><th>이름</th><th>마지막 로그인</th></tr></thead><tbody>'+
+      LG.map(function(a){return '<tr><td>'+esc([C.brOf(a),a.bo].filter(Boolean).join(' · '))+'</td><td>'+esc(a.id)+'</td><td>'+esc(a.nm||'-')+'</td><td>'+fd(a.la)+'</td></tr>';}).join('')+'</tbody></table></div></details>';
     var N=C.none.slice().sort(function(a,b){return String(C.brOf(a)).localeCompare(String(C.brOf(b)),'ko')||String(a.nm||a.id).localeCompare(String(b.nm||b.id),'ko');});
-    h+='<details class="acc-br" style="margin-top:10px"><summary><b>이 달에 쓰지 않은 FC</b> <span class="pill warn">'+N.length+'명</span> <span class="note">눌러서 보기 · 활용 독려용</span></summary>'+(N.length?'<div class="tbl"><table><thead><tr><th>지사 · 지점</th><th>사번</th><th>이름</th><th>상태</th></tr></thead><tbody>'+
-      N.map(function(a){return '<tr><td>'+esc([C.brOf(a),a.bo].filter(Boolean).join(' · '))+'</td><td>'+esc(a.id)+'</td><td>'+esc(a.nm||'-')+'</td><td>'+(a.st==='off'?'<span class="pill warn">정지</span>':'사용')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="note" style="padding:0 12px">모두 접속했습니다.</p>')+'</details>';
+    h+='<details class="acc-br" style="margin-top:10px"><summary><b>이 달에 쓰지 않은 FC</b> <span class="pill warn">'+N.length+'명</span> <span class="note">눌러서 보기 · 활용 독려용</span></summary>'+(N.length?'<div class="tbl"><table><thead><tr><th>지사 · 지점</th><th>사번</th><th>이름</th><th>상태</th><th>마지막 로그인</th></tr></thead><tbody>'+
+      N.map(function(a){return '<tr><td>'+esc([C.brOf(a),a.bo].filter(Boolean).join(' · '))+'</td><td>'+esc(a.id)+'</td><td>'+esc(a.nm||'-')+'</td><td>'+(a.st==='off'?'<span class="pill warn">정지</span>':'사용')+'</td><td>'+(a.la?fd(a.la):'<span class="note">로그인한 적 없음</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="note" style="padding:0 12px">모두 접속했습니다.</p>')+'</details>';
     if(USE.data.more)h+='<p class="note">기록이 많아 일부만 읽었습니다.</p>';
     return h+'</div>';
   }
   function useRefresh(){var o=document.getElementById('usep');if(!o)return;var d=document.createElement('div');d.innerHTML=useHtml();o.parentNode.replaceChild(d.firstChild,o);bindUse();}
-  async function useLoadData(){USE.busy=true;USE.err='';useRefresh();try{USE.data=await api({op:'usage',token:tok(),mon:USE.mon});}catch(x){USE.err=String(x);USE.data=null;}USE.busy=false;useRefresh();}
+  async function useLoadData(){USE.busy=true;USE.err='';useRefresh();try{USE.data=await api({op:'usage',token:tok(),mon:USE.mon});
+    /* v11.1: 활용도 수집 전 접속도 보이게 — 계정마다 「마지막 로그인 날짜」(계정 서버가 원래 갖고 있던 기록)를 함께 읽는다 */
+    try{var J=ACC.list?{users:ACC.list}:await api({op:'list',token:tok()});USE.la={};(J.users||[]).forEach(function(u){USE.la[u.id]=u.la||0;});}catch(e){USE.la=null;}}catch(x){USE.err=String(x);USE.data=null;}USE.busy=false;useRefresh();}
   function useCsv(){
     var C=useCalc();if(!C)return;var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},R=[];
     R.push(['한보금on FC 활용도',USE.mon,USE.br||'전체 지사']);R.push([]);
     R.push(['[메뉴별]','메뉴','사용 시간(분)','연 횟수','쓴 사람']);C.M.forEach(function(e){R.push(['',useMenuName(e.id),Math.round(e.t/60),e.v,e.p]);});R.push([]);
-    R.push(['[지사별]','지사','승인 인원','접속 인원','총 사용 시간(분)','가장 많이 쓴 메뉴']);C.B.forEach(function(b){R.push(['',b.k,b.n,b.u,Math.round(b.t/60),useTop(b.m,2).join(' / ')]);});R.push([]);
+    R.push(['[지사별]','지사','승인 인원','이 달 접속(로그인 기록 포함)','활용도 기록','총 사용 시간(분)','가장 많이 쓴 메뉴']);C.B.forEach(function(b){R.push(['',b.k,b.n,b.lg,b.u,Math.round(b.t/60),useTop(b.m,2).join(' / ')]);});R.push([]);
     R.push(['[FC별]','사번','이름','지사','지점','접속일','접속 횟수','사용 시간(분)','많이 쓴 메뉴']);
     C.L.slice().sort(function(a,b){return b.t-a.t;}).forEach(function(x){R.push(['',x.id,x.nm,C.brOf(x),x.bo,useDays(x.d),x.s,Math.round(x.t/60),useTop(x.m,3).join(' / ')]);});
-    C.none.forEach(function(a){R.push(['',a.id,a.nm,C.brOf(a),a.bo,0,0,0,'(이 달 사용 없음)']);});
+    C.lgOnly.forEach(function(a){R.push(['',a.id,a.nm,C.brOf(a),a.bo,'','','','(로그인 기록만 · 마지막 '+fmtT(a.la)+')']);});
+    C.none.forEach(function(a){R.push(['',a.id,a.nm,C.brOf(a),a.bo,0,0,0,'(이 달 사용 없음'+(a.la?' · 마지막 로그인 '+fmtT(a.la):'')+')']);});
     var blob=new Blob(['﻿'+R.map(function(r){return r.map(q).join(',');}).join('\r\n')],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='FC활용도_'+USE.mon+(USE.br?'_'+USE.br:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
   }
