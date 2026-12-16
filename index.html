@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-16.1">
+<meta name="kif-build" content="2026-12-16.2">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4212,7 +4212,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       '<label class="note" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="useAdm"'+(USE.adm?' checked':'')+'> 관리자 계정도 넣기</label>'+
       '<button class="btn" type="button" id="useLoad"'+(USE.busy?' disabled':'')+'>'+(USE.busy?'불러오는 중…':(USE.data?'새로 불러오기':'활용도 불러오기'))+'</button>'+
       (C?'<button class="btn ghost" type="button" id="useCsv">엑셀(CSV)로 받기</button>':'')+'</div>';
-    if(USE.err)h+='<p class="note">'+(/알 수 없는 요청/.test(USE.err)?'<span class="pill warn">계정 서버 v9 필요</span> 지금 계정 서버는 활용도를 받지 못합니다. 클라우드플레어 kif-auth 코드를 새 worker.js(v9)로 바꾸면 그때부터 쌓입니다.':esc(USE.err))+'</p>';
+    if(USE.err)h+='<p class="note">'+(/알 수 없는 요청|그 아이디가 없/.test(USE.err)?'<span class="pill warn">계정 서버 v9 필요</span> 지금 계정 서버는 활용도를 받지 못합니다. 클라우드플레어 kif-auth 코드를 새 worker.js(v9)로 바꾸면 그때부터 쌓입니다.':esc(USE.err))+'</p>';
     if(!C)return h+'</div>';
     var nAcc=C.acc.length,nU=C.used.length,pct=function(a,b){return b?Math.round(a*100/b)+'%':'-';};
     h+='<div class="use-kpi">'+[['승인 인원',nAcc+'명'],['이번 달 접속',nU+'명 ('+pct(nU,nAcc)+')'],['총 사용 시간',useHM(C.tot)],['1인 평균(접속자)',nU?useHM(C.tot/nU):'-'],['평균 접속일',nU?(Math.round(C.used.reduce(function(z,x){return z+useDays(x.d);},0)/nU*10)/10)+'일':'-']]
