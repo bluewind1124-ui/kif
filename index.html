@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-14.10">
+<meta name="kif-build" content="2026-12-16.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -478,6 +478,8 @@ body.adv-full{overflow:hidden}
   .sj-contact{grid-template-columns:1fr}.sj-vals{grid-template-columns:repeat(2,1fr)}
 }
 /* ===== FC 계정 관리 ===== */
+.acc-br{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--surface)}.acc-br>summary{cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none}.acc-br>summary::-webkit-details-marker{display:none}.acc-br>summary::before{content:'▸';color:var(--gold);font-weight:700}.acc-br[open]>summary::before{content:'▾'}.acc-br[open]>summary{border-bottom:1px solid var(--line)}.acc-br .tbl{margin:0}
+.use-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.use-kpi>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2)}.use-kpi span{display:block;font-size:12px;color:var(--muted)}.use-kpi b{font-size:18px;color:var(--ink)}.use-bar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--accent-soft);vertical-align:middle;margin-right:6px;overflow:hidden}.use-bar i{display:block;height:100%;background:var(--kgold)}
 .acc-issued{border:2px solid var(--gold);background:var(--gold-soft);border-radius:10px;padding:12px;margin:0 0 12px}
 .acc-cred{font-size:1.05rem;margin:6px 0}
 .acc-cred code{font-size:1.1rem;font-weight:800;padding:2px 8px;background:var(--card,#fff);border-radius:6px}
@@ -2003,7 +2005,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       var h=head('관리자','관리자 페이지','FC 계정, 공지, 메뉴 내용을 수정하고 접속 기록을 확인합니다.');
       h+='<div class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><b>메뉴별 자료 관리</b><span class="note">상품 비교 · 대표 상품 가설 · 이달의 컨셉 · 소식지 · 시상 · 공지 · 교육 자료를 하나씩 올리고, 켜고 끄고, 고치고, 지웁니다.</span><button class="btn sm" type="button" data-go="cadmin">자료 관리 열기</button></div></div>';
       h+=calcDueHtml()+claimDueHtml();
-      h+=acctHtml()+ailogHtml()+nuHtml()+sjHtml()+cqHtml()+cmsHtml();
+      h+=acctHtml()+useHtml()+ailogHtml()+nuHtml()+sjHtml()+cqHtml()+cmsHtml();
       return h;
     }
   };
@@ -2135,7 +2137,8 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     document.body.classList.remove('adv-full'); /* 고급형 「크게 보기」에서 나올 때 스크롤 잠금이 남지 않게 */
     if(id!=='compare')CMP.open='';
     if(!pBack&&me&&cur&&cur!==id){PST.push(cur);if(PST.length>40)PST.shift();}
-    cur=id;renderSide();updPBack();
+    var useNew=cur!==id;cur=id;renderSide();updPBack();
+    if(window.kifUseNav)kifUseNav(id,useNew); /* v11.0 활용도: 메뉴 연 횟수(같은 화면 다시 그리기는 안 셈)·사용 시간 */
     document.getElementById('view').innerHTML=PAGES[id]();
     if(id==='home'){renderNotices();setTimeout(hyThumbs,30);setTimeout(sbarInit,40);setTimeout(sbarInit,800);}
     bindPage(id);
@@ -3875,6 +3878,43 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function tok(){try{var t=JSON.parse(localStorage.getItem(TOK_KEY)||'null');return t&&t.exp>Date.now()?t.token:'';}catch(e){return '';}}
   /* v10.10: AI보장분석 사용 기록 — 숫자·종류만 계정 서버로 보낸다(고객 이름·계약 내용·파일 이름·API 키는 보내지 않음). 실패해도 화면에는 아무 영향 없음 */
   window.kifAiLog=function(ev){var u=authApi(),t=tok();if(!u||!t)return;try{fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'ailog',token:t,ev:ev}),keepalive:true}).catch(function(){});}catch(e){}};
+  /* v11.0: 포털 활용도 — 이번 달 화면을 켜 놓고 실제로 쓴 시간(5분 넘게 손대지 않으면 멈춤)·접속한 날·메뉴별 사용 시간과 연 횟수만
+     이 기기에 모았다가 2시간에 한 번 이하로 계정 서버(v9)에 보낸다. 고객 정보·입력 내용·파일은 보내지 않는다. 실패해도 화면에는 영향 없음 */
+  (function(){
+    var TICK=15,IDLE=5*60e3,GAP=2*3600e3,act=Date.now(),curM='';
+    var kd=function(t){return new Date(t+9*3600e3).toISOString().slice(0,10);};
+    var dev=(function(){try{var d=localStorage.getItem('kif_dev');if(!/^[a-z0-9]{6,16}$/.test(d||'')){d=(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).slice(0,16);localStorage.setItem('kif_dev',d);}return d;}catch(e){return '';}})();
+    function ok(){return me&&!me.demo&&authApi()&&dev;}
+    function key(){return 'kif_use_v1:'+me.id;}
+    function load(){var S=null;try{S=JSON.parse(localStorage.getItem(key())||'null');}catch(e){}return S&&S.mon?S:{mon:kd(Date.now()).slice(0,7),t:0,d:0,s:0,m:{},sent:0,dirty:0,last:0};}
+    function save(S){try{localStorage.setItem(key(),JSON.stringify(S));}catch(e){}}
+    function send(S,force){
+      if(!S.dirty||(!force&&Date.now()-S.sent<GAP&&kd(S.sent)===kd(Date.now())))return false;
+      var u=authApi(),t=tok();if(!u||!t)return false;
+      try{fetch(u,{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
+        body:JSON.stringify({op:'use',token:t,mon:S.mon,dev:dev,t:S.t,d:S.d,s:S.s,m:S.m,dv:window.innerWidth<=560?'phone':'pc',
+          v:(document.querySelector('meta[name="kif-build"]')||{}).content||''})}).catch(function(){});}catch(e){return false;}
+      S.sent=Date.now();S.dirty=0;return true;
+    }
+    /* 달이 바뀌면 지난달 마지막 값을 먼저 보내고 새로 시작 */
+    function roll(S){var m=kd(Date.now()).slice(0,7);if(S.mon===m)return S;send(S,true);return {mon:m,t:0,d:0,s:0,m:{},sent:0,dirty:0,last:0};}
+    function bump(id,sec,vis){if(!ok()||!id)return;var S=roll(load()),now=Date.now();
+      if(sec){S.t+=sec;S.d|=1<<(+kd(now).slice(8)-1);}
+      if(sec||vis){var e=S.m[id]||(S.m[id]=[0,0]);e[0]+=sec||0;e[1]+=vis||0;}
+      if(now-S.last>30*60e3)S.s++; /* 30분 넘게 쉬었다 다시 쓰면 접속 1번 */
+      S.last=now;S.dirty=1;send(S,false);save(S);}
+    ['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(n){addEventListener(n,function(){act=Date.now();},{passive:true,capture:true});});
+    setInterval(function(){
+      if(!ok()||!curM||document.visibilityState!=='visible'||document.getElementById('app').hidden)return;
+      if(Date.now()-act>IDLE)return;
+      bump(curM,TICK,0);
+    },TICK*1000);
+    function flush(force){if(!ok())return;var S=roll(load());if(send(S,force))save(S);}
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush(false);});
+    addEventListener('pagehide',function(){flush(false);});
+    window.kifUseNav=function(id,isNew){curM=String(id||'').replace(/[^a-z0-9_]/g,'').slice(0,16);act=Date.now();if(isNew!==false)bump(curM,0,1);};
+    window.kifUseFlush=flush;
+  })();
   /* content.json을 먼저 읽어야 계정 서버 주소를 안다 */
   var siteReady=new Promise(function(res){var n=0,t=setInterval(function(){if(SITE||authApi()||++n>40){clearInterval(t);res();}},100);});
   async function accLogin(id,pw){
@@ -3992,14 +4032,48 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
         rq2.map(function(q){var pend=q.acct==='pending';return '<tr><td><b>'+esc(q.id)+'</b></td><td>'+rosterWho(q.rs)+'</td><td>'+(pend?'<span class="pill warn">승인 대기</span> <span class="note">발급하면 승인도 함께 됩니다</span>':'<span class="pill warn">계정 없음</span> <span class="note">계정 신청을 한 적 없는 사번 — 발급하면 계정이 새로 만들어집니다</span>')+'</td><td>'+fmtT(q.at)+(q.n>1?' <span class="note">('+q.n+'번째)</span>':'')+'</td><td style="white-space:nowrap"><button class="btn sm" type="button" data-acc="'+(pend?'reset':'mk')+'" data-id="'+esc(q.id)+'">'+(pend?'승인 + 임시 비밀번호 발급':'계정 발급 (임시 비밀번호)')+'</button> <button class="btn sm ghost" type="button" data-acc="reqdel" data-id="'+esc(q.id)+'">요청 지우기</button></td></tr>';}).join('')+
         '</tbody></table></div>':'<p class="note">요청이 없습니다.</p>');
       var act=L.filter(function(u){return u.st!=='pending';});
-      h+='<h4>전체 계정 <span class="note">'+act.length+'명</span></h4><div class="tbl"><table><thead><tr><th>사번(아이디)</th><th>이름 · 소속</th><th>명단</th><th>권한</th><th>상태</th><th>가입</th><th>최근 접속</th><th>관리</th></tr></thead><tbody>'+
-        act.map(function(u){var mine=u.id===me.id,c=u.rs||{};return '<tr><td><b>'+esc(u.id)+'</b>'+(u.must?' <span class="pill">임시 비번</span>':'')+'</td><td>'+(c.nm?rosterWho(c):esc(u.nm||'-'))+'</td><td>'+(u.role==='admin'&&c.st!=='ok'&&c.st!=='ex'?'<span class="note">관리자</span>':rosterPill(c))+'</td><td>'+(u.role==='admin'?'<span class="pill warn">관리자</span>':'FC')+'</td><td>'+(u.st==='off'?'<span class="pill warn">정지</span>':'<span class="pill ok">사용</span>')+(u.lock>Date.now()?' <span class="pill warn" title="비밀번호를 10번 틀려 잠김">잠김 '+Math.ceil((u.lock-Date.now())/60000)+'분</span>':u.fail&&u.lf?' <span class="note" title="마지막으로 로그인에 실패한 날">실패 '+u.fail+'회 · '+fmtT(u.lf)+'</span>':'')+((u.lock>Date.now()||u.fail)&&!mine?' <button class="btn sm ghost" type="button" data-acc="unlock" data-id="'+esc(u.id)+'">잠김 풀기</button>':'')+'</td><td>'+fmtT(u.ca)+'</td><td>'+fmtT(u.la)+'</td>'+
-          '<td style="white-space:nowrap">'+(mine?'<span class="note">본인</span>':(u.role!=='admin'?exBtn(u):'')+'<button class="btn sm ghost" type="button" data-acc="reset" data-id="'+esc(u.id)+'">비번 초기화</button> <button class="btn sm ghost" type="button" data-acc="'+(u.st==='off'?'resume':'stop')+'" data-id="'+esc(u.id)+'">'+(u.st==='off'?'다시 사용':'정지')+'</button> <button class="btn sm ghost" type="button" data-acc="role" data-role="'+(u.role==='admin'?'fc':'admin')+'" data-id="'+esc(u.id)+'">'+(u.role==='admin'?'FC로':'관리자로')+'</button> <button class="btn sm ghost" type="button" data-acc="delete" data-id="'+esc(u.id)+'">삭제</button>')+'</td></tr>';}).join('')+
-        '</tbody></table></div>'+
-        '<h4>직접 발급 <span class="note">신청 없이 관리자가 바로 만들기 — 회사 명단에 있는 사번만(본사 직원은 「예외 발급」), 임시 비밀번호가 자동으로 만들어집니다</span></h4><div class="row" style="gap:6px;flex-wrap:wrap"><input class="in" id="nId" placeholder="회사 사번 (명단에 있어야 발급)" style="max-width:240px" autocomplete="off" inputmode="numeric"><select class="in" id="nRole" style="width:auto"><option value="fc">FC</option><option value="admin">관리자</option></select><label class="note" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="nEx"> 예외 발급(명단 밖 본사 직원)</label><span id="nExBox" style="display:none;gap:6px"><input class="in" id="nNm" placeholder="이름" style="max-width:120px" autocomplete="off"><input class="in" id="nOrg" placeholder="소속 (예: 본사 영업지원팀)" style="max-width:200px" autocomplete="off"></span><button class="btn" type="button" id="nAdd">계정 발급</button><button class="btn ghost" type="button" id="accReload">새로 고침</button></div>';
+      h+=acctAllHtml(act);
+      h+='<h4>직접 발급 <span class="note">신청 없이 관리자가 바로 만들기 — 회사 명단에 있는 사번만(본사 직원은 「예외 발급」), 임시 비밀번호가 자동으로 만들어집니다</span></h4><div class="row" style="gap:6px;flex-wrap:wrap"><input class="in" id="nId" placeholder="회사 사번 (명단에 있어야 발급)" style="max-width:240px" autocomplete="off" inputmode="numeric"><select class="in" id="nRole" style="width:auto"><option value="fc">FC</option><option value="admin">관리자</option></select><label class="note" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="nEx"> 예외 발급(명단 밖 본사 직원)</label><span id="nExBox" style="display:none;gap:6px"><input class="in" id="nNm" placeholder="이름" style="max-width:120px" autocomplete="off"><input class="in" id="nOrg" placeholder="소속 (예: 본사 영업지원팀)" style="max-width:200px" autocomplete="off"></span><button class="btn" type="button" id="nAdd">계정 발급</button><button class="btn ghost" type="button" id="accReload">새로 고침</button></div>';
     }
     if(ACC.list&&authApi()&&!me.demo)h+=rosterUpHtml();
     return h+'<p class="note" id="accMsg" role="status">'+esc(ACC.note||'')+'</p></div>';
+  }
+  /* 전체 계정 지사별 묶기 v1.0 · 2026-12-16 — 지사를 누르면 펼쳐지고, 지사·이름은 가나다순, 지사마다 승인 인원 */
+  var ACC_ROW=function(u){var mine=u.id===me.id,c=u.rs||{};return '<tr><td><b>'+esc(u.id)+'</b>'+(u.must?' <span class="pill">임시 비번</span>':'')+'</td><td>'+(c.nm?rosterWho(c):esc(u.nm||'-'))+'</td><td>'+(u.role==='admin'&&c.st!=='ok'&&c.st!=='ex'?'<span class="note">관리자</span>':rosterPill(c))+'</td><td>'+(u.role==='admin'?'<span class="pill warn">관리자</span>':'FC')+'</td><td>'+(u.st==='off'?'<span class="pill warn">정지</span>':'<span class="pill ok">사용</span>')+(u.lock>Date.now()?' <span class="pill warn" title="비밀번호를 10번 틀려 잠김">잠김 '+Math.ceil((u.lock-Date.now())/60000)+'분</span>':u.fail&&u.lf?' <span class="note" title="마지막으로 로그인에 실패한 날">실패 '+u.fail+'회 · '+fmtT(u.lf)+'</span>':'')+((u.lock>Date.now()||u.fail)&&!mine?' <button class="btn sm ghost" type="button" data-acc="unlock" data-id="'+esc(u.id)+'">잠김 풀기</button>':'')+'</td><td>'+fmtT(u.ca)+'</td><td>'+fmtT(u.la)+'</td>'+
+          '<td style="white-space:nowrap">'+(mine?'<span class="note">본인</span>':(u.role!=='admin'?exBtn(u):'')+'<button class="btn sm ghost" type="button" data-acc="reset" data-id="'+esc(u.id)+'">비번 초기화</button> <button class="btn sm ghost" type="button" data-acc="'+(u.st==='off'?'resume':'stop')+'" data-id="'+esc(u.id)+'">'+(u.st==='off'?'다시 사용':'정지')+'</button> <button class="btn sm ghost" type="button" data-acc="role" data-role="'+(u.role==='admin'?'fc':'admin')+'" data-id="'+esc(u.id)+'">'+(u.role==='admin'?'FC로':'관리자로')+'</button> <button class="btn sm ghost" type="button" data-acc="delete" data-id="'+esc(u.id)+'">삭제</button>')+'</td></tr>';};;
+  function accBr(u){var c=u.rs||{};return c.br||(u.ex&&u.ex.org)||(u.role==='admin'?'관리자 계정':'소속 확인 안 됨');}
+  function accNm(u){var c=u.rs||{};return c.nm||u.nm||u.id;}
+  function acctAllHtml(act){
+    var G={};act.forEach(function(u){var k=accBr(u);(G[k]=G[k]||[]).push(u);});
+    var last={'관리자 계정':2,'소속 확인 안 됨':3},ko=function(a,b){return String(a).localeCompare(String(b),'ko');};
+    var keys=Object.keys(G).sort(function(a,b){return (last[a]||0)-(last[b]||0)||ko(a,b);});
+    var on=act.filter(function(u){return u.st!=='off';}).length,wk=Date.now()-7*864e5;
+    ACC.open=ACC.open||{};
+    var h='<h4>전체 계정 <span class="note">승인 '+act.length+'명 (사용 '+on+' · 정지 '+(act.length-on)+') · 지사 '+keys.length+'곳 — 지사를 누르면 펼쳐집니다</span></h4>'+
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><input class="in" id="accFind" placeholder="사번 또는 이름으로 찾기" style="max-width:240px" autocomplete="off">'+
+      '<button class="btn sm ghost" type="button" id="accOpenAll">모두 펼치기</button><button class="btn sm ghost" type="button" id="accCloseAll">모두 접기</button><span class="note" id="accFindN"></span></div><div id="accGroups">';
+    keys.forEach(function(k){
+      var L=G[k].slice().sort(function(a,b){return ko(accNm(a),accNm(b))||ko(a.id,b.id);});
+      var off=L.filter(function(u){return u.st==='off';}).length,rec=L.filter(function(u){return u.la>wk;}).length;
+      h+='<details class="acc-br" data-br="'+esc(k)+'"'+(ACC.open[k]?' open':'')+'><summary><b>'+esc(k)+'</b> <span class="pill ok">승인 '+L.length+'명</span>'+(off?' <span class="pill warn">정지 '+off+'</span>':'')+' <span class="note">최근 7일 접속 '+rec+'명</span></summary>'+
+        '<div class="tbl"><table><thead><tr><th>사번(아이디)</th><th>이름 · 소속</th><th>명단</th><th>권한</th><th>상태</th><th>가입</th><th>최근 접속</th><th>관리</th></tr></thead><tbody>'+
+        L.map(function(u){return ACC_ROW(u).replace('<tr>','<tr data-q="'+esc((u.id+' '+accNm(u)).toLowerCase())+'">');}).join('')+'</tbody></table></div></details>';
+    });
+    return h+'</div>';
+  }
+  function bindAccGroups(){
+    var box=document.getElementById('accGroups');if(!box)return;ACC.open=ACC.open||{};
+    var D=[].slice.call(box.querySelectorAll('details.acc-br'));
+    D.forEach(function(d){d.addEventListener('toggle',function(){if(!box.dataset.finding)ACC.open[d.getAttribute('data-br')]=d.open;});});
+    var all=function(v){D.forEach(function(d){d.open=v;ACC.open[d.getAttribute('data-br')]=v;});};
+    document.getElementById('accOpenAll').onclick=function(){all(true);};
+    document.getElementById('accCloseAll').onclick=function(){all(false);};
+    /* 한글 입력 중에는 칸을 다시 그리지 않고 줄만 숨긴다 */
+    var f=document.getElementById('accFind'),n=document.getElementById('accFindN');
+    f.addEventListener('input',function(){var q=f.value.trim().toLowerCase(),cnt=0;box.dataset.finding=q?'1':'';
+      D.forEach(function(d){var hit=0;[].forEach.call(d.querySelectorAll('tr[data-q]'),function(r){var y=!q||r.getAttribute('data-q').indexOf(q)>=0;r.style.display=y?'':'none';if(y)hit++;});
+        d.style.display=q&&!hit?'none':'';d.open=q?hit>0:!!ACC.open[d.getAttribute('data-br')];if(q)cnt+=hit;});
+      n.textContent=q?cnt+'명 찾음':'';});
   }
   /* ---- 회사 명단(사번·이름) 대조 v1.0 · 2026-11-24 — 직원 확인용, 관리자 화면에만 이름을 보여 준다 ---- */
   var ROSTER_FILE='admin/fc-roster.json';
@@ -4103,6 +4177,84 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function ailRefresh(){var o=document.getElementById('ailog');if(!o)return;var d=document.createElement('div');d.innerHTML=ailogHtml();o.parentNode.replaceChild(d.firstChild,o);bindAilog();}
   async function ailLoad(){AIL.busy=true;AIL.err='';ailRefresh();try{AIL.data=await api({op:'ailogs',token:tok(),days:AIL.days});}catch(x){AIL.err=String(x);}AIL.busy=false;ailRefresh();}
+  /* v11.0: 관리자 「FC 활용도(월별)」 — 접속 시간·접속한 날·메뉴별 사용 시간과 연 횟수(계정 서버 v9). 고객 정보는 없음 */
+  var USE={mon:'',br:'',adm:false,data:null,err:'',busy:false};
+  function useMonths(){var a=[],d=new Date(Date.now()+9*3600e3);for(var i=0;i<12;i++){var y=d.getUTCFullYear(),m=d.getUTCMonth()-i;while(m<0){m+=12;y--;}a.push(y+'-'+pad2(m+1));}return a;}
+  function useMenuName(id){if(id==='etc')return '기타(작은 메뉴 합계)';if(id==='me')return '내 정보 · 자료 보관';for(var i=0;i<MENU.length;i++)for(var j=0;j<MENU[i].items.length;j++)if(MENU[i].items[j][0]===id)return MENU[i].items[j][1];return id;}
+  function useHM(sec){sec=Math.round(sec||0);var h=Math.floor(sec/3600),m=Math.round(sec%3600/60);if(m===60){h++;m=0;}return h?h+'시간 '+m+'분':m+'분';}
+  function useDays(b){var n=0;for(var i=0;i<31;i++)if(b&(1<<i))n++;return n;}
+  function useCalc(){
+    var D=USE.data;if(!D)return null;
+    var adm=function(x){return x.role==='admin';};
+    var acc=(D.acc||[]).filter(function(a){return USE.adm||!adm(a);});
+    var L=(D.list||[]).filter(function(x){return USE.adm||!adm(x);});
+    var brOf=function(x){return x.br||(x.role==='admin'?'관리자 계정':'소속 확인 안 됨');};
+    if(USE.br){acc=acc.filter(function(a){return brOf(a)===USE.br;});L=L.filter(function(x){return brOf(x)===USE.br;});}
+    var M={},B={},tot=0;
+    acc.forEach(function(a){var k=brOf(a),b=B[k]||(B[k]={k:k,n:0,u:0,t:0,m:{}});b.n++;});
+    L.forEach(function(x){tot+=x.t;var k=brOf(x),b=B[k]||(B[k]={k:k,n:0,u:0,t:0,m:{}});if(x.t>0)b.u++;b.t+=x.t;
+      Object.keys(x.m||{}).forEach(function(id){var v=x.m[id],e=M[id]||(M[id]={id:id,t:0,v:0,p:0});e.t+=v[0];e.v+=v[1];if(v[0]||v[1])e.p++;var bm=b.m[id]=(b.m[id]||0)+v[0];});});
+    var used=L.filter(function(x){return x.t>0;}),seen={};L.forEach(function(x){seen[x.id]=1;});
+    var none=acc.filter(function(a){return !seen[a.id]||!(L.filter(function(x){return x.id===a.id;})[0]||{}).t;});
+    return {acc:acc,L:L,used:used,none:none,tot:tot,M:Object.keys(M).map(function(k){return M[k];}).sort(function(a,b){return b.t-a.t||b.v-a.v;}),
+      B:Object.keys(B).map(function(k){return B[k];}).sort(function(a,b){return b.t-a.t||String(a.k).localeCompare(String(b.k),'ko');}),brOf:brOf};
+  }
+  function useTop(m,n){return Object.keys(m||{}).map(function(k){return [k,Array.isArray(m[k])?m[k][0]:m[k]];}).filter(function(x){return x[1]>0&&x[0]!=='etc';}).sort(function(a,b){return b[1]-a[1];}).slice(0,n).map(function(x){return useMenuName(x[0]);});}
+  function useHtml(){
+    if(!USE.mon)USE.mon=useMonths()[0];
+    var h='<div class="panel form" id="usep"><h3>FC 활용도 (월별) <span class="pill new">접속 시간 · 많이 쓴 메뉴</span></h3>'+
+      '<p class="note">FC가 포털 화면을 켜 놓고 <b>실제로 쓰는 시간</b>(5분 넘게 손대지 않으면 멈춤), 접속한 날, 메뉴별 사용 시간·연 횟수를 달마다 모읍니다. 고객 정보·입력 내용은 모으지 않습니다. 각 기기가 2시간에 한 번 정도 보내므로 <b>최대 2시간쯤 늦게</b> 반영됩니다.</p>';
+    if(!authApi()||me.demo)return h+'<p class="note">계정 서버에 관리자로 로그인했을 때 볼 수 있습니다.</p></div>';
+    var C=useCalc(),brs={};
+    if(USE.data)(USE.data.acc||[]).concat(USE.data.list||[]).forEach(function(x){if(USE.adm||x.role!=='admin')brs[x.br||(x.role==='admin'?'관리자 계정':'소속 확인 안 됨')]=1;});
+    h+='<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><select class="in" id="useMon" style="width:auto">'+useMonths().map(function(m){return '<option value="'+m+'"'+(m===USE.mon?' selected':'')+'>'+m.replace('-','년 ')+'월</option>';}).join('')+'</select>'+
+      '<select class="in" id="useBr" style="width:auto"><option value="">전체 지사</option>'+Object.keys(brs).sort(function(a,b){return a.localeCompare(b,'ko');}).map(function(k){return '<option'+(k===USE.br?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select>'+
+      '<label class="note" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="useAdm"'+(USE.adm?' checked':'')+'> 관리자 계정도 넣기</label>'+
+      '<button class="btn" type="button" id="useLoad"'+(USE.busy?' disabled':'')+'>'+(USE.busy?'불러오는 중…':(USE.data?'새로 불러오기':'활용도 불러오기'))+'</button>'+
+      (C?'<button class="btn ghost" type="button" id="useCsv">엑셀(CSV)로 받기</button>':'')+'</div>';
+    if(USE.err)h+='<p class="note">'+(/알 수 없는 요청/.test(USE.err)?'<span class="pill warn">계정 서버 v9 필요</span> 지금 계정 서버는 활용도를 받지 못합니다. 클라우드플레어 kif-auth 코드를 새 worker.js(v9)로 바꾸면 그때부터 쌓입니다.':esc(USE.err))+'</p>';
+    if(!C)return h+'</div>';
+    var nAcc=C.acc.length,nU=C.used.length,pct=function(a,b){return b?Math.round(a*100/b)+'%':'-';};
+    h+='<div class="use-kpi">'+[['승인 인원',nAcc+'명'],['이번 달 접속',nU+'명 ('+pct(nU,nAcc)+')'],['총 사용 시간',useHM(C.tot)],['1인 평균(접속자)',nU?useHM(C.tot/nU):'-'],['평균 접속일',nU?(Math.round(C.used.reduce(function(z,x){return z+useDays(x.d);},0)/nU*10)/10)+'일':'-']]
+      .map(function(k){return '<div><span>'+k[0]+'</span><b>'+k[1]+'</b></div>';}).join('')+'</div>';
+    var mx=C.M.length?C.M[0].t:1;
+    h+='<h4>메뉴별 활용 순위</h4>'+(C.M.length?'<div class="tbl"><table><thead><tr><th>순위</th><th>메뉴</th><th>사용 시간</th><th style="min-width:140px">비율</th><th>연 횟수</th><th>쓴 사람</th></tr></thead><tbody>'+
+      C.M.map(function(e,i){return '<tr><td>'+(i+1)+'</td><td><b>'+esc(useMenuName(e.id))+'</b></td><td>'+useHM(e.t)+'</td><td><div class="use-bar"><i style="width:'+Math.max(2,Math.round(e.t*100/mx))+'%"></i></div><span class="note">'+pct(e.t,C.tot)+'</span></td><td>'+e.v+'번</td><td>'+e.p+'명</td></tr>';}).join('')+'</tbody></table></div>':'<p class="note">이 달에 모인 기록이 없습니다.</p>');
+    if(!USE.br)h+='<h4>지사별</h4><div class="tbl"><table><thead><tr><th>지사</th><th>승인 인원</th><th>접속 인원</th><th>접속률</th><th>총 사용 시간</th><th>1인 평균</th><th>가장 많이 쓴 메뉴</th></tr></thead><tbody>'+
+      C.B.map(function(b){return '<tr><td><b>'+esc(b.k)+'</b></td><td>'+b.n+'명</td><td>'+b.u+'명</td><td>'+pct(b.u,b.n)+'</td><td>'+useHM(b.t)+'</td><td>'+(b.u?useHM(b.t/b.u):'-')+'</td><td>'+esc(useTop(b.m,2).join(', ')||'-')+'</td></tr>';}).join('')+'</tbody></table></div>';
+    var U=C.used.slice().sort(function(a,b){return b.t-a.t;});
+    var row=function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.id)+'</td><td><b>'+esc(x.nm||'-')+'</b></td><td>'+esc([C.brOf(x),x.bo].filter(Boolean).join(' · '))+'</td><td>'+useDays(x.d)+'일</td><td>'+x.s+'번</td><td>'+useHM(x.t)+'</td><td>'+esc(useTop(x.m,3).join(', ')||'-')+'</td><td class="note">'+(x.ph?'휴대폰 '+x.ph:'')+(x.ph&&x.dev>x.ph?' · ':'')+(x.dev>x.ph?'PC '+(x.dev-x.ph):'')+'</td></tr>';};
+    var th='<div class="tbl"><table><thead><tr><th>순위</th><th>사번</th><th>이름</th><th>지사 · 지점</th><th>접속일</th><th>접속 횟수</th><th>사용 시간</th><th>많이 쓴 메뉴</th><th>기기</th></tr></thead><tbody>';
+    /* 몇백 명이 되어도 스크롤이 길지 않게: 상위 10명만 보이고 나머지는 접어 둔다 */
+    h+='<h4>FC별 <span class="note">사용 시간 많은 순 · 상위 10명</span></h4>'+(U.length?th+U.slice(0,10).map(row).join('')+'</tbody></table></div>'+
+      (U.length>10?'<details class="acc-br" style="margin-top:8px"><summary><b>11위부터 모두 보기</b> <span class="pill">'+(U.length-10)+'명</span> <span class="note">지사만 보려면 위 「전체 지사」에서 고르세요</span></summary>'+th+U.slice(10).map(function(x,i){return row(x,i+10);}).join('')+'</tbody></table></div></details>':''):'<p class="note">이 달에 접속한 FC가 없습니다.</p>');
+    var N=C.none.slice().sort(function(a,b){return String(C.brOf(a)).localeCompare(String(C.brOf(b)),'ko')||String(a.nm||a.id).localeCompare(String(b.nm||b.id),'ko');});
+    h+='<details class="acc-br" style="margin-top:10px"><summary><b>이 달에 쓰지 않은 FC</b> <span class="pill warn">'+N.length+'명</span> <span class="note">눌러서 보기 · 활용 독려용</span></summary>'+(N.length?'<div class="tbl"><table><thead><tr><th>지사 · 지점</th><th>사번</th><th>이름</th><th>상태</th></tr></thead><tbody>'+
+      N.map(function(a){return '<tr><td>'+esc([C.brOf(a),a.bo].filter(Boolean).join(' · '))+'</td><td>'+esc(a.id)+'</td><td>'+esc(a.nm||'-')+'</td><td>'+(a.st==='off'?'<span class="pill warn">정지</span>':'사용')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="note" style="padding:0 12px">모두 접속했습니다.</p>')+'</details>';
+    if(USE.data.more)h+='<p class="note">기록이 많아 일부만 읽었습니다.</p>';
+    return h+'</div>';
+  }
+  function useRefresh(){var o=document.getElementById('usep');if(!o)return;var d=document.createElement('div');d.innerHTML=useHtml();o.parentNode.replaceChild(d.firstChild,o);bindUse();}
+  async function useLoadData(){USE.busy=true;USE.err='';useRefresh();try{USE.data=await api({op:'usage',token:tok(),mon:USE.mon});}catch(x){USE.err=String(x);USE.data=null;}USE.busy=false;useRefresh();}
+  function useCsv(){
+    var C=useCalc();if(!C)return;var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},R=[];
+    R.push(['한보금on FC 활용도',USE.mon,USE.br||'전체 지사']);R.push([]);
+    R.push(['[메뉴별]','메뉴','사용 시간(분)','연 횟수','쓴 사람']);C.M.forEach(function(e){R.push(['',useMenuName(e.id),Math.round(e.t/60),e.v,e.p]);});R.push([]);
+    R.push(['[지사별]','지사','승인 인원','접속 인원','총 사용 시간(분)','가장 많이 쓴 메뉴']);C.B.forEach(function(b){R.push(['',b.k,b.n,b.u,Math.round(b.t/60),useTop(b.m,2).join(' / ')]);});R.push([]);
+    R.push(['[FC별]','사번','이름','지사','지점','접속일','접속 횟수','사용 시간(분)','많이 쓴 메뉴']);
+    C.L.slice().sort(function(a,b){return b.t-a.t;}).forEach(function(x){R.push(['',x.id,x.nm,C.brOf(x),x.bo,useDays(x.d),x.s,Math.round(x.t/60),useTop(x.m,3).join(' / ')]);});
+    C.none.forEach(function(a){R.push(['',a.id,a.nm,C.brOf(a),a.bo,0,0,0,'(이 달 사용 없음)']);});
+    var blob=new Blob(['﻿'+R.map(function(r){return r.map(q).join(',');}).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='FC활용도_'+USE.mon+(USE.br?'_'+USE.br:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  }
+  function bindUse(){
+    var m=document.getElementById('useMon'),b=document.getElementById('useBr'),a=document.getElementById('useAdm'),l=document.getElementById('useLoad'),c=document.getElementById('useCsv');
+    if(m)m.onchange=function(){USE.mon=m.value;USE.br='';useLoadData();};
+    if(b)b.onchange=function(){USE.br=b.value;useRefresh();};
+    if(a)a.onchange=function(){USE.adm=a.checked;useRefresh();};
+    if(l)l.onclick=useLoadData;
+    if(c)c.onclick=useCsv;
+  }
   function bindAilog(){
     var d=document.getElementById('ailDays'),b=document.getElementById('ailBad'),l=document.getElementById('ailLoad');
     if(d)d.onchange=function(){AIL.days=+d.value||1;ailLoad();};
@@ -4123,7 +4275,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     };
     if(authApi()&&!me.demo&&!ACC.list&&!ACC.busy){ACC.busy=true;accLoadList().then(function(){ACC.busy=false;});}
     var rl=document.getElementById('accReload');if(rl)rl.onclick=function(){ACC.list=null;acctRefresh();};
-    bindRoster();
+    bindRoster();bindAccGroups();
     var add=document.getElementById('nAdd'),nEx=document.getElementById('nEx');
     if(nEx)nEx.onchange=function(){document.getElementById('nExBox').style.display=nEx.checked?'inline-flex':'none';};
     if(add)add.onclick=async function(){
@@ -4370,7 +4522,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       Array.prototype.forEach.call(document.querySelectorAll('.guide'),function(b){b.addEventListener('click',function(){toast('"'+b.getAttribute('data-guide')+'" 사용가이드는 관리자가 등록하면 여기서 열립니다.');});});
     }
     if(id==='admin'&&me.role==='admin'){
-      bindCms();bindNu();bindAcct();bindAilog();bindSj();bindCq();
+      bindCms();bindNu();bindAcct();bindUse();bindAilog();bindSj();bindCq();
     }
     if(id==='news'){
       var nco='',nf=function(){var ym=document.getElementById('nYm').value,wk=document.getElementById('nWk').value,q=document.getElementById('nQ').value.trim(),n=0;
@@ -4462,7 +4614,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     api({op:'check',token:tok()}).then(function(j){s.role=j.role;s.must=j.must;enter(s);done();},function(){ssoClear();done();}); /* 정지·삭제된 계정은 들어가지 않음 */
   });
 
-  document.getElementById('logout').addEventListener('click',function(){me=null;PST=[];ssoClear();ACC.list=null;ACC.issued=null;try{sessionStorage.removeItem('fc_portal_ok');}catch(e){}document.getElementById('app').hidden=true;document.getElementById('gate').hidden=false;document.getElementById('upw').value='';});
+  document.getElementById('logout').addEventListener('click',function(){if(window.kifUseFlush)kifUseFlush(true);me=null;PST=[];ssoClear();ACC.list=null;ACC.issued=null;try{sessionStorage.removeItem('fc_portal_ok');}catch(e){}document.getElementById('app').hidden=true;document.getElementById('gate').hidden=false;document.getElementById('upw').value='';});
 
   /* ---------- 글자 확대 / 테마 ---------- */
   /* 화면 비율: 따로 고르지 않았으면 노트북 화면 크기(가로·세로)에 맞춰 저절로 80~100%.
