@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-16.3">
+<meta name="kif-build" content="2026-12-16.4">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -4104,7 +4104,12 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       '<b>사번·이름·지사·지점 4가지만</b> 저장되고 직급·위촉일 등은 버립니다. 명단은 비공개 저장소에만 저장되며, 이전 명단은 새 명단으로 덮어씁니다.</p>'+
       '<textarea class="in" id="rsPaste" rows="5" placeholder="지사 &#9; 지점 &#9; FC &#9; 직급 &#9; 호칭 &#9; 사번 &#9; 위촉일 (표 그대로 붙여넣기)"></textarea>'+
       '<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" type="button" id="rsCheck">붙여넣은 명단 확인</button><button class="btn sm gold" type="button" id="rsSave" disabled>명단 저장</button></div>'+
-      '<p class="note" id="rsMsg" role="status"></p></details>';
+      '<p class="note" id="rsMsg" role="status"></p>'+
+      /* v11.2: PC 자동 갱신(매월 제1영업일) — PC 설치 프로그램에 넣을 저장 연결(토큰)을 화면에 보이지 않고 복사만 */
+      '<div class="panel" style="margin-top:10px"><b>매월 제1영업일 자동 갱신 (PC 예약 작업)</b>'+
+      '<p class="note">관리자 PC에 「FC명단_자동갱신」 프로그램을 설치하면 매월 제1영업일 09:30(그날 PC를 늦게 켜면 켠 뒤)에 본사 FC위촉현황을 읽어 이 명단을 저절로 바꿉니다. 중간에 생긴 위촉·해촉은 위 칸에서 직접 갱신하세요. '+
+      '설치할 때 아래 버튼으로 복사한 저장 연결을 설치 창에 붙여넣습니다(화면에는 보이지 않음).</p>'+
+      '<button class="btn sm ghost" type="button" id="rsTokCopy">PC 자동 갱신용 연결 복사</button> <span class="note" id="rsTokMsg" role="status"></span></div></details>';
   }
   /* 붙여넣은 표 → [[사번,이름,지사,지점]] — FC위촉현황 7칸 표, 또는 사번·이름·지사·지점 4칸 */
   function rosterParse(txt){
@@ -4127,6 +4132,10 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   function bindRoster(){
     var ck=document.getElementById('rsCheck'),sv=document.getElementById('rsSave'),m=document.getElementById('rsMsg'),P=null;if(!ck)return;
+    var tc=document.getElementById('rsTokCopy');if(tc)tc.onclick=async function(){var tm=document.getElementById('rsTokMsg');
+      if(!ghTok()){tm.textContent='이 브라우저에 GitHub 저장 연결이 없습니다. 관리자 › 자료 저장 설정에서 먼저 연결해 주세요.';return;}
+      try{await navigator.clipboard.writeText(ghTok());tm.textContent='복사했습니다. 설치 창의 「포털 저장 연결」 칸에 붙여넣으세요. (다른 곳에는 붙여넣지 마세요)';}
+      catch(x){tm.textContent='복사하지 못했습니다: '+(x&&x.message||x);}};
     document.getElementById('rsPaste').oninput=function(){P=null;sv.disabled=true;};
     ck.onclick=function(){P=rosterParse(document.getElementById('rsPaste').value);
       if(!P.list.length){m.textContent='사번이 들어 있는 줄을 찾지 못했습니다. FC위촉현황 표를 그대로 복사해 붙여넣어 주세요.';sv.disabled=true;return;}
