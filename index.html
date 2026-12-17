@@ -26,7 +26,7 @@
   function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-16.4">
+<meta name="kif-build" content="2026-12-17.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -497,7 +497,28 @@ a.mat{color:inherit;text-decoration:none;display:block}
 .op-cols{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.op-col{flex:1 1 200px;border:1px solid var(--line,#ddd);border-radius:10px;padding:8px}.op-col.best{border-color:#cb9c3a;background:rgba(203,156,58,.08)}.op-col.add{display:flex;flex-direction:column;gap:6px;justify-content:center;border-style:dashed}
 .op-h{margin:12px 0 4px;font-size:.92rem}.op-rows{width:100%;font-family:ui-monospace,Consolas,"D2Coding",monospace;font-size:12.5px;white-space:pre;overflow-x:auto;tab-size:24}
 .op-cat>summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.op-cat>summary::before{content:'▸';color:var(--muted,#888)}.op-cat[open]>summary::before{content:'▾'}
-.op-pend{border-color:#e0b862;background:rgba(224,184,98,.1)}.op-ai{border-style:dashed}.op-draft{margin-top:8px;padding:10px;border-radius:10px;background:var(--surface-2,#f6f8fa)}.op-draft ul{margin:6px 0 8px;padding-left:18px;font-size:13px}
+.op-pend{border-color:#e0b862;background:rgba(224,184,98,.1)}.op-ai{border-style:dashed}.cs-top{display:flex;gap:14px;align-items:flex-start;margin:10px 0 6px;flex-wrap:wrap}
+.cs-th{flex:0 0 150px;width:150px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;display:block}
+.cs-th img{display:block;width:100%;height:auto}
+.cs-none{height:96px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;background:var(--surface-2,#f6f8fa)}
+.cs-kv{flex:1 1 300px;border-collapse:collapse;font-size:.93em}
+.cs-kv th{text-align:left;white-space:nowrap;padding:4px 12px 4px 0;font-weight:600;vertical-align:top;width:1%;opacity:.75}
+.cs-kv td{padding:4px 0;vertical-align:top;overflow-wrap:anywhere}
+.cs-tw{overflow-x:auto;margin:6px 0;max-width:100%}
+.cs-t{border-collapse:collapse;font-size:.88em;min-width:100%}
+.cs-t th,.cs-t td{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}
+.cs-t thead th{white-space:nowrap}
+.cs-t a.flink{text-decoration:underline}
+.cs-t td{min-width:44px}
+.cs-list td:nth-child(3){min-width:180px}
+.cs-open .cs-tw{max-height:520px;overflow:auto}
+.cs-sub{margin:12px 0 4px}
+.cs-read{margin:8px 0}
+.cs-menu{border-top:1px solid var(--line);padding:8px 0}
+.cs-menu>summary{cursor:pointer;line-height:1.8}
+.cs-fn{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+html[data-theme="dark"] .cs-th,html[data-theme="dark"] .cs-none{background:transparent}
+.op-draft{margin-top:8px;padding:10px;border-radius:10px;background:var(--surface-2,#f6f8fa)}.op-draft ul{margin:6px 0 8px;padding-left:18px;font-size:13px}
 .mview .mv-big p{margin:8px 0 16px;color:var(--muted,#666)}
 .mview .mvb{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .mview .mvb canvas,.mview .mvb img{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
@@ -3343,7 +3364,7 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   function cdCard(id){
     var W=cmW(),R=(W.cmpdata||{})[id],s=cdS(id);
     var h='<div class="smp-c cd-c"><div class="row"><span class="pill'+(R?' new':'')+'">'+(R?(R.month?esc(R.month)+' 자료':'올린 자료'):'기본 데이터')+'</span><b>'+esc(cdTitle(id))+'</b>'+(R&&R.upd?'<span class="note">업데이트 '+esc(R.upd)+'</span>':'')+'<span class="sp"></span>'+
-      '<button class="btn sm ghost" type="button" data-cd="view" data-id="'+id+'">포털에서 열어 보기</button>'+
+      '<button class="btn sm ghost" type="button" data-cd="src" data-id="'+id+'" title="지금 쓰는 원본 파일과 그 원본에서 가져온 표를 봅니다">📖 원본 자료 보기</button><button class="btn sm ghost" type="button" data-cd="view" data-id="'+id+'">포털에서 열어 보기</button>'+
       (R&&R.file?'<a class="flink" target="_blank" rel="noopener" href="'+fileHref(cmLocal(R.file))+'">📎 원본</a>':'')+(R?cmDelBtn('cd'+id):'')+'</div>';
     if(R)h+='<div class="nu-x">'+cmIn('data-cdr="'+id+'" data-c="month"',R.month,'90px','기준월')+cmIn('data-cdr="'+id+'" data-c="upd"',R.upd,'110px','업데이트')+cmIn('data-cdr="'+id+'" data-c="title"',R.title,'w','원본 이름 (FC 화면 「원본 자료」)')+'</div>'+
       (R.data?'':'<p class="note" style="margin:4px 0 0">원본 파일만 올라가 있고 표는 기본 데이터 그대로입니다.</p>');
@@ -3361,7 +3382,12 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
   }
   async function cdApply(id,fileOnly){
     var W=cmW(),s=cdS(id),R=W.cmpdata[id]||{},n=Object.assign({},R),dp='classic/data/'+id+'.json';
-    if(s.f){var np=await cmStage('cmpdata',s.f);if(R.file&&R.file!==np&&cmIsRepo(R.file))CM.del.push(R.file);n.file=np;n.title=s.f.name.replace(/\.[^.]+$/,'');}
+    if(s.f){var np=await cmStage('cmpdata',s.f);if(R.file&&R.file!==np&&cmIsRepo(R.file))CM.del.push(R.file);n.file=np;n.title=s.f.name.replace(/\.[^.]+$/,'');
+      n.src={name:s.f.name,size:s.f.size};if(fileOnly)delete n.read;}
+    /* 원본 자료 보기(v11.3): AI가 원본의 어느 쪽에서 어떤 표를 읽었는지 짧게 남긴다(바꿀 때마다 덮어씀, 1KB 안팎) */
+    if(!fileOnly&&s.run){var lo=String((s.f&&s.f.name)||n.file||'').toLowerCase(),un=/\.pptx?$/.test(lo)?'장':/\.xlsx?$/.test(lo)?'시트':'쪽';
+      n.read=s.run.units.map(function(u){var x=s.run.res[u.id]||{};return {l:u.label,p:(x.pages||[]).slice(0,12),ok:!!x.ok};});n.readAt=today();
+      n.src=Object.assign({},n.src||{},{pages:(s.pages||[]).length||undefined,unit:un});}
     if(!fileOnly){
       if(!s.draft)return;
       await cmStage('cmpdata',new File([JSON.stringify(s.draft)],id+'.json',{type:'application/json'}),dp);
@@ -3395,9 +3421,226 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
       else if(a==='no'){s.run=null;s.draft=null;s.msg='';cdPrevOff(id);cmRender();}
       else if(a==='unf'){if(s.url)URL.revokeObjectURL(s.url);CM.cd[id]={};cdPrevOff(id);cmRender();}
       else if(a==='view'){cdPrevOff(id);CMP.open=id;go('compare');}
+      else if(a==='src'){CM.tab='cmpsrc';CM.csGo=id;store('kif_cm_tab','cmpsrc');cmRender();}
       else if(a==='totab'){CM.tab='cmpdata';store('kif_cm_tab','cmpdata');cmRender();}
     });
   }
+  /* ---------- 원본 자료 보기 (v11.3, 2026-12-17 사용자 요청 「어떤 자료가 원본이었는지 몰라 업데이트 때 문제」) ----------
+     비교 도구 5종마다 지금 쓰는 원본 파일·기준월·올린 날과, 그 원본에서 가져온 표(표 이름·원본 쪽·회사/상품 수·조건)를 한 화면에 보여 준다.
+     이미 올라가 있는 파일과 표 데이터를 읽어 보여 주기만 한다(새 복사본·지난 자료 보관 없음).
+     새로 남기는 것은 cmpdata[도구].read(AI가 읽은 단위·쪽, 1KB 안팎)와 src(원본 파일 이름·쪽 수)뿐이며 바꿀 때마다 덮어쓴다. */
+  var CS={data:{},err:{},open:{},busy:{}};
+  var CS_LBL={sections:'비교 표',sets:'비교 표',groups:'담보별 보험료 비교',totalGroups:'합계 보험료 비교',infoGroups:'보장내용 비교',silson:'실손의료비 비교',ref_bojong:'보종별 참고',ref_hando:'가입한도 참고',catExtras:'상품군 추가 정보',desc:'설명 글',coverDetail:'담보 설명',overview:'상품 개요(회사별)',overviewCompanies:null,details:'회사별 상세 조건'};
+  function csObj(x){return x&&typeof x==='object'&&!Array.isArray(x);}
+  function csNum(v){return typeof v==='number'?(Math.abs(v)>=1000?Math.round(v).toLocaleString('ko-KR'):String(Math.round(v*100)/100)):String(v==null?'':v);}
+  function csExt(f){return String((String(f||'').match(/\.([a-z0-9]+)$/i)||['',''])[1]).toUpperCase();}
+  /* 표 데이터 → 표 목록 [{grp,name,src,obj,n,cond}] */
+  function csSecs(D){
+    var out=[];if(!csObj(D))return out;
+    Object.keys(D).forEach(function(k){if(k==='meta'||CS_LBL[k]===null)return;var v=D[k],L=CS_LBL[k]||k;
+      if(Array.isArray(v)&&v.length&&csObj(v[0])&&(v[0].title||v[0].id)&&!('vals' in v[0]))v.forEach(function(x){out.push({grp:L,name:x.title||x.id,src:x.source||'',obj:x});});
+      else if(csObj(v)&&(k==='sections'||k==='sets'||k==='details'))Object.keys(v).forEach(function(s){var x=v[s];out.push({grp:L,name:(csObj(x)&&x.title)||s.replace(/\|/g,' · '),src:(csObj(x)&&x.source)||'',obj:x});});
+      else out.push({grp:L,name:L,src:'',obj:v,cos:k==='overview'?D.overviewCompanies:null});});
+    out.forEach(function(s){var o=s.obj,n='';
+      if(csObj(o)){if(Array.isArray(o.rows))n=o.rows.length+'줄';else if(Array.isArray(o.entries))n=o.entries.length+'줄';else if(Array.isArray(o.companies))n='회사 '+o.companies.length+'곳';else if(Array.isArray(o.bands))n=o.bands.length+'줄';}
+      else if(Array.isArray(o))n=o.length+'줄';
+      var cos=csObj(o)&&Array.isArray(o.rows)?o.rows.map(function(r){return csObj(r)?r.co:'';}).filter(function(c,i,a){return c&&a.indexOf(c)===i;}):[];
+      if(cos.length)n+=' · 회사 '+cos.length+'곳';
+      var c=[];if(csObj(o)){if(csObj(o.axes))Object.keys(o.axes).forEach(function(a){var av=o.axes[a];c.push(a+(Array.isArray(av)?' '+av.join('/'):''));});
+        if(Array.isArray(o.years))c.push('경과 '+o.years.join('·')+'년');if(Array.isArray(o.ages))c.push('나이 '+o.ages.join('·'));if(o.age)c.push(o.age+'세');if(o.sex)c.push(o.sex);if(o.type)c.push(o.type);}
+      s.n=n;s.cond=c.join(' · ');});
+    return out;
+  }
+  /* 원본 쪽 글(「가이드북 p.28~30」)에서 첫 쪽 번호 */
+  function csPage(src){var m=String(src||'').match(/p\.?\s*(\d+)/i)||String(src||'').match(/(\d+)\s*쪽/);return m?+m[1]:0;}
+  function csFlat(o,p,out){Object.keys(o).forEach(function(k){var v=o[k],key=p?p+' · '+k:k;if(csObj(v))csFlat(v,key,out);else if(Array.isArray(v))out[key]=v.map(function(x){return csObj(x)||Array.isArray(x)?JSON.stringify(x):csNum(x);}).join(', ');else out[key]=v;});return out;}
+  function csGrid(cols,rows,more){
+    return '<div class="cs-tw"><table class="cs-t"><thead><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
+      rows.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+esc(csNum(v)).replace(/ \/ /g,'<br>')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>'+(more?'<p class="note">앞 '+rows.length+'줄만 보여 줍니다(모두 '+more+'줄).</p>':'');
+  }
+  /* 표 하나를 그대로 보여 준다(모양이 도구마다 달라 펼쳐서 보여 줌) */
+  function csTable(o,cos){
+    var LIM=200;
+    if(Array.isArray(o)&&o.length&&csObj(o[0])&&'vals' in o[0]){var C=cos||[];o.forEach(function(r){Object.keys(r.vals||{}).forEach(function(c){if(C.indexOf(c)<0)C.push(c);});});
+      return csGrid(['항목'].concat(C),o.slice(0,LIM).map(function(r){return [r.label].concat(C.map(function(c){return (r.vals||{})[c];}));}),o.length>LIM?o.length:0);}
+    if(Array.isArray(o)&&o.length&&Array.isArray(o[0]))return csGrid(o[0].map(function(x,i){return i?'내용':'항목';}),o.slice(0,LIM),o.length>LIM?o.length:0);
+    if(Array.isArray(o)&&o.length&&csObj(o[0])){var F=o.slice(0,LIM).map(function(r){return csFlat(r,'',{});}),K=[];F.forEach(function(r){Object.keys(r).forEach(function(k){if(K.indexOf(k)<0)K.push(k);});});
+      K=K.slice(0,60);return csGrid(K,F.map(function(r){return K.map(function(k){return r[k];});}),o.length>LIM?o.length:0);}
+    if(Array.isArray(o))return '<p class="note">'+esc(o.map(csNum).join(', '))+'</p>';
+    if(!csObj(o))return '<p class="note">'+esc(csNum(o))+'</p>';
+    var h='',kv=[];
+    Object.keys(o).forEach(function(k){var v=o[k];if(k==='title'||k==='source')return;
+      if(Array.isArray(v)&&v.length&&(csObj(v[0])||Array.isArray(v[0])))h+='<p class="cs-sub"><b>'+esc(k==='rows'?'표':k==='entries'?'항목':k)+'</b></p>'+csTable(v,k==='rows'||k==='vals'?(o.companies||cos):cos);
+      else if(csObj(v)&&Object.keys(v).length&&Object.keys(v).every(function(x){return csObj(v[x]);})&&k!=='axes')h+='<p class="cs-sub"><b>'+esc(k)+'</b></p>'+csTable(Object.keys(v).map(function(x){return Object.assign({'구분':x},csFlat(v[x],'',{}));}));
+      else if(csObj(v))kv.push([k,Object.keys(v).map(function(x){var y=v[x];return x+': '+(Array.isArray(y)?y.map(csNum).join('/'):csObj(y)?JSON.stringify(y):csNum(y));}).join(' · ')]);
+      else kv.push([k,Array.isArray(v)?v.map(csNum).join(', '):v]);});
+    return (kv.length?csGrid(['칸','값'],kv,0):'')+h;
+  }
+  /* 언더라이팅 인수기준(v11.3): 원본 PDF는 포털에 없고(게시판 boards.uw), FC 화면은 프로그램 파일(언더라이팅_인수기준.html)의 window.UW 자료를 쓴다.
+     새로 올린 프로그램이 있으면 uwdata(uw/data.json), 없으면 처음 들어 있던 uw/base.json. 둘 다 원본 PDF의 쪽 번호(page·pages)를 갖고 있다. */
+  async function csUwLoad(force){
+    if(CS.busy.uw||(CS.data.uw&&!force))return;CS.busy.uw=true;delete CS.err.uw;
+    var U=cmW().uwdata,j=null;
+    try{if(U&&U.data){var r=await fetch(fileHref(cmLocal(U.data))+(/^blob:/.test(cmLocal(U.data))?'':'?v='+encodeURIComponent(U.ver||U.at||'')),{cache:'no-store'});if(r.ok)j=await r.json();}
+      if(!(j&&Array.isArray(j.sheets))){var rb=await fetch('uw/base.json',{cache:'no-store'});if(!rb.ok)throw new Error('uw/base.json을 받지 못했습니다('+rb.status+')');j=await rb.json();j._base=1;}
+      CS.data.uw=j;}catch(e){CS.err.uw=(e&&e.message)||String(e);}
+    CS.busy.uw=false;csPaint('uw');
+  }
+  function csUwPg(x){var P=Array.isArray(x.pages)&&x.pages.length?x.pages:x.page?[+x.page]:[];if(!P.length)return '';P=P.map(Number).filter(function(n){return n;});if(!P.length)return '';
+    var a=P[0],b=P[P.length-1];return a===b?a+'쪽':P.length===b-a+1?a+'~'+b+'쪽':P.join('·')+'쪽';}
+  function csUwBody(){
+    var D=CS.data.uw;
+    if(CS.err.uw)return '<p class="note">⚠ 언더라이팅 자료를 불러오지 못했습니다: '+esc(CS.err.uw)+' <button class="btn sm ghost" type="button" data-cs="re" data-id="uw">다시 불러오기</button></p>';
+    if(!D)return '<p class="note">언더라이팅 자료를 불러오는 중…</p>';
+    var S=D.sheets||[],V=D.views||[];
+    var h='<p class="cs-sub"><b>원본에서 가져온 표 '+S.length+'개</b> <span class="note">FC 화면 메뉴 '+V.length+'개가 이 표들로 만들어집니다. 원본 쪽은 원본 PDF의 쪽 번호입니다.</span></p>';
+    h+='<div class="cs-tw"><table class="cs-t cs-list"><thead><tr><th>#</th><th>구분</th><th>표 이름</th><th>원본 위치</th><th>들어 있는 것</th><th>비교 기준</th><th></th></tr></thead><tbody>'+
+      S.map(function(x,i){var op=CS.open['uw:'+i],cols=x.cols||[],rows=x.rows||[];
+        return '<tr><td>'+(i+1)+'</td><td class="note">'+esc(x.sector||'')+'</td><td><b>'+esc(x.title||'')+'</b>'+(x.part?' <span class="note">'+esc(x.part)+'</span>':'')+'</td><td>'+esc(csUwPg(x)||'—')+'</td><td>'+rows.length+'줄 · '+esc(x.colKind||'칸')+' '+cols.length+'개</td><td class="note">'+esc(cols.slice(0,4).map(function(c){return c.label||c.name;}).join(', ')+(cols.length>4?' 외':''))+'</td>'+
+          '<td><button class="btn sm ghost" type="button" data-cs="tb" data-id="uw" data-i="'+i+'" aria-expanded="'+!!op+'">'+(op?'접기':'표 보기')+'</button></td></tr>'+
+          (op?'<tr class="cs-open"><td colspan="7">'+csGrid(['구분','항목'].concat(cols.map(function(c){return (c.label||c.name||'')+(c.sub?' ('+c.sub+')':'');})),rows.slice(0,200).map(function(r){return [r.group||'',(r.item||'')+(r.itemSub?' · '+r.itemSub:'')].concat(r.cells||[]);}),rows.length>200?rows.length:0)+
+            ((x.notes||[]).length?'<details><summary class="note">표 아래 안내 '+x.notes.length+'줄</summary><ul class="cd-ul">'+x.notes.slice(0,40).map(function(n){return '<li class="note">'+esc(n)+'</li>';}).join('')+'</ul></details>':'')+'</td></tr>':'');}).join('')+'</tbody></table></div>';
+    var B=(((SITE&&SITE.boards)||{}).uw)||[],tips=[];
+    tips.push('지금 표는 원본 PDF를 직접 읽은 것이 아니라, 원본 PDF(「'+esc(D.source||'')+'」, '+(D.pageCount||'?')+'쪽)로 미리 만든 <b>프로그램 파일(언더라이팅_인수기준.html)</b> 안의 자료입니다. 다음 달에도 같은 형식의 프로그램 파일을 「언더라이팅 인수기준」 탭 › 「새 프로그램으로 바꾸기」로 올리면 표가 바뀝니다.');
+    tips.push(B.length?'원본 PDF는 「언더라이팅 인수기준」 탭 원본 자료에 '+B.length+'건 올라와 있습니다.':'원본 PDF는 아직 포털에 올라와 있지 않습니다. 「언더라이팅 인수기준」 탭 › 「언더라이팅 원본 자료 올리기」에 같은 달 원본 PDF를 올려 두면 FC 화면에서도 보이고, 이 화면의 쪽 번호와 맞춰 볼 수 있습니다.');
+    tips.push('새 프로그램 파일을 올린 뒤에는 「표 보기」로 몇 군데를 새 원본 PDF의 같은 쪽과 맞춰 보세요.');
+    return h+'<div class="op-draft"><b>다음 달 바꿀 때 확인할 점</b><ul class="cd-ul">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>';
+  }
+  function csUwCard(){
+    var U=cmW().uwdata,D=CS.data.uw||{},B=(((SITE&&SITE.boards)||{}).uw)||[],kv=[];
+    kv.push(['원본 자료',D.source?'<b>'+esc(D.source)+'</b>'+(D.pageCount?' <span class="note">'+D.pageCount+'쪽</span>':''):'<span class="note">불러오는 중…</span>']);
+    kv.push(['원본 PDF 파일',B.length?B.map(function(r){return fileT(r[3],'<b>'+esc(r[1]||'')+'</b>');}).join('<br>'):'<span class="note">포털에 올라와 있지 않음 (「언더라이팅 인수기준」 탭에서 올릴 수 있음)</span>']);
+    kv.push(['FC 화면이 쓰는 자료',U?'새로 올린 프로그램 파일 「'+esc(U.title||'')+'」 <span class="pill">uw/data.json</span>':'처음부터 들어 있던 자료 <span class="pill">uw/base.json</span> <span class="note">(2026-11-04에 받은 언더라이팅_인수기준.html)</span>']);
+    kv.push(['자료 기준월',esc(D.month||(U&&U.month)||UW_BASE)]);
+    if(D.built)kv.push(['프로그램 파일 만든 때',esc(D.built)]);
+    kv.push(['포털에 반영한 날',esc((U&&U.at)||'처음 만들 때(2026.11)')]);
+    return '<div class="panel cs-c" id="csc_uw"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill'+(U?' new':'')+'">'+esc(D.month||(U&&U.month)||UW_BASE)+' 자료</span><b style="font-size:1.08em">언더라이팅 인수기준</b><span class="sp"></span>'+
+      '<button class="btn sm ghost" type="button" data-go="uw">FC 화면으로 보기</button><button class="btn sm ghost" type="button" data-cs="tab" data-t="uw">새 자료 올리러 가기 ›</button></div>'+
+      '<div class="cs-top">'+(B.length&&ntThumb(B[0][3])?'<a href="'+fileHref(B[0][3])+'" class="cs-th" data-fview="'+esc(B[0][3])+'" data-ftitle="'+esc(B[0][1]||'')+'"><img alt="원본 첫 장" loading="lazy" src="'+fileHref(ntThumb(B[0][3]))+'"></a>':'<div class="cs-th cs-none">원본 PDF<br>없음</div>')+
+      '<table class="cs-kv">'+kv.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('')+'</table></div><div id="cs_uw">'+csUwBody()+'</div></div>';
+  }
+  /* 메뉴별 기본 데이터 전체 목록(v11.3, 사용자 요청 「모든 메뉴의 기본 데이터 자료를 파일명까지」): 메뉴마다 어디에 저장된 어떤 파일을 쓰는지 */
+  function csFn(f){return String(f||'').split('/').pop();}
+  function csLink(f,t){if(!f)return '';var l=cmLocal(f);if(/^(https?:)/.test(f))return '<a class="flink" target="_blank" rel="noopener" href="'+esc(f)+'">'+esc(t||f)+'</a>';
+    return '<a class="flink" target="_blank" rel="noopener" href="'+fileHref(l)+'"'+(/\.(pdf|pptx?|docx?|xlsx?|png|jpe?g|gif|webp)$/i.test(f)&&!/^blob:/.test(l)?' data-fview="'+esc(f)+'" data-ftitle="'+esc(t||csFn(f))+'"':'')+' title="'+esc(f)+'">'+esc(csFn(f))+'</a>';}
+  async function csExtLoad(){
+    if(CS.ext||CS.extBusy)return;CS.extBusy=true;var X={};
+    var get=async function(p){try{var r=await fetch(p,{cache:'no-store'});return r.ok?await r.json():null;}catch(e){return null;}};
+    var a=await Promise.all([get('files/claim/list.json'),get('files/yakgwan/index.json'),get('admin/fc-roster.json'),get('classic/base/onepick.json')]);
+    X.claim=a[0];X.yk=a[1];X.roster=a[2];X.op=a[3];CS.ext=X;CS.extBusy=false;
+    var e=document.getElementById('csAll');if(e&&CM.tab==='cmpsrc')e.outerHTML=csAll();
+  }
+  function csAll(){
+    var W=cmW(),S=SITE||{},X=CS.ext||{},M=[];
+    /* [메뉴, 저장 위치, [[파일, 제목·설명, 날짜]...], 덧붙임] */
+    var L=function(list,fi,ti,di){return (list||[]).map(function(r){return [r[fi],r[ti]||'',di!=null?r[di]||'':''];}).filter(function(x){return x[0];});};
+    M.push(['보험사 소식지','content.json › news',L(W.news,3,4,0)]);
+    M.push(['본사 공지','content.json › notices',L(W.notices,2,1,0)]);
+    M.push(['시상 공지','content.json › awards',L(W.awards,4,0,3)]);
+    var hy=[];(W.hypo||[]).forEach(function(r){hypoFiles(r).forEach(function(f){hy.push([f,r[0]||'','']);});});M.push(['대표 상품 가설','content.json › hypo',hy]);
+    M.push(['교육 자료','content.json › mats',L(W.mats,4,1,3)]);
+    var C=W.concept||{},kc=[];if(C.file)kc.push([C.file,C.title||'',C.month||'']);(C.mats||[]).forEach(function(m){if(m[2])kc.push([m[2],m[1]||m[0]||'',C.month||'']);});
+    (W.concepts||[]).forEach(function(x){if(x.file)kc.push([x.file,'지난 컨셉 · '+(x.title||''),x.month||'']);(x.mats||[]).forEach(function(m){if(m[2])kc.push([m[2],'지난 컨셉 자료 · '+(m[1]||''),x.month||'']);});});
+    M.push(['이달의 컨셉','content.json › concept · concepts',kc]);
+    var O=W.onepick||{},op=[];if(O.guide)op.push([O.guide,'원픽 가이드 · '+(O.title||''),O.month||'']);(W.onepicks||[]).forEach(function(x){if(x.guide)op.push([x.guide,'지난 원픽 · '+(x.title||''),x.month||'']);});
+    M.push(['이번 달의 원픽','content.json › onepick (표 '+((O.cats||[]).length)+'개 · '+esc(O.month||'')+' · 「'+esc(O.title||'')+'」)',op,'처음 기본 표: <span class="cs-fn">classic/base/onepick.json</span>'+(X.op?' <span class="note">('+((X.op.cats||X.op).length||'?')+'개)</span>':'')+(O.guide?'':' · 원픽 가이드 원본 파일은 올라와 있지 않음')]);
+    var cp=[];CD_IDS.forEach(function(id){var R=(W.cmpdata||{})[id];if(R&&R.file)cp.push([R.file,cdTitle(id)+' 원본 · '+(R.title||''),R.month||'']);if(R&&R.data)cp.push([R.data,cdTitle(id)+' 표(올린 자료)',R.upd||'']);});
+    M.push(['상품 비교 도구 5종','content.json › cmpdata',cp,'처음 기본 표: '+CD_IDS.map(function(id){return '<span class="cs-fn">classic/base/'+id+'.json</span>';}).join(' · ')+' — 올린 표가 없는 도구는 이 파일을 씀(아래 도구별 칸에서 자세히)']);
+    (W.compare||[]).filter(function(x){return x.kind!=='tool'&&x.file;}).length&&M.push(['상품 비교 › 목록 자료','content.json › compare',(W.compare||[]).filter(function(x){return x.kind!=='tool'&&x.file;}).map(function(x){return [x.file,x.title||'',''];})]);
+    var U=W.uwdata;M.push(['언더라이팅 인수기준','content.json › boards.uw · uwdata',L(W['board:uw']||(S.boards||{}).uw||[],3,1,0).concat(U&&U.data?[[U.data,'프로그램 자료(새로 올림) · '+(U.title||''),U.at||'']]:[]),'처음 기본 표: <span class="cs-fn">uw/base.json</span> (언더라이팅_인수기준.html 안 자료, '+esc(UW_BASE)+' 70쪽)']);
+    Object.keys(BOARD).filter(function(b){return b!=='uw';}).forEach(function(b){var B=W['board:'+b]||(S.boards||{})[b]||[];M.push([BOARD[b],'content.json › boards.'+b,L(B,3,1,0)]);});
+    var sc=[];(W.sched||S.sched||[]).forEach(function(x){if(x.src&&!sc.some(function(y){return y[0]===x.src;}))sc.push([x.src,'일정 근거 · '+(x.co||''),x.d||'']);});
+    M.push(['상품 개정 일정','content.json › sched (일정 '+((W.sched||S.sched||[]).length)+'건)',sc]);
+    M.push(['AI보장분석 샘플','content.json › aiSamples',(S.aiSamples||[]).filter(function(x){return x.file;}).map(function(x){return [x.file,x.title||'',x.type||''];})]);
+    var SL=S.scriptlib||{};M.push(['스크립트 자료실','content.json › scriptlib (설명 블록 '+((SL.blocks||[]).length)+'개 · '+esc(SL.at||'')+')',(SL.files||[]).map(function(x){return [x.file,(x.kind?x.kind+' · ':'')+(x.title||''),x.at||''];})]);
+    var CV=S.covdict||{};M.push(['담보 사전','content.json › covdict',[],'파일 없이 content.json 안에 저장 — '+((CV.rows||[]).length)+'줄 · 버전 '+esc(CV.v||'')+' · '+esc(CV.at||'')]);
+    M.push(['교육센터 새 강의','content.json › lect',[],'파일 없이 content.json 안에 저장 — 강의 '+((S.lect||[]).length)+'개 · 갱신 '+esc(S.lectAt||'')+((S.lect||[]).length?' · '+(S.lect||[]).map(function(x){return esc(x[0]);}).join(', '):'')]);
+    M.push(['상조 서비스','content.json › sangjo',[[SANGJO.pdf,(SANGJO.partner||'')+' 안내',''] ]]);
+    var cl=[];(X.claim||[]).forEach(function(c){(c.files||[]).forEach(function(f){cl.push(['files/claim/'+c.key+'/'+f.file,c.name+' · '+(f.title||'')+(f.pages?' ('+f.pages+'쪽)':''),c.group||'']);});});
+    M.push(['보험금 청구서','files/claim/list.json · map.json',cl,X.claim?'회사 '+X.claim.length+'곳 · 원래 파일명과 받은 주소는 <span class="cs-fn">files/claim/README.md</span>':'<span class="note">목록 불러오는 중…</span>']);
+    M.push(['약관 분석 › 공시실 약관 찾기','files/yakgwan/index.json',(X.yk||[]).map(function(y){return ['files/yakgwan/'+y.code+'.json',(y.co||'')+' 약관 목록 '+(y.count||0)+'건',y.at||''];}),X.yk?'회사 '+X.yk.length+'곳 목록(PC 수집기가 공시실에서 모음)':'<span class="note">목록 불러오는 중…</span>']);
+    M.push(['금융계산기 기준값','content.json › calcRules',[],S.calcRules?'관리자가 고친 기준값 사용 · 마지막 확인 '+esc(S.calcRules.at||''):'고친 값 없음 — 프로그램 안 기본값(<span class="cs-fn">calc/index.html</span>)']);
+    M.push(['보험금 계산기 기준값','content.json › claimRules',[],S.claimRules?'관리자가 고친 기준값 사용 · 마지막 확인 '+esc(S.claimRules.at||''):'고친 값 없음 — 프로그램 안 기본값(<span class="cs-fn">calc/claim.html</span>)']);
+    var R0=X.roster;M.push(['회사 FC 명단(계정 확인)','admin/fc-roster.json',[],R0?'명단 '+((R0.list||[]).length)+'명 · 갱신 '+esc(R0.updated||'')+(R0.source?' · 출처 '+esc(R0.source):''):'<span class="note">불러오는 중…</span>']);
+    var tot=0;M.forEach(function(m){tot+=m[2].length;});
+    return '<div class="panel" id="csAll"><h3>메뉴별 기본 데이터 전체 목록 <span class="note">메뉴 '+M.length+'개 · 파일 '+tot+'개</span></h3>'+
+      '<p class="note">FC 화면의 각 메뉴가 어떤 파일(자료)을 기본 데이터로 쓰고 있는지 파일 이름까지 모두 보여 줍니다. 파일 이름을 누르면 열립니다. 이름 끝의 _영문 5자리는 같은 이름이 겹치지 않게 올릴 때 붙은 것입니다.</p>'+
+      M.map(function(m){var F=m[2];
+        return '<details class="cs-menu"><summary><b>'+esc(m[0])+'</b> <span class="pill">'+(F.length?'파일 '+F.length+'개':'파일 없음')+'</span> <span class="note">'+m[1]+'</span></summary>'+
+          (m[3]?'<p class="note" style="margin:6px 0">'+m[3]+'</p>':'')+
+          (F.length?'<div class="cs-tw"><table class="cs-t"><thead><tr><th>#</th><th>파일 이름</th><th>제목·설명</th><th>날짜·구분</th></tr></thead><tbody>'+F.map(function(f,i){return '<tr><td>'+(i+1)+'</td><td>'+csLink(f[0],f[1])+'</td><td>'+esc(f[1])+'</td><td class="note">'+esc(f[2])+'</td></tr>';}).join('')+'</tbody></table></div>':(m[3]?'':'<p class="note">올라온 파일이 없습니다.</p>'))+'</details>';}).join('')+
+      '</div>';
+  }
+  function csSrcOf(id){return ((cmW().cmpdata||{})[id])||null;}
+  /* 원본 열기: PDF면 그 쪽부터, PPT·엑셀은 자료 보기 창(화면용 PDF가 있으면 그것) */
+  function csOpen(id,pg){var R=csSrcOf(id);if(!R||!R.file)return;var f=cmLocal(R.file);if(/^blob:/.test(f)){toast('저장이 끝난 뒤(1~2분) 열어 볼 수 있습니다.');return;}openMat([csExt(R.file),R.title||cdTitle(id),'','',R.file],pg||0);}
+  function csBody(id){
+    var D=CS.data[id],R=csSrcOf(id);
+    if(CS.err[id])return '<p class="note">⚠ 표 데이터를 불러오지 못했습니다: '+esc(CS.err[id])+' <button class="btn sm ghost" type="button" data-cs="re" data-id="'+id+'">다시 불러오기</button></p>';
+    if(!D)return '<p class="note">표 데이터를 불러오는 중…</p>';
+    var S=csSecs(D),canPg=R&&R.file&&(/\.pdf$/i.test(R.file)||((SITE&&SITE.views)||{})[R.file]),M=D.meta||{};
+    var h='<p class="cs-sub"><b>이 원본에서 가져온 표 '+S.length+'개</b> <span class="note">「표 보기」를 누르면 도구가 실제로 쓰는 숫자를 그대로 보여 줍니다. 원본 쪽 번호를 누르면 원본의 그 쪽이 열립니다.</span></p>';
+    h+='<div class="cs-tw"><table class="cs-t cs-list"><thead><tr><th>#</th><th>구분</th><th>표 이름</th><th>원본 위치</th><th>들어 있는 것</th><th>조건</th><th></th></tr></thead><tbody>'+
+      S.map(function(s,i){var p=csPage(s.src),op=CS.open[id+':'+i];
+        return '<tr><td>'+(i+1)+'</td><td class="note">'+esc(s.grp)+'</td><td><b>'+esc(s.name)+'</b></td><td>'+(s.src?(p&&canPg?'<a href="#" data-cs="pg" data-id="'+id+'" data-pg="'+p+'">'+esc(s.src)+'</a>':esc(s.src)):'<span class="note">—</span>')+'</td><td>'+esc(s.n||'')+'</td><td class="note">'+esc(s.cond||'')+'</td>'+
+          '<td><button class="btn sm ghost" type="button" data-cs="tb" data-id="'+id+'" data-i="'+i+'" aria-expanded="'+!!op+'">'+(op?'접기':'표 보기')+'</button></td></tr>'+
+          (op?'<tr class="cs-open"><td colspan="7">'+(csObj(s.obj)&&s.obj.note?'<p class="note">'+esc(s.obj.note)+'</p>':'')+csTable(s.obj,s.cos)+'</td></tr>':'');}).join('')+'</tbody></table></div>';
+    if(R&&R.read&&R.read.length)h+='<details class="cs-read"><summary>AI가 원본을 읽은 기록 ('+esc(R.readAt||R.at||'')+' · 단위 '+R.read.length+'개)</summary><ul class="cd-ul">'+R.read.map(function(u){return '<li>'+(u.ok===false?'⚠ ':'✓ ')+esc(u.l)+(u.p&&u.p.length?' <span class="note">— 원본 '+u.p.join('·')+(R.src&&R.src.unit==='장'?'장':'쪽')+'</span>':'')+(u.ok===false?' <span class="cd-warn">읽지 못해 지난 값 그대로</span>':'')+'</li>';}).join('')+'</ul></details>';
+    var tips=[];
+    if(R&&R.file)tips.push('지난 원본은 「'+esc(R.title||'')+'」('+csExt(R.file)+(R.src&&R.src.pages?', '+R.src.pages+(R.src.unit||'쪽'):'')+')입니다. 새 달 자료도 <b>같은 종류의 자료(같은 회사 양식·같은 파일 형식)</b>를 올리세요. 다른 자료를 올리면 표 이름이 맞지 않아 지난 값이 그대로 남습니다.');
+    else tips.push('아직 올린 원본이 없어 도구에 처음 넣은 자료'+(M['U/W기준일']?'(U/W '+esc(M['U/W기준일'])+')':'')+'로 보입니다. 위 「원본 위치」에 적힌 자료(예: 가이드북)의 새 달 판을 올리면 됩니다.');
+    tips.push('새 자료에 위 표 '+S.length+'개가 모두 들어 있는지 먼저 확인하세요. 새 자료에 없는 표는 AI가 읽지 못해 <b>지난 값이 그대로 남습니다</b>.');
+    tips.push('쪽 번호가 바뀌어도 AI가 표 이름으로 다시 찾습니다. 다 읽은 뒤에는 「표 보기」의 숫자 몇 군데를 새 원본과 맞춰 보세요.');
+    if(!(R&&R.read))tips.push('<span class="note">AI가 몇 쪽에서 읽었는지 기록은 이번 화면(v11.3) 이후 새로 읽을 때부터 남습니다.</span>');
+    return h+'<div class="op-draft"><b>다음 달 바꿀 때 확인할 점</b><ul class="cd-ul">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>';
+  }
+  function csCard(id){
+    var R=csSrcOf(id),D=CS.data[id],M=(D&&D.meta)||{},th=R&&R.file?ntThumb(R.file):'',kv=[];
+    kv.push(['원본 파일',R&&R.file?'<a href="#" data-cs="open" data-id="'+id+'"><b>'+esc(R.title||R.file.split('/').pop())+'</b></a> <span class="pill">'+csExt(R.file)+'</span>'+(R.src&&R.src.pages?' <span class="note">'+R.src.pages+(R.src.unit||'쪽')+'</span>':''):'<span class="note">올린 파일 없음 — 도구를 처음 만들 때 넣은 자료(기본 데이터)입니다</span>']);
+    if(R&&R.src&&R.src.name&&R.src.name!==(R.title||''))kv.push(['올릴 때 파일 이름',esc(R.src.name)]);
+    kv.push(['자료 기준월',esc((R&&R.month)||'—')]);
+    kv.push(['자료 업데이트',esc((R&&R.upd)||M['U/W기준일']||'—')]);
+    kv.push(['포털에 반영한 날',esc((R&&R.at)||'—')+(R&&R.data?'':R?' <span class="note">(원본 파일만 바뀌고 표는 기본 데이터)</span>':'')]);
+    if(M['기준'])kv.push(['표의 기준',esc(M['기준'])]);
+    if(M['U/W기준일']&&R)kv.push(['U/W 기준일',esc(M['U/W기준일'])]);
+    if(M.fxRate)kv.push(['환율',esc(csNum(M.fxRate))+(M.fxDate?' <span class="note">('+esc(M.fxDate)+')</span>':'')]);
+    var h='<div class="panel cs-c" id="csc_'+id+'"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill'+(R?' new':'')+'">'+(R?(R.month?esc(R.month)+' 자료':'올린 자료'):'기본 데이터')+'</span><b style="font-size:1.08em">'+esc(cdTitle(id))+'</b><span class="sp"></span>'+
+      (R&&R.file?'<button class="btn sm" type="button" data-cs="open" data-id="'+id+'">원본 화면으로 보기</button><a class="btn sm ghost" download href="'+fileHref(cmLocal(R.file))+'">원본 받기</a>':'')+
+      '<button class="btn sm ghost" type="button" data-cs="fc" data-id="'+id+'">FC 화면으로 보기</button><button class="btn sm ghost" type="button" data-cs="up" data-id="'+id+'">새 자료 올리러 가기 ›</button></div>'+
+      '<div class="cs-top">'+(th?'<a href="#" class="cs-th" data-cs="open" data-id="'+id+'" title="원본 열기"><img alt="원본 첫 장" loading="lazy" src="'+fileHref(th)+'"></a>':'<div class="cs-th cs-none">'+(R&&R.file?csExt(R.file):'기본<br>데이터')+'</div>')+
+      '<table class="cs-kv">'+kv.map(function(r){return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'+
+      '<div id="cs_'+id+'">'+csBody(id)+'</div></div>';
+    return h;
+  }
+  async function csLoad(id,force){
+    if(CS.busy[id]||(CS.data[id]&&!force))return;CS.busy[id]=true;delete CS.err[id];
+    try{CS.data[id]=await cdBase(id);}catch(e){CS.err[id]=(e&&e.message)||String(e);}
+    CS.busy[id]=false;csPaint(id);
+  }
+  function csPaint(id){if(CM.tab!=='cmpsrc')return;var c=document.getElementById('csc_'+id);if(c)c.outerHTML=id==='uw'?csUwCard():csCard(id);}
+  function csHtml(){
+    setTimeout(function(){CD_IDS.forEach(function(id){csLoad(id);});csUwLoad();csExtLoad();if(CM.csGo){var e=document.getElementById('csc_'+CM.csGo);CM.csGo='';if(e)e.scrollIntoView({block:'start'});}},0);
+    var W=cmW(),O=W.onepick||{},U=W.uwdata;
+    var rows=CD_IDS.map(function(id){var R=(W.cmpdata||{})[id];return '<tr><td><a href="#" data-cs="go" data-id="'+id+'"><b>'+esc(cdTitle(id))+'</b></a></td><td>'+(R?esc(R.month||'—'):'<span class="note">기본 데이터</span>')+'</td><td>'+(R&&R.file?esc(R.title||'')+' <span class="pill">'+csExt(R.file)+'</span>':'<span class="note">올린 파일 없음</span>')+'</td><td>'+esc((R&&R.at)||'—')+'</td></tr>';});
+    rows.push('<tr><td><a href="#" data-cs="tab" data-t="onepick"><b>이번 달의 원픽</b></a></td><td>'+esc(O.month||'—')+'</td><td>'+(O.guide?'<a href="#" data-cs="opg">'+esc(O.title||'원픽 가이드')+'</a> <span class="pill">'+csExt(O.guide)+'</span>':esc(O.title||'')+' <span class="note">(가이드 파일 없음 · 표 '+((O.cats||[]).length)+'개)</span>')+'</td><td>'+esc(O.upd||'—')+'</td></tr>');
+    rows.push('<tr><td><a href="#" data-cs="go" data-id="uw"><b>언더라이팅 인수기준</b></a></td><td>'+esc((U&&U.month)||UW_BASE)+'</td><td>'+(U?esc(U.title||'')+' <span class="pill">HTML</span>':'언더라이팅_인수기준.html 안 자료 <span class="note">(원본 PDF는 포털에 없음)</span>')+'</td><td>'+esc((U&&U.at)||'—')+'</td></tr>');
+    return '<div class="panel"><h3>원본 자료 보기 <span class="note">도구마다 어떤 자료가 원본인지 · 그 원본에서 어떤 표를 가져왔는지</span></h3>'+
+      '<p class="note">지금 FC 화면의 비교 도구·언더라이팅이 쓰고 있는 원본 파일과, 그 원본에서 읽어 온 표를 한눈에 봅니다. 다음 달 자료로 바꿀 때 「지난번엔 어떤 자료의 몇 쪽, 어떤 표였는지」를 여기서 먼저 확인하세요. 이 화면은 이미 올라가 있는 자료를 보여 주기만 하므로 저장 공간을 더 쓰지 않습니다.</p>'+
+      '<div class="cs-tw"><table class="cs-t"><thead><tr><th>도구</th><th>기준월</th><th>원본 파일</th><th>반영한 날</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p class="note">도구 이름을 누르면 아래 도구별 칸으로 갑니다. 다른 메뉴(소식지·공지·교육 자료 등)의 파일은 바로 아래 「메뉴별 기본 데이터 전체 목록」에 있습니다.</p></div>'+csAll()+
+      CD_IDS.map(csCard).join('')+csUwCard();
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cs]');if(!b||cur!=='cadmin')return;e.preventDefault();
+    var a=b.getAttribute('data-cs'),id=b.getAttribute('data-id');
+    if(a==='open')csOpen(id);
+    else if(a==='pg')csOpen(id,+b.getAttribute('data-pg'));
+    else if(a==='tb'){var k=id+':'+b.getAttribute('data-i');CS.open[k]=!CS.open[k];csPaint(id);}
+    else if(a==='re'){if(id==='uw')csUwLoad(true);else csLoad(id,true);}
+    else if(a==='go'){var c=document.getElementById('csc_'+id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}
+    else if(a==='fc'){cdPrevOff(id);CMP.open=id;go('compare');}
+    else if(a==='up'){CM.tab='cmpdata';store('kif_cm_tab','cmpdata');cmRender();}
+    else if(a==='tab'){CM.tab=b.getAttribute('data-t');store('kif_cm_tab',CM.tab);cmRender();window.scrollTo(0,0);}
+    else if(a==='opg'){var O=cmW().onepick||{};if(O.guide)openMat([csExt(O.guide),O.title||'이번 달의 원픽','','',O.guide]);}
+  });
   /* ---------- 언더라이팅 인수기준: 관리자 칸 ----------
      · 원본 자료(회사 양식 PDF·PPT 등) = 게시판 boards.uw [날짜, 제목, 설명, 파일] — 같은 제목으로 다시 올리면 덮어쓰기, 첫 장 그림은 올릴 때 만든다
      · 프로그램 자료 = 새 「언더라이팅_인수기준.html」 안의 window.UW를 그대로 읽어 uw/data.json + content.json uwdata{month,source,built,title,data,at,ver,n} */
@@ -3444,10 +3687,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     h+='<div class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><b>저장 상태</b><span class="note" id="cmPub" style="flex:1 1 240px">'+(CM.msg||(T?'GitHub 연결됨 · 바꾸거나 파일을 붙인 뒤 「저장」을 누르면 모든 FC에게 올라갑니다.':'⚠ 처음 한 번 아래 「GitHub 연결 설정」에서 토큰을 저장해야 모든 FC에게 올라갑니다.'))+'</span><button class="btn" type="button" data-ks="save"'+(dirty&&!CM.busy?'':' disabled')+'>저장</button></div>'+
       '<details class="nu-set"'+(T?'':' open')+'><summary>GitHub 연결 설정 '+(T?'<span class="pill ok">연결됨</span>':'<span class="pill warn">처음 한 번 필요</span>')+'</summary><p class="note">토큰 만드는 법은 <button class="btn sm ghost" type="button" data-go="admin">관리자 페이지 › 자료 올리기</button>의 같은 칸에 적혀 있습니다. 같은 토큰을 씁니다.</p>'+
       '<div class="row" style="gap:8px"><input class="in" id="cmTok" type="password" autocomplete="off" placeholder="github_pat_..." value="'+esc(T)+'" style="flex:1;min-width:200px"><button class="btn sm" type="button" data-cm="tok">저장</button></div></details></div>';
-    h+='<div class="nchips cm-tabs" role="tablist">'+CM_TABS.map(function(t){var n=t[0]==='compare'?cmW().compare.length:t[0]==='cmpdata'?Object.keys(cmW().cmpdata||{}).length+'/'+CD_IDS.length:t[0]==='onepick'?((cmW().onepick||{}).cats||[]).length:t[0]==='concept'?1+cmW().concepts.length:((cmW()[CM_KEY[t[0]]])||[]).length+((cmW().off[t[0]]||[]).length);
+    h+='<div class="nchips cm-tabs" role="tablist">'+CM_TABS.map(function(t){var n=t[0]==='compare'?cmW().compare.length:t[0]==='cmpdata'||t[0]==='cmpsrc'?Object.keys(cmW().cmpdata||{}).length+'/'+CD_IDS.length:t[0]==='onepick'?((cmW().onepick||{}).cats||[]).length:t[0]==='concept'?1+cmW().concepts.length:((cmW()[CM_KEY[t[0]]])||[]).length+((cmW().off[t[0]]||[]).length);
       return '<button type="button" role="tab" class="tg'+(t[0]===k?' on':'')+'" aria-selected="'+(t[0]===k)+'" data-cmtab="'+t[0]+'">'+t[1]+' <span class="note">'+n+'</span></button>';}).join('')+
       /* 스크립트 자료실은 따로 화면(관리자 › 스크립트 자료실)이지만, 자료 관리에서 찾는 경우가 많아 탭 줄 끝에 바로가기를 둔다 (v7.1) */
       '<button type="button" class="tg" data-go="scriptlib" title="담보별 설명 블록 자료실 화면으로 갑니다">🗣 스크립트 자료실 <span class="note">'+(window.KIFSCR?KIFSCR.count():0)+' ›</span></button></div>';
+    if(k==='cmpsrc'){h+=csHtml();return h;}
     if(k==='cmpdata'){h+='<div class="panel"><h3>비교자료 업로드 <span class="note">도구마다 이번 달 자료를 올리고 AI로 읽어 표를 바꿉니다 · 바꾼 뒤 위 「저장」</span></h3><p class="note">'+CM_HELP.cmpdata+'</p><div id="cmList">'+cmCmpdata()+'</div></div>';return h;}
     if(k==='uw')h+=uwProg();
     var acc=k==='compare'?'.html,.htm,.pdf,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg':'.pdf,.ppt,.pptx,.xls,.xlsx,.doc,.docx,.hwp,.hwpx,.png,.jpg,.jpeg';
@@ -3615,11 +3859,11 @@ html::-webkit-scrollbar-thumb{background:rgba(15,35,64,.35);border-radius:8px;bo
     var base=[['news',menuName('news','보험사 소식지')],['notice','본사 공지'],['award',menuName('award','시상 공지')],['concept',menuName('concept','이달의 컨셉')],['hypo',menuName('hypo','대표 상품 가설')],['mats','교육 자료'],['onepick','이번 달의 원픽']];
     var bl=Object.keys(BOARD).map(function(b){return [b,BOARD[b]];});
     KINDS.length=0;base.concat(bl).forEach(function(x){KINDS.push(x);});
-    CM_TABS.length=0;[['compare',menuName('compare','상품 비교')],['onepick','이번 달의 원픽'],['cmpdata','비교자료 업로드']].concat(base.filter(function(x){return x[0]==='hypo'||x[0]==='concept';}),base.filter(function(x){return x[0]!=='hypo'&&x[0]!=='concept'&&x[0]!=='onepick';}),bl).forEach(function(x){CM_TABS.push(x);});
+    CM_TABS.length=0;[['compare',menuName('compare','상품 비교')],['onepick','이번 달의 원픽'],['cmpdata','비교자료 업로드'],['cmpsrc','원본 자료 보기']].concat(base.filter(function(x){return x[0]==='hypo'||x[0]==='concept';}),base.filter(function(x){return x[0]!=='hypo'&&x[0]!=='concept'&&x[0]!=='onepick';}),bl).forEach(function(x){CM_TABS.push(x);});
     bl.forEach(function(x){var b=x[0];CM_KEY[b]='board:'+b;CM_COLS[b]=[[0,'날짜','96px'],[1,'제목','w'],[2,'설명','a']];CM_FI[b]=3;CM_LEN[b]=4;CM_HELP[b]=b==='uw'?UW_HELP:'「'+x[1]+'」 메뉴에 보이는 자료입니다.';
       if(!PAGES[b])PAGES[b]=function(){var L=((SITE&&SITE.boards)||{})[b]||[];
         return head(menuGroup(b)||'자료',esc(BOARD[b]||b),'관리자가 올린 자료입니다. 제목을 누르면 열립니다.')+'<div class="panel"><ul class="list">'+(L.length?L.map(function(r){return '<li><span class="dt">'+esc(r[0]||'')+'</span><span class="t">'+fileT(r[3],'<b>'+esc(r[1]||'')+'</b>')+(r[2]?'<br><span class="note">'+esc(r[2])+'</span>':'')+'</span></li>';}).join(''):'<li class="note">아직 올라온 자료가 없습니다.</li>')+'</ul></div>';};});
-    if(KINDS.every(function(k){return k[0]!==CM.tab;})&&CM.tab!=='compare'&&CM.tab!=='cmpdata')CM.tab='compare';
+    if(KINDS.every(function(k){return k[0]!==CM.tab;})&&CM.tab!=='compare'&&CM.tab!=='cmpdata'&&CM.tab!=='cmpsrc')CM.tab='compare';
   }
   menuSync();
   /* 상품 비교 화면 (FC): 목록 → 누르면 포털 안에서 바로 열림 */
