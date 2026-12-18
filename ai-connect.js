@@ -521,6 +521,8 @@ async function searchWeb(prompt,opt){
 async function ask(prompt,mat){
   var c=cfg(),p=c.prov;mat=mat||{text:'',images:[],scanned:[]};if(mat.text)mat.text=scrub(mat.text);
   if(c.mode!=='ai')throw {code:'ai_off'};
+  /* 규칙 관리(v11.5): 관리자가 더한 규칙 중 「AI에도 보내기」(공통 + 이 메뉴 분야)를 질문에 붙인다 */
+  try{var rx=window.KIFRULE&&KIFRULE.aiText?KIFRULE.aiText(mat.area):'';if(rx)prompt=prompt+'\n\n'+rx;}catch(e){}
   var full=prompt+(mat.text?'\n\n자료:\n'+mat.text:'')+(mat.images.length?'\n\n(첨부한 사진·스캔 '+mat.images.length+'장도 함께 읽으세요)':'');
   var rd=function(t){try{return readAns(t,mat.parse,mat.check,true);}catch(e){if(e.code==='wrong_shape')throw {code:'wrong_shape',raw:t,message:'AI 답의 모양이 이번 단계와 맞지 않습니다'+(mat.want?' (필요: '+mat.want+')':'')+'. 다시 눌러 주세요.'};if(e&&e.code==='bad_json')e.raw=t;throw e;}};
   if(p==='paste')return await pasteAsk(PASTE_HEAD+full,mat.scanned||[],mat.step||'',mat.parse,mat.check,mat.want);
