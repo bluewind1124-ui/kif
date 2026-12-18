@@ -615,7 +615,7 @@ function aiRoute(q){
       '답 모양: {"type":"go|calc|find|price|howto|none","menu":"메뉴 id","calc":"계산기 id","ids":[자료 번호],"howto":"id","say":"FC에게 보여 줄 한 문장(존댓말, 50자 이내, 숫자·가격 금지)"}\n'+
       '- 화면을 열고 싶어 하면 go(menu), 계산하려 하면 calc, 올라온 자료를 찾으면 find(ids 최대 6개, 관련 높은 순), 가장 싼·저렴한 보험료를 물으면 price, 사용 방법을 물으면 howto, 모르겠으면 none.\n'+
       '\n[메뉴]\n'+menus+'\n\n[계산기]\n'+calcs+'\n\n[사용 방법]\n'+hows+'\n\n[올라온 자료: 번호|종류|제목|기준월]\n'+cat+'\n\n[FC의 말]\n'+Q;
-    return KIFAI.ask(pr,{text:'',images:[],scanned:[],want:'{"type":...} JSON 하나',check:function(r){return r&&typeof r==='object'&&typeof r.type==='string';}});
+    return KIFAI.ask(pr,{area:'helper',text:'',images:[],scanned:[],want:'{"type":...} JSON 하나',check:function(r){return r&&typeof r==='object'&&typeof r.type==='string';}});
   });}
 function aiTry(q){
   if(!aiReady())return Promise.resolve(false);
