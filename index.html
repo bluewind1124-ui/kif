@@ -23,13 +23,14 @@
 <script>/* 글자 색 대비 v1.0 (2026-11-10): 휴대폰·PC가 「어두운 화면」이면 처음부터 data-theme="dark"를 붙여,
    어두운 화면용 색 규칙이 빠짐없이 적용되게 한다(직접 ☾ 버튼을 누르면 그 선택을 따름). */
 (function(){try{var r=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
-  function ap(){if(r.getAttribute('data-theme-user'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
+  function ap(){if(r.getAttribute('data-theme-user')||r.classList.contains('v3'))return;r.setAttribute('data-theme',mq.matches?'dark':'light');}
   ap();if(mq.addEventListener)mq.addEventListener('change',ap);else if(mq.addListener)mq.addListener(ap);}catch(e){}})();</script>
-<script>/* v2 디자인 미리보기: ?ui=v2 로 켜고 ?ui=classic 으로 끈다(이 기기에 기억). 자동 새 버전 주소 바꾸기보다 먼저 읽는다 */
-(function(){try{var q=(location.search.match(/[?&]ui=(v2|classic)/)||[])[1];if(q==='v2')localStorage.setItem('kif_ui','v2');if(q==='classic')localStorage.removeItem('kif_ui');
-  if(localStorage.getItem('kif_ui')==='v2')document.documentElement.classList.add('v2');}catch(e){}})();</script>
+<script>/* v2·v3 디자인 미리보기: ?ui=v2 · ?ui=v3 로 켜고 ?ui=classic 으로 끈다(이 기기에 기억). 자동 새 버전 주소 바꾸기보다 먼저 읽는다.
+   v3(넷플릭스형 콘텐츠 선반)는 v2의 메뉴 구조(서랍·아래 탭·위치 표시)를 그대로 쓰고, 화면은 늘 어두운 바탕으로 둔다. */
+(function(){try{var r=document.documentElement,q=(location.search.match(/[?&]ui=(v2|v3|classic)/)||[])[1];if(q==='v2'||q==='v3')localStorage.setItem('kif_ui',q);if(q==='classic')localStorage.removeItem('kif_ui');
+  var u=localStorage.getItem('kif_ui');if(u==='v2'||u==='v3')r.classList.add('v2');if(u==='v3'){r.classList.add('v3');r.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-18.4">
+<meta name="kif-build" content="2026-12-21.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1695,6 +1696,130 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
   .v2chip{padding:7px 12px;font-size:.88rem}
 }
 </style>
+<style id="v3css">
+/* ===== v3 디자인(넷플릭스형 콘텐츠 선반, 2026-12-21) — html.v3 일 때만. 늘 어두운 바탕 + 민트 강조색 ===== */
+.v3tog{display:none}
+html.v2adm .v3tog{display:inline-flex;border:1px solid #1ED6A0!important;color:#1ED6A0!important;font-weight:800}
+html.v3 .v3tog{background:transparent!important}
+html.v3[data-theme]{--bg:#0E0F12;--surface:#1A1C21;--surface-2:#22252B;--ink:#EDEEF0;--muted:#A3A8B0;--line:#2B2E35;--line-strong:#3A3E46;
+  --navy:#0E0F12;--navy-2:#22252B;--kgold:#1ED6A0;--kgold-2:#7FEBCB;--gold:#3EE0B0;--gold-soft:#10302A;--accent-soft:#1F2228;
+  --btn:#1ED6A0;--btn-ink:#06281F;--hero-a:#15171B;--hero-b:#0E0F12;--navy-ink:#3EE0B0;--card:#1A1C21;--ink-3:#A3A8B0;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 30px -16px rgba(0,0,0,.8);color-scheme:dark}
+html.v3 body{background:#0E0F12}
+html.v3 .bgfx{display:none}
+html.v3 .top{background:#0E0F12!important;border:0!important;border-bottom:1px solid #1F2227!important;border-radius:0!important;color:#EDEEF0;box-shadow:none!important}
+html.v3 .top .tb,html.v3 .top .who,html.v3 .top .zoom button,html.v3 .top #zVal{color:#DADDE2}
+html.v3 .top .brand em{color:#EDEEF0}
+html.v3 .top #theme{display:none}
+html.v3 .v2tog{background:transparent!important;color:#EDEEF0!important;border:1px solid #3A3E46!important}
+@media (min-width:861px){
+  html.v3 .side{display:none!important}
+  html.v3 .shell{grid-template-columns:minmax(0,1fr)!important}
+  html.v3 .gnb{display:block!important;background:#0E0F12!important;border-bottom:1px solid #1F2227!important;box-shadow:none!important;border-radius:0!important}
+  html.v3 .gnb .gi>button{color:#B4B8C0;background:transparent}
+  html.v3 .gnb .gi.on>button,html.v3 .gnb .gi>button:hover{color:#fff}
+  html.v3 .gnb .gi.on>button{box-shadow:inset 0 -3px 0 #1ED6A0}
+  html.v3 .gnb .dd{background:#1A1C21;border:1px solid #2B2E35;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  html.v3 .gnb .dd button{color:#DADDE2}html.v3 .gnb .dd button:hover{background:#22252B;color:#fff}
+  html.v3 .v2chips{display:none}
+  html.v3 .page{max-width:1320px}
+}
+/* --- 첫 화면: 이달의 컨셉 큰 화면 --- */
+.v3hm{gap:0}
+.v3hero{position:relative;min-height:520px;border-radius:14px;overflow:hidden;display:flex;align-items:flex-end;gap:30px;padding:48px 44px;
+  background:#0E0F12 url(v3-hero.jpg) center 30%/cover}
+.v3hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0E0F12 0%,rgba(14,15,18,.86) 34%,rgba(14,15,18,.15) 70%,rgba(14,15,18,.35) 100%),linear-gradient(0deg,#0E0F12 0%,rgba(14,15,18,0) 40%)}
+.v3hc{position:relative;max-width:600px;min-width:0;flex:1}
+.v3lb{color:#1ED6A0;font-weight:800;font-size:.98rem}
+.v3hero h1{color:#fff;font-size:clamp(1.9rem,3.6vw,3.3rem);line-height:1.18;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
+.v3hero p{color:#C7CBD1;font-size:1.05rem;margin:0 0 4px;line-height:1.65}
+.v3hero .v3tg{color:#fff;font-weight:700}
+.v3hb{display:flex;gap:10px;margin:22px 0 4px;flex-wrap:wrap}
+.v3b1,.v3b2{border:0;border-radius:8px;padding:12px 22px;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit}
+.v3b1{background:#fff;color:#0E0F12}.v3b2{background:rgba(255,255,255,.18);color:#fff}
+.v3b1:hover{background:#E6E8EB}.v3b2:hover{background:rgba(255,255,255,.28)}
+.v3srch{max-width:none;margin:18px 0 0}
+.v3srch .srch{background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
+.v3srch .srch .in{color:#fff}
+.v3srch .tags{justify-content:flex-start!important;color:#A3A8B0}
+.v3poster{position:relative;flex:none;width:250px;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#1A1C21;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transform:rotate(2deg);margin-right:20px}
+.v3poster img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+/* --- 선반 --- */
+.v3s{margin-top:34px;min-width:0}
+.v3s:first-of-type{margin-top:-46px;position:relative;z-index:2}
+.v3s h2{display:flex;align-items:center;gap:12px;font-size:1.32rem;font-weight:800;margin:0 0 12px;color:#fff}
+.v3s h2 small{font-size:.86rem;color:#9EA3AC;font-weight:400}
+.v3s h2 .smp-nav{margin-left:auto;display:flex;gap:4px}
+.v3s h2 .smp-nav .btn{background:#1A1C21;border:1px solid #2B2E35;color:#DADDE2}
+.v3row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:6px}
+.v3row::-webkit-scrollbar{display:none}
+.v3row>*{flex:none;scroll-snap-align:start}
+.v3card{width:290px;background:#1A1C21;border:1px solid #23262C;border-radius:8px;padding:16px;text-align:left;color:#EDEEF0;font-family:inherit;cursor:pointer;display:block;text-decoration:none}
+div.v3card{cursor:default}
+.v3card:hover{background:#22252B;border-color:#3A3E46}
+.v3card .m{display:flex;gap:8px;align-items:center;font-size:.82rem;color:#9EA3AC}
+.v3card .k{font-weight:800;font-size:.72rem;padding:1px 7px;border-radius:4px;background:#1ED6A0;color:#06281F}
+.v3card .k.up{background:#3A3E46;color:#DADDE2}.v3card .k.lv{background:#FFB020;color:#3A2600}
+.v3card b{display:block;font-size:1.05rem;margin-top:10px;line-height:1.4;color:#fff}
+.v3card p{color:#A3A8B0;font-size:.92rem;margin:3px 0 0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.v3sc em{display:block;font-style:normal;font-size:1.9rem;font-weight:800;color:#FFB020;line-height:1.15;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.v3lc{display:flex;flex-direction:column;min-height:150px}.v3lc .pl{margin-top:auto;padding-top:12px;color:#1ED6A0;font-weight:800;font-size:.9rem}
+.v3tile{position:relative;width:236px;height:136px;border:0;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;overflow:hidden;cursor:pointer;color:#fff;font-family:inherit;
+  background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#0E0F12))}
+.v3tile:hover{filter:brightness(1.12)}
+.v3tile .g{font-size:.78rem;opacity:.85;position:relative}
+.v3tile b{font-size:1.12rem;line-height:1.3;position:relative;max-width:82%}
+.v3tile .nw{position:absolute;top:10px;right:10px;font-size:.7rem;font-weight:800;background:#fff;color:#0E0F12;border-radius:4px;padding:1px 6px}
+.v3tile .bi{position:absolute;right:-16px;bottom:-20px;opacity:.26}
+.v3tile .bi svg{width:96px;height:96px;stroke:#fff;fill:none;stroke-width:1.4}
+.v3row .mat{width:210px;background:#1A1C21;border-color:#23262C;border-radius:8px}
+.v3row .mat .mt{color:#DADDE2}
+.v3row .v2ai{width:340px;background:#10302A;border:1px dashed rgba(30,214,160,.55);border-radius:8px;color:#EDEEF0}
+.v3more{margin-top:40px}
+html.v3 .v2-more>summary{background:#1A1C21;border-color:#2B2E35;color:#EDEEF0}
+/* --- 메뉴 화면: 머리말을 묶음 색 띠로 --- */
+html.v3 #view .ph{position:relative;border:0;border-radius:12px;overflow:hidden;padding:24px 28px 20px;color:#fff;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--c,#3A3D45) 72%,#0E0F12) 0%,#15171B 72%)}
+html.v3 #view.v3img .ph{background:linear-gradient(90deg,#0E0F12 12%,rgba(14,15,18,.55) 60%,rgba(14,15,18,.2)),url(v3-hero.jpg) center 35%/cover;min-height:150px}
+html.v3 #view .ph .kicker{color:rgba(255,255,255,.78);letter-spacing:0}
+html.v3 #view .ph h1{color:#fff;border:0;padding-left:0;font-size:clamp(1.5rem,2.5vw,2.1rem)}
+html.v3 #view .ph h1:before{display:none}
+html.v3 #view .ph p{color:rgba(255,255,255,.82)}
+html.v3 .v2bc{color:#9EA3AC}html.v3 .v2bc b{color:#fff}
+@media (min-width:861px){html.v3 .scr{left:12px}}
+/* --- 휴대폰 --- */
+@media (max-width:860px){
+  html.v3 .top .v3tog{display:none!important}
+  .v3hero{min-height:0;padding:150px 18px 22px;margin:-26px -16px 0;border-radius:0;flex-direction:column;align-items:stretch;justify-content:flex-end;background-position:62% center}
+  .v3hero:before{background:linear-gradient(0deg,#0E0F12 0%,rgba(14,15,18,.9) 42%,rgba(14,15,18,.1) 80%)}
+  .v3poster{display:none}
+  .v3hero p{font-size:.95rem}
+  .v3b1,.v3b2{flex:1;text-align:center}
+  .v3s:first-of-type{margin-top:22px}
+  .v3s h2{font-size:1.15rem}.v3s h2 .smp-nav{display:none}
+  .v3row{margin:0 -16px;padding:0 16px 6px}
+  .v3card{width:250px}.v3tile{width:156px;height:100px;padding:11px 12px}.v3tile b{font-size:.98rem}.v3tile .bi svg{width:70px;height:70px}
+  .v3row .mat{width:160px}.v3row .v2ai{width:290px}
+  html.v3 #view .ph{padding:18px 18px 16px}
+  html.v3 .v2tabs{background:#0E0F12!important;border-top:1px solid #1F2227!important}
+  html.v3 .side{background:#121418!important}
+}
+/* --- PC: 왼쪽 막대 대신 넷플릭스처럼 위쪽 가로 메뉴 --- */
+@media (min-width:861px){
+  html.v3 #app{padding-left:0}
+  html.v3 .top{margin:0!important;top:0!important;min-height:58px;padding-left:32px;padding-right:32px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html.v3 .top .brand{display:flex!important;color:#fff}
+  html.v3 .top .brand em{color:#1ED6A0;font-style:normal;font-weight:800}
+  html.v3 .top #meBtn,html.v3 .top #logout{display:inline-flex!important}
+  html.v3 .top .tb,html.v3 .top .zoom{border-color:#3A3E46}
+  html.v3 #app>.gnb{position:sticky;top:58px;z-index:59}
+  html.v3 #app>.top{z-index:60}
+  html.v3 #gnb .gi>button{color:#B4B8C0!important;background:transparent!important}
+  html.v3 #gnb .gi.on>button,html.v3 #gnb .gi>button:hover{color:#fff!important}
+  html.v3 .gnb-in{max-width:1320px;padding-left:22px}
+}
+
+</style>
 <!-- ===== 본 화면 ===== -->
 <div id="app" hidden>
   <div class="bgfx" aria-hidden="true"><div class="silk"></div><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gN" x1="0" x2="1"><stop offset="0" style="stop-color:var(--bgn);stop-opacity:0"/><stop offset=".45" style="stop-color:var(--bgn);stop-opacity:.11"/><stop offset="1" style="stop-color:var(--bgn);stop-opacity:.02"/></linearGradient><linearGradient id="gN2" x1="0" x2="1"><stop offset="0" style="stop-color:var(--bgn);stop-opacity:.015"/><stop offset=".6" style="stop-color:var(--bgn);stop-opacity:.07"/><stop offset="1" style="stop-color:var(--bgn);stop-opacity:0"/></linearGradient><linearGradient id="gG" x1="0" x2="1"><stop offset="0" style="stop-color:var(--bgg);stop-opacity:0"/><stop offset=".55" style="stop-color:var(--bgg);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--bgg);stop-opacity:.04"/></linearGradient></defs><g class="w1"><path d="M-150 130 C250 30 550 138 850 90 S1350 10 1750 50" stroke="url(#gG)" stroke-width="3"><animate attributeName="d" values="M-150 130 C250 30 550 138 850 90 S1350 10 1750 50;M-150 130 C250 150 550 42 850 90 S1350 130 1750 50;M-150 130 C250 30 550 138 850 90 S1350 10 1750 50" dur="11s" begin="-2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 160 C250 110 550 254 850 190 S1350 125 1750 220" stroke="url(#gN)" stroke-width="1.6"><animate attributeName="d" values="M-150 160 C250 110 550 254 850 190 S1350 125 1750 220;M-150 160 C250 270 550 126 850 190 S1350 285 1750 220;M-150 160 C250 110 550 254 850 190 S1350 125 1750 220" dur="14s" begin="-5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 350 C250 230 550 356 850 300 S1350 205 1750 250" stroke="url(#gG)" stroke-width="4.5"><animate attributeName="d" values="M-150 350 C250 230 550 356 850 300 S1350 205 1750 250;M-150 350 C250 370 550 244 850 300 S1350 345 1750 250;M-150 350 C250 230 550 356 850 300 S1350 205 1750 250" dur="9s" begin="-1s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 380 C250 330 550 492 850 420 S1350 350 1750 460" stroke="url(#gN2)" stroke-width="2"><animate attributeName="d" values="M-150 380 C250 330 550 492 850 420 S1350 350 1750 460;M-150 380 C250 510 550 348 850 420 S1350 530 1750 460;M-150 380 C250 330 550 492 850 420 S1350 350 1750 460" dur="16s" begin="-7s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 565 C250 455 550 590 850 530 S1350 437 1750 495" stroke="url(#gG)" stroke-width="3.5"><animate attributeName="d" values="M-150 565 C250 455 550 590 850 530 S1350 437 1750 495;M-150 565 C250 605 550 470 850 530 S1350 587 1750 495;M-150 565 C250 455 550 590 850 530 S1350 437 1750 495" dur="12s" begin="-4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 590 C250 555 550 708 850 640 S1350 580 1750 690" stroke="url(#gN)" stroke-width="1.8"><animate attributeName="d" values="M-150 590 C250 555 550 708 850 640 S1350 580 1750 690;M-150 590 C250 725 550 572 850 640 S1350 750 1750 690;M-150 590 C250 555 550 708 850 640 S1350 580 1750 690" dur="13s" begin="-9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 800 C250 690 550 816 850 760 S1350 670 1750 720" stroke="url(#gG)" stroke-width="5"><animate attributeName="d" values="M-150 800 C250 690 550 816 850 760 S1350 670 1750 720;M-150 800 C250 830 550 704 850 760 S1350 810 1750 720;M-150 800 C250 690 550 816 850 760 S1350 670 1750 720" dur="10s" begin="-3s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path><path d="M-150 820 C250 790 550 898 850 850 S1350 805 1750 880" stroke="url(#gN2)" stroke-width="2.2"><animate attributeName="d" values="M-150 820 C250 790 550 898 850 850 S1350 805 1750 880;M-150 820 C250 910 550 802 850 850 S1350 925 1750 880;M-150 820 C250 790 550 898 850 850 S1350 805 1750 880" dur="15s" begin="-6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></path></g></svg></div>
@@ -1706,7 +1831,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
     <div class="zoom" role="group" aria-label="글자 크기">
       <button id="zOut" aria-label="글자 작게">가-</button><span id="zVal">100%</span><button id="zIn" aria-label="글자 크게">가+</button>
     </div>
-    <button class="tb v2tog" id="v2Tog" type="button" title="v2 디자인 미리보기 켜기/끄기">v2 디자인</button><button class="tb" id="theme" aria-label="화면 테마 전환">☾</button>
+    <button class="tb v2tog" id="v2Tog" type="button" title="v2 디자인 미리보기 켜기/끄기">v2 디자인</button><button class="tb v3tog" id="v3Tog" type="button" title="v3 디자인(넷플릭스형) 켜기">v3 디자인</button><button class="tb" id="theme" aria-label="화면 테마 전환">☾</button>
     <button class="tb" id="meBtn">내 정보</button>
     <button class="tb" id="logout">로그아웃</button>
   </div>
@@ -2048,6 +2173,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
         '<div class="hm-col hm-colr"><div class="panel"><h3>교육센터 새 강의 '+(LECT_AT?'<span class="note">'+E(LECT_AT)+' 확인</span> ':'')+''+railNav('railLect',LECT.length>4)+'<button class="more" data-go="edu">교육센터 ›</button></h3><div class="lects hm-lrail" id="railLect">'+LECT.map(function(l){return '<a class="lect" target="_blank" rel="noopener" href="'+EDU+'"><div class="lt"><span>'+E(l[0])+'</span><b>'+E(l[1])+'</b><i>'+E([l[3],l[2]].filter(Boolean).join(' · '))+'</i></div></a>';}).join('')+'</div>'+sbar('railLect')+'</div></div></section>';
       /* 홈 도구 카드: 교육 자료 아래에 약관 분석(policy.js) · 금융계산기 · 언더라이팅 인수기준을 한 줄씩 가로로 길게 */
       h+='<footer class="pfoot">한국보험금융(주) 한보금on 활동지원 · 상품 비교 자료는 「생명·손해보험 비교 가이드북(26.09)」 기준 참고자료이며, 실제 청약 시점의 요율·상품 개정에 따라 달라질 수 있습니다.</footer>';
+      if(V3)return '<div class="hm v2hm v3hm">'+v3Home()+'<details class="v2-more v3more"><summary>홈 자료 모두 보기 <small>빠른 실행 · 상품 비교 · AI 보장분석 샘플 · 약관/계산기/언더라이팅 · 소식지 · 시상·공지 · 교육 자료 · 가설 · 강의</small></summary>'+h.slice(cut)+'</details></div>';
       if(V2)return '<div class="hm v2hm">'+v2Top({ds:ds,nn:nn,cust:cust,aw:near?dd(near.n):'없음',adm:adm})+'<details class="v2-more"><summary>홈 자료 모두 보기 <small>빠른 실행 · 상품 비교 · AI 보장분석 샘플 · 약관/계산기/언더라이팅 · 소식지 · 시상·공지 · 교육 자료 · 가설 · 강의</small></summary>'+h.slice(cut)+'</details></div>';
       return '<div class="hm">'+h+'</div>';
     },
@@ -2372,6 +2498,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
   /* ===== v2 디자인(한보금 ON 활동지원 v2 · 부채형 카드) — 미리보기 =====
      켜기: 주소 끝에 ?ui=v2 또는 위쪽 「v2 디자인」 버튼(관리자) / 끄기: 「원래 디자인」 버튼 또는 ?ui=classic.
      화면 모양만 바꾼다. 메뉴·기능·규칙·안내·도우미는 원래 것을 그대로 부른다(PAGES·go·data-go 그대로). */
+  var V3=document.documentElement.classList.contains('v3');
   var V2=document.documentElement.classList.contains('v2'),V2F=0,V2OPEN={},V2ALL=false,V2VER=null,V2UP={};
   var V2GI={'영업 도구':'brief','공지 · 시상':'cup','교육 · 연계':'cap','관리자':'gear','내 정보':'user'};
   function v2Groups(){
@@ -2389,7 +2516,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
   /* 왼쪽 메뉴: 묶음 이름을 누르면 상세 메뉴가 펼쳐진다. 지금 화면이 들어 있는 묶음은 자동으로 펼침 */
   function v2Side(){
     var G=v2Groups(),cg=v2GroupOf(cur);
-    var h='<div class="sd-brand"><img src="emblem.png?v=5" alt="한국보험금융 엠블럼"><div><b>한보금 ON 활동지원</b><span>한국보험금융(주) · v2</span></div></div><button type="button" class="v2close" data-v2close aria-label="메뉴 닫기">✕</button>';
+    var h='<div class="sd-brand"><img src="emblem.png?v=5" alt="한국보험금융 엠블럼"><div><b>한보금 ON 활동지원</b><span>한국보험금융(주) · '+(V3?'v3':'v2')+'</span></div></div><button type="button" class="v2close" data-v2close aria-label="메뉴 닫기">✕</button>';
     h+='<button data-go="home" class="v2home'+(cur==='home'?' on':'')+'">'+ic('home','si')+'<span class="sdl">홈</span></button>';
     G.forEach(function(g,i){var open=V2OPEN.hasOwnProperty(i)?V2OPEN[i]:i===cg;
       h+='<div class="v2g'+(open?' open':'')+(i===cg?' cur':'')+'"><button type="button" class="v2gh" data-v2g="'+i+'" aria-expanded="'+open+'">'+ic(g.ic,'si')+'<span class="sdl">'+esc(g.g)+'</span><span class="cnt">'+g.items.length+'</span><i class="chev" aria-hidden="true"></i></button>'+
@@ -2460,6 +2587,57 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
   }
   /* 메뉴를 누른 뒤 화면 위: 묶음 버튼 줄(홈에 안 가고 다른 묶음으로) + 지금 위치 */
   var V2NM={mats:'교육 자료실',hub_sales:'영업 도구',hub_edu:'교육 · 연계',hub_notice:'공지 · 시상'};
+  /* ===== v3 디자인(넷플릭스형 콘텐츠 선반) — 2026-12-21 =====
+     켜기: 주소 끝 ?ui=v3 또는 위쪽 「v3 디자인」 버튼(관리자) / 끄기: 「원래 디자인」 버튼 또는 ?ui=classic.
+     메뉴 구조(묶음·서랍·아래 탭·위치 표시)는 v2를 그대로 쓰고, 첫 화면은 이달의 컨셉 큰 화면 + 가로로 넘기는 선반,
+     메뉴 화면은 맨 위에 메뉴 이름 띠를 두며, 모든 화면을 어두운 바탕(민트 강조색)으로 둔다. 인쇄물·리포트는 흰 종이 그대로. */
+  var V3C={'영업 도구':'#2F5BEA','공지 · 시상':'#D9480F','교육 · 연계':'#0E8A6A','관리자':'#5B6472','내 정보':'#4B5563'};
+  var V3D={compare:'보험사별 상품·담보 비교표와 이번 달 원픽',ai:'증권·가입설계서를 올리면 담보별로 정리하고 부족한 곳을 짚어 줍니다',ai2:'보장·자산·은퇴까지 한 번에 설계하는 고급형',
+    arcbox:'내가 만든 분석·출력물을 고객별로 모아 둔 곳',hypo:'고객 유형별 대표 상품과 첫 화법',concept:'이번 달 영업 컨셉과 자료',claimform:'보험사별 보험금 청구서를 한 번 입력으로 채웁니다',
+    news:'보험사 월간 소식지 모음',sched:'다가오는 상품 개정·출시·판매종료 일정',award:'진행 중인 시상과 지난 시상',edu:'온라인 교육센터 강의',policy:'약관을 공시실에서 찾아 빠짐없이 읽고 정리합니다',
+    calc:'보험금·연금·대출 계산기',uw:'보험사별 인수 기준 찾기',car:'자동차 보험 비교견적',sangjo:'상조 서비스 안내와 신청',me:'내 정보와 자료 보관',mats:'상담·교육용 발표 자료와 비교 자료'};
+  function v3Theme(){var r=document.documentElement;if(V3){r.setAttribute('data-theme','dark');return;}
+    if(!r.getAttribute('data-theme-user'))r.setAttribute('data-theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}
+  function v3Set(on){var r=document.documentElement;V3=!!on;V2=true;try{localStorage.setItem('kif_ui',on?'v3':'v2');}catch(e){}
+    r.classList.add('v2');r.classList.toggle('v3',V3);v3Theme();V2OPEN={};if(me)go(cur);}
+  function v3Gnb(){var g='';
+    MENU.forEach(function(gr){if(gr.admin&&me.role!=='admin')return;var on=gr.items.some(function(it){return it[0]===cur;});
+      if(!gr.g){g+='<div class="gi'+(on?' on':'')+'"><button data-go="home">홈</button></div>';return;}
+      g+='<div class="gi'+(on?' on':'')+'"><button data-go="'+gr.items[0][0]+'" aria-haspopup="true">'+gr.g+' ▾</button><div class="dd">'+
+        gr.items.map(function(it){return '<button data-go="'+it[0]+'"><span>'+it[1]+'</span>'+(it[2]?'<span class="tag">'+it[2]+'</span>':'')+'</button>';}).join('')+'</div></div>';});
+    var el=document.getElementById('gnb');if(el)el.innerHTML=g;}
+  function v3Row(id,title,note,inner,n){return '<section class="v3s" id="'+id+'"><h2>'+title+(note?'<small>'+note+'</small>':'')+railNav(id+'R',n>3)+'</h2><div class="v3row" id="'+id+'R">'+inner+'</div></section>';}
+  function v3Home(){
+    var G=v2Groups(),F=v2Feed(),T=(SITE&&SITE.thumbs)||{},h='';
+    /* 이달의 컨셉 포스터: 이번 달 컨셉 자료의 첫 장 그림 */
+    var cm=matsShown().filter(function(m){return m[2]==='이달의 컨셉'&&m[4]&&(!CONCEPT.month||String(m[3]||'').indexOf(CONCEPT.month)>=0);})[0],pt=cm?matThumb(cm):'';
+    h+='<section class="v3hero"><div class="v3hc"><span class="v3lb">'+esc(CONCEPT.month||'')+' 이달의 컨셉</span><h1>'+esc(CONCEPT.title||'')+'</h1>'+
+      (CONCEPT.target?'<p class="v3tg">'+esc(CONCEPT.target)+'</p>':'')+'<p>'+esc(CONCEPT.desc||'')+'</p>'+
+      '<div class="v3hb"><button type="button" class="v3b1" data-go="concept">▶ 컨셉 보기</button><button type="button" class="v3b2" data-go="hypo">대표 상품 가설</button></div>'+
+      '<div class="v2-srch v3srch">'+srchBox(false)+'</div></div>'+(pt?'<button type="button" class="v3poster" data-go="concept" aria-label="이달의 컨셉 자료"><img alt="" src="'+fileHref(pt)+'"></button>':'')+'</section>';
+    /* 새 자료 · 업데이트 */
+    var dd=function(d){var p=d.split('.');return p.length>=3?p[1]+'.'+p[2]:p.length===2?(+p[1])+'월':'';};
+    var FN=F.filter(function(x){return x.k!=='업데이트';}).slice(0,12).concat(F.filter(function(x){return x.k==='업데이트';}).slice(0,2));h+=v3Row('v3new','새 자료 · 업데이트','새로 올라온 순 · 포털 업데이트는 맨 끝',FN.map(function(x){var k=x.k==='업데이트'?'up':x.k==='진행 중'?'lv':'';
+      return '<'+(x.go?'button type="button" data-go="'+x.go+'"':'div')+' class="v3card"'+(x.full?' title="'+esc(x.full)+'"':'')+'><span class="m"><span class="k '+k+'">'+esc(x.k)+'</span>'+dd(x.d)+'</span><b>'+esc(x.w)+'</b><p>'+esc(x.t)+'</p></'+(x.go?'button':'div')+'>';}).join(''),F.length);
+    /* 내 AI · 상품 개정 일정 */
+    var td=today(),L=schedLive().filter(function(x){return schedEnd(x.d)>=td;}).slice(0,12);
+    h+=v3Row('v3sch','상품 개정 일정','다가오는 순 · 내 AI',v2Ai()+L.map(function(x){return '<button type="button" class="v3card v3sc" data-go="sched"><span class="m">'+esc(x.co)+'</span><em>'+esc(schedDay(x.d))+'</em><span class="k lv">'+esc(x.k||'')+'</span><p>'+esc(x.t)+'</p></button>';}).join('')+
+      (L.length?'':'<div class="v3card"><p>다가오는 개정 일정이 없습니다.</p></div>'),L.length+1);
+    /* 메뉴 묶음 */
+    G.forEach(function(g,i){var c=V3C[g.g]||'#3A3D45';
+      h+=v3Row('v3g'+i,esc(g.g),g.items.length+'개 메뉴',g.items.map(function(it){var a=it.kai?'data-kai-open':'data-go="'+it.go+'"';
+        return '<button type="button" class="v3tile" '+a+' style="--c:'+c+'"><span class="g">'+esc(g.g)+'</span><b>'+esc(it.label)+'</b>'+(it.tag?'<span class="nw">'+esc(it.tag)+'</span>':'')+'<span class="bi">'+ic(it.kai?'scan':(SIC[it.go]||'star'))+'</span></button>';}).join(''),g.items.length);});
+    /* 콘텐츠 선반: 교육 자료 · 대표 상품 가설 · 교육센터 · 소식지 */
+    var ML=matsShown().filter(function(m){return m[4];});
+    if(ML.length)h+=v3Row('v3mats','교육 자료','상담·교육용 '+ML.length+'건',ML.map(function(m){return matCard(m,false);}).join(''),ML.length);
+    if(HYPO.length)h+=v3Row('v3hypo','대표 상품 가설','고객 유형별 '+HYPO.length+'건',HYPO.map(hypoCard).join(''),HYPO.length);
+    if(LECT.length)h+=v3Row('v3lect','교육센터 새 강의',LECT_AT?esc(LECT_AT)+' 확인':'',LECT.map(function(l){return '<a class="v3card v3lc" target="_blank" rel="noopener" href="'+EDU+'"><span class="m">'+esc(l[0]||'교육센터')+(l[2]?' · '+esc(l[2]):'')+'</span><b>'+esc(l[1]||'')+'</b><span class="pl">▶ 강의 보기</span></a>';}).join(''),LECT.length);
+    if(NEWS.length)h+=v3Row('v3news','보험사 소식지','최근 '+Math.min(16,NEWS.length)+'건',NEWS.slice(0,16).map(function(n){return '<button type="button" class="v3card" data-go="news"><span class="m">'+esc(n[0]||'')+'</span><b>'+esc(n[1]||'')+'</b><p>'+esc(n[4]||n[2]||'')+'</p></button>';}).join(''),NEWS.length);
+    return h;
+  }
+  /* 메뉴 화면: 원래 머리말(.ph)을 묶음 색 띠로 보이게 한다(이달의 컨셉·가설은 사진 띠) */
+  function v3Dress(vw,id){var G=v2Groups(),gi=v2GroupOf(id),g=gi>=0?G[gi]:null;
+    vw.style.setProperty('--c',g?(V3C[g.g]||'#3A3D45'):'#3A3D45');vw.classList.toggle('v3img',id==='concept'||id==='hypo');}
   function v2Nav(id){
     var G=v2Groups(),gi=v2GroupOf(id),lab=gi>=0?G[gi].items.filter(function(it){return it.go===id;})[0].label:(V2NM[id]||'');
     return '<div class="v2nav"><div class="v2chips">'+G.map(function(g,i){return '<button type="button" class="v2chip'+(i===gi?' on':'')+'" data-v2chip="'+i+'">'+ic(g.ic)+esc(g.g)+'</button>';}).join('')+'</div>'+
@@ -2469,6 +2647,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
   function v2Chrome(){
     var r=document.documentElement;r.classList.toggle('v2adm',!!(me&&me.role==='admin'));
     var t=document.getElementById('v2Tog');if(t)t.textContent=V2?'원래 디자인':'v2 디자인';
+    var t3=document.getElementById('v3Tog');if(t3)t3.textContent=V3?'v2 디자인':'v3 디자인';
     r.classList.remove('v2-dr');
     var tb=document.getElementById('v2Tabs');if(!tb)return;if(!V2||!me){tb.innerHTML='';return;}
     var G=v2Groups(),cg=v2GroupOf(cur);
@@ -2485,9 +2664,11 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
         md.addEventListener('toggle',function(){try{localStorage.setItem('kif_v2_more',md.open?'1':'');}catch(e){}if(md.open){setTimeout(sbarInit,30);setTimeout(hyThumbs,30);}});}
       v2LoadVer();}
   }
-  function v2Set(on){V2=!!on;try{if(on)localStorage.setItem('kif_ui','v2');else localStorage.removeItem('kif_ui');}catch(e){}
-    document.documentElement.classList.toggle('v2',V2);V2OPEN={};if(me)go(cur);}
+  function v2Set(on){V2=!!on;V3=false;try{if(on)localStorage.setItem('kif_ui','v2');else localStorage.removeItem('kif_ui');}catch(e){}
+    document.documentElement.classList.toggle('v2',V2);document.documentElement.classList.remove('v3');v3Theme();V2OPEN={};if(me)go(cur);}
   document.addEventListener('click',function(e){var t=e.target.closest?e.target:null;if(!t)return;var b;
+    if((b=t.closest('#v3Tog'))){v3Set(!V3);toast(V3?'v3 디자인(넷플릭스형)으로 바꿨습니다. 「원래 디자인」으로 언제든 되돌릴 수 있습니다.':'v2 디자인으로 바꿨습니다.');return;}
+    if(V3&&(b=t.closest('[data-v2chip]'))){e.preventDefault();var ci=+b.getAttribute('data-v2chip');if(cur!=='home')go('home');setTimeout(function(){var s=document.getElementById('v3g'+ci);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});},60);return;}
     if((b=t.closest('#v2Tog,[data-v2tog]'))){v2Set(!V2);toast(V2?'v2 디자인으로 바꿨습니다. 「원래 디자인」으로 언제든 되돌릴 수 있습니다.':'원래 디자인으로 돌아왔습니다.');return;}
     if(!V2)return;
     if((b=t.closest('[data-v2g]'))){var i=+b.getAttribute('data-v2g'),g=b.parentNode,op=!g.classList.contains('open');V2OPEN[i]=op;g.classList.toggle('open',op);b.setAttribute('aria-expanded',op);return;}
@@ -2503,7 +2684,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
     if(t.closest('#side [data-kai-open]'))document.documentElement.classList.remove('v2-dr');
   });
   function renderSide(){
-    if(V2){v2Side();return;}
+    if(V2){v2Side();if(V3)v3Gnb();return;}
     var nn=newsNew();
     var h='<div class="sd-brand"><img src="emblem.png?v=5" alt="한국보험금융 엠블럼"><div><b>한보금on 활동지원</b><span>한국보험금융(주)</span></div></div>';
     MENU.forEach(function(g){
@@ -2536,7 +2717,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
     var useNew=cur!==id;cur=id;renderSide();updPBack();
     if(window.kifUseNav)kifUseNav(id,useNew); /* v11.0 활용도: 메뉴 연 횟수(같은 화면 다시 그리기는 안 셈)·사용 시간 */
     var vw=document.getElementById('view');vw.innerHTML=(V2&&id!=='home'?v2Nav(id):'')+PAGES[id]();
-    vw.classList.toggle('v2enter',V2&&useNew&&id!=='home');v2Chrome();
+    vw.classList.toggle('v2enter',V2&&useNew&&id!=='home');v2Chrome();if(V3)v3Dress(vw,id);else vw.classList.remove('v3img');
     if(id==='home'){renderNotices();setTimeout(hyThumbs,30);setTimeout(sbarInit,40);setTimeout(sbarInit,800);}
     bindPage(id);if(V2)v2Bind(id);
     var on=document.querySelector('#side button.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
@@ -5279,6 +5460,7 @@ html.v2 #view.v2enter>*{animation:v2in .4s cubic-bezier(.2,.8,.2,1)}
   addEventListener('resize',function(){if(zAuto)setZ(autoZ());});
   setZ(z);
   document.getElementById('theme').onclick=function(){
+    if(document.documentElement.classList.contains('v3')){toast('v3 디자인은 어두운 화면으로 고정됩니다.');return;}
     var r=document.documentElement,now=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
     r.setAttribute('data-theme',now==='dark'?'light':'dark');r.setAttribute('data-theme-user','1');
   };
