@@ -30,7 +30,7 @@
 (function(){try{var r=document.documentElement,q=(location.search.match(/[?&]ui=(v2|v3|classic)/)||[])[1];if(q==='v2'||q==='v3')localStorage.setItem('kif_ui',q);if(q==='classic')localStorage.removeItem('kif_ui');
   var u=localStorage.getItem('kif_ui');if(u==='v2'||u==='v3')r.classList.add('v2');if(u==='v3'){r.classList.add('v3');r.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-21.1">
+<meta name="kif-build" content="2026-12-21.2">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -1728,7 +1728,10 @@ html.v3 .v2tog{background:transparent!important;color:#EDEEF0!important;border:1
 .v3hm{gap:0}
 .v3hero{position:relative;min-height:520px;border-radius:14px;overflow:hidden;display:flex;align-items:flex-end;gap:30px;padding:48px 44px;
   background:#0E0F12 url(v3-hero.jpg) center 30%/cover}
-.v3hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0E0F12 0%,rgba(14,15,18,.86) 34%,rgba(14,15,18,.15) 70%,rgba(14,15,18,.35) 100%),linear-gradient(0deg,#0E0F12 0%,rgba(14,15,18,0) 40%)}
+.v3bgi{position:absolute;inset:0;z-index:0;background:var(--v3bg,url(v3-hero.jpg)) center 30%/cover}
+.v3hero.hasp .v3bgi{inset:-60px;background-position:center;filter:blur(26px) brightness(.55) saturate(1.25);transform:scale(1.1)}
+.v3hc,.v3poster{z-index:2}
+.v3hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0E0F12 0%,rgba(14,15,18,.86) 34%,rgba(14,15,18,.15) 70%,rgba(14,15,18,.35) 100%),linear-gradient(0deg,#0E0F12 0%,rgba(14,15,18,0) 40%)}
 .v3hc{position:relative;max-width:600px;min-width:0;flex:1}
 .v3lb{color:#1ED6A0;font-weight:800;font-size:.98rem}
 .v3hero h1{color:#fff;font-size:clamp(1.9rem,3.6vw,3.3rem);line-height:1.18;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
@@ -1742,7 +1745,7 @@ html.v3 .v2tog{background:transparent!important;color:#EDEEF0!important;border:1
 .v3srch .srch{background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
 .v3srch .srch .in{color:#fff}
 .v3srch .tags{justify-content:flex-start!important;color:#A3A8B0}
-.v3poster{position:relative;flex:none;width:250px;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#1A1C21;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transform:rotate(2deg);margin-right:20px}
+.v3poster{position:relative;flex:none;width:min(300px,26vw);margin-left:auto!important;align-self:center;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#1A1C21;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transform:rotate(2deg);margin-right:20px}
 .v3poster img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 /* --- 선반 --- */
 .v3s{margin-top:34px;min-width:0}
@@ -1780,7 +1783,9 @@ html.v3 .v2-more>summary{background:#1A1C21;border-color:#2B2E35;color:#EDEEF0}
 /* --- 메뉴 화면: 머리말을 묶음 색 띠로 --- */
 html.v3 #view .ph{position:relative;border:0;border-radius:12px;overflow:hidden;padding:24px 28px 20px;color:#fff;
   background:linear-gradient(100deg,color-mix(in srgb,var(--c,#3A3D45) 72%,#0E0F12) 0%,#15171B 72%)}
-html.v3 #view.v3img .ph{background:linear-gradient(90deg,#0E0F12 12%,rgba(14,15,18,.55) 60%,rgba(14,15,18,.2)),url(v3-hero.jpg) center 35%/cover;min-height:150px}
+html.v3 #view.v3img .ph{background:#0E0F12;min-height:150px}
+html.v3 #view.v3img .ph:before{content:"";position:absolute;inset:-40px;background:var(--v3bg,url(v3-hero.jpg)) center/cover;filter:blur(22px) brightness(.5) saturate(1.2);z-index:0}
+html.v3 #view.v3img .ph>*{position:relative;z-index:1}
 html.v3 #view .ph .kicker{color:rgba(255,255,255,.78);letter-spacing:0}
 html.v3 #view .ph h1{color:#fff;border:0;padding-left:0;font-size:clamp(1.5rem,2.5vw,2.1rem)}
 html.v3 #view .ph h1:before{display:none}
@@ -1790,9 +1795,9 @@ html.v3 .v2bc{color:#9EA3AC}html.v3 .v2bc b{color:#fff}
 /* --- 휴대폰 --- */
 @media (max-width:860px){
   html.v3 .top .v3tog{display:none!important}
-  .v3hero{min-height:0;padding:150px 18px 22px;margin:-26px -16px 0;border-radius:0;flex-direction:column;align-items:stretch;justify-content:flex-end;background-position:62% center}
+  .v3hero{min-height:0;padding:28px 18px 22px;margin:-26px -16px 0;border-radius:0;flex-direction:column;align-items:stretch;justify-content:flex-end;background-position:62% center}
   .v3hero:before{background:linear-gradient(0deg,#0E0F12 0%,rgba(14,15,18,.9) 42%,rgba(14,15,18,.1) 80%)}
-  .v3poster{display:none}
+  .v3poster{order:-1;width:62%;align-self:center;margin:0 auto 18px!important;transform:rotate(-1.5deg)}
   .v3hero p{font-size:.95rem}
   .v3b1,.v3b2{flex:1;text-align:center}
   .v3s:first-of-type{margin-top:22px}
@@ -2607,11 +2612,14 @@ html.v3 .v2bc{color:#9EA3AC}html.v3 .v2bc b{color:#fff}
         gr.items.map(function(it){return '<button data-go="'+it[0]+'"><span>'+it[1]+'</span>'+(it[2]?'<span class="tag">'+it[2]+'</span>':'')+'</button>';}).join('')+'</div></div>';});
     var el=document.getElementById('gnb');if(el)el.innerHTML=g;}
   function v3Row(id,title,note,inner,n){return '<section class="v3s" id="'+id+'"><h2>'+title+(note?'<small>'+note+'</small>':'')+railNav(id+'R',n>3)+'</h2><div class="v3row" id="'+id+'R">'+inner+'</div></section>';}
+  /* 이달의 컨셉 자료 첫 장 그림(없으면 ''). 첫 화면 포스터·배경, 컨셉·가설 메뉴 띠 배경에 쓴다 — 컨셉이 바뀌면 그림도 저절로 바뀜 */
+  function v3Poster(){var cm=matsShown().filter(function(m){return m[2]==='이달의 컨셉'&&m[4]&&(!CONCEPT.month||String(m[3]||'').indexOf(CONCEPT.month)>=0);})[0];return cm?matThumb(cm):'';}
+  function v3Bg(pt){return pt?'url("'+String(fileHref(pt)).replace(/"/g,'%22')+'")':'url(v3-hero.jpg)';}
   function v3Home(){
     var G=v2Groups(),F=v2Feed(),T=(SITE&&SITE.thumbs)||{},h='';
     /* 이달의 컨셉 포스터: 이번 달 컨셉 자료의 첫 장 그림 */
-    var cm=matsShown().filter(function(m){return m[2]==='이달의 컨셉'&&m[4]&&(!CONCEPT.month||String(m[3]||'').indexOf(CONCEPT.month)>=0);})[0],pt=cm?matThumb(cm):'';
-    h+='<section class="v3hero"><div class="v3hc"><span class="v3lb">'+esc(CONCEPT.month||'')+' 이달의 컨셉</span><h1>'+esc(CONCEPT.title||'')+'</h1>'+
+    var pt=v3Poster();
+    h+='<section class="v3hero'+(pt?' hasp':'')+'" style="--v3bg:'+esc(v3Bg(pt))+'"><div class="v3bgi" aria-hidden="true"></div><div class="v3hc"><span class="v3lb">'+esc(CONCEPT.month||'')+' 이달의 컨셉</span><h1>'+esc(CONCEPT.title||'')+'</h1>'+
       (CONCEPT.target?'<p class="v3tg">'+esc(CONCEPT.target)+'</p>':'')+'<p>'+esc(CONCEPT.desc||'')+'</p>'+
       '<div class="v3hb"><button type="button" class="v3b1" data-go="concept">▶ 컨셉 보기</button><button type="button" class="v3b2" data-go="hypo">대표 상품 가설</button></div>'+
       '<div class="v2-srch v3srch">'+srchBox(false)+'</div></div>'+(pt?'<button type="button" class="v3poster" data-go="concept" aria-label="이달의 컨셉 자료"><img alt="" src="'+fileHref(pt)+'"></button>':'')+'</section>';
@@ -2637,7 +2645,8 @@ html.v3 .v2bc{color:#9EA3AC}html.v3 .v2bc b{color:#fff}
   }
   /* 메뉴 화면: 원래 머리말(.ph)을 묶음 색 띠로 보이게 한다(이달의 컨셉·가설은 사진 띠) */
   function v3Dress(vw,id){var G=v2Groups(),gi=v2GroupOf(id),g=gi>=0?G[gi]:null;
-    vw.style.setProperty('--c',g?(V3C[g.g]||'#3A3D45'):'#3A3D45');vw.classList.toggle('v3img',id==='concept'||id==='hypo');}
+    vw.style.setProperty('--c',g?(V3C[g.g]||'#3A3D45'):'#3A3D45');vw.classList.toggle('v3img',id==='concept'||id==='hypo');
+    if(id==='concept'||id==='hypo')vw.style.setProperty('--v3bg',v3Bg(v3Poster()));}
   function v2Nav(id){
     var G=v2Groups(),gi=v2GroupOf(id),lab=gi>=0?G[gi].items.filter(function(it){return it.go===id;})[0].label:(V2NM[id]||'');
     return '<div class="v2nav"><div class="v2chips">'+G.map(function(g,i){return '<button type="button" class="v2chip'+(i===gi?' on':'')+'" data-v2chip="'+i+'">'+ic(g.ic)+esc(g.g)+'</button>';}).join('')+'</div>'+
