@@ -128,7 +128,7 @@ function aiState(){
   var K=window.KIFAI;if(!K)return {ok:false,html:'AI 연결 도구를 불러오지 못했습니다. 새로고침해 주세요.'};
   var c=K.cfg();
   /* 아직 AI를 정하지 않았으면 키 없이 되는 복사·붙여넣기로 바로 쓴다 */
-  if(!K.chosen())return {ok:true,paste:true,html:'연결된 AI: <b>복사·붙여넣기</b> (기본 · 키 없이 무료로 ChatGPT·Gemini·Claude 사이트에 붙여넣어 씁니다) · <button type="button" class="kai-link" data-kai-open>바꾸기</button>'};
+  if(!K.chosen())return {ok:true,paste:true,html:'연결된 AI: <b>복사·붙여넣기</b> (기본 · 키 없이 무료로 ChatGPT·Gemini·Claude 사이트에 붙여넣어 씁니다) <button type="button" class="kai-chip" data-kai-open>바꾸기</button>'};
   var ok=c.mode==='ai'&&!(K.AIP[c.prov]&&K.AIP[c.prov].key&&!c.keys[c.prov]);
   return {ok:ok,paste:c.prov==='paste',html:K.statusHTML()};
 }
@@ -332,7 +332,7 @@ function modal(title,body){
   addCss();var w=document.createElement('div');w.className='pol-ov';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',title);
   w.innerHTML='<div class="pol-box"><div class="hd"><h2>'+esc(title)+'</h2><button type="button" data-x aria-label="닫기">✕</button></div><div class="bd">'+body+'</div></div>';
   var close=function(){w.remove();document.removeEventListener('keydown',k);};var k=function(e){if(e.key==='Escape')close();};
-  w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]'))close();else if(e.target.closest('[data-kai-open],[data-kai-key]'))close();});
+  w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]'))close();else if(e.target.closest('[data-kai-open],[data-kai-key],[data-kai-model]'))close();});
   document.addEventListener('keydown',k);document.body.appendChild(w);w.querySelector('[data-x]').focus();
 }
 function keyHelp(){
