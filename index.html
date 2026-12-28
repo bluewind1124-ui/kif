@@ -33,7 +33,7 @@
   /* v4 붉은 양의 해: 제목 글꼴(검은고딕). 고르지 않아도 받아 두면 로그인 화면부터 바로 맞음 */
   var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';document.head.appendChild(l);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-22.1">
+<meta name="kif-build" content="2026-12-28.4">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -2122,8 +2122,9 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 <script src="scriptlib.js?v=20261228c"></script>
 <script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
-<script src="kif-helper.js?v=20261218a"></script>
+<script src="kif-helper.js?v=20261228r"></script>
 <script src="rules.js?v=20261218a"></script>
+<script src="remote.js?v=20261228a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -2150,11 +2151,11 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
     {g:null,items:[['home','홈']]},
     {g:'영업 도구',items:[['compare','상품 비교'],['ai','AI보장분석 기본형'],['ai2','AI보장분석 고급형','NEW'],['arcbox','내 자료함','NEW'],['hypo','대표 상품 가설'],['concept','이달의 컨셉'],['claimform','보험금 청구서','NEW']]},
     {g:'공지 · 시상',items:[['news','보험사 소식지'],['sched','상품 개정 일정','NEW'],['award','시상 공지']]},
-    {g:'교육 · 연계',items:[['edu','온라인 교육센터'],['policy','약관 분석','NEW'],['calc','금융계산기','NEW'],['uw','언더라이팅 인수기준','NEW'],['car','자동차 비교견적'],['sangjo','상조 서비스']]},
+    {g:'교육 · 연계',items:[['edu','온라인 교육센터'],['policy','약관 분석','NEW'],['calc','금융계산기','NEW'],['uw','언더라이팅 인수기준','NEW'],['car','자동차 비교견적'],['sangjo','상조 서비스'],['remote','원격 지원 요청','NEW']]},
     {g:'관리자',admin:true,items:[['admin','관리자 페이지'],['rules','규칙 관리','NEW'],['cadmin','자료 관리','NEW'],['scriptlib','스크립트 자료실','NEW'],['covdict','담보 사전','NEW'],['calcadmin','계산기 기준값','NEW'],['claimadmin','보험금 계산 기준값','NEW']]},
     {g:'내 정보',mobile:true,items:[['me','내 정보 · 자료 보관']]}
   ];
-  var SIC={home:'home',compare:'bars',ai:'scan',ai2:'trend',arcbox:'doc',hypo:'bulb',concept:'star',news:'news',sched:'cal',award:'cup',edu:'cap',car:'car',sangjo:'heart',policy:'terms',calc:'calcu',uw:'uwck',calcadmin:'calcu',rules:'terms',scriptlib:'doc',covdict:'doc',claimadmin:'calcu',me:'user',admin:'gear',cadmin:'doc',claimform:'doc'};
+  var SIC={home:'home',compare:'bars',ai:'scan',ai2:'trend',arcbox:'doc',hypo:'bulb',concept:'star',news:'news',sched:'cal',award:'cup',edu:'cap',car:'car',sangjo:'heart',policy:'terms',calc:'calcu',uw:'uwck',calcadmin:'calcu',rules:'terms',scriptlib:'doc',covdict:'doc',claimadmin:'calcu',me:'user',admin:'gear',cadmin:'doc',claimform:'doc',remote:'remote'};
 
   var NEWS=[
     ['2026.10.14','삼성화재','간편건강보험 3.5.5 고지 개정, 11월 1일부터 적용'],
@@ -2182,6 +2183,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 
   /* ---------- PC 첫 화면 (OK마이보험·보케어 첫 화면 구성 참고) ---------- */
   var IC={
+    remote:'<path d="M3 4h18v12H3z"/><path d="M8 20h8M12 16v4"/><path d="M9 10l2 2 4-4"/>',
     star:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
     bars:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
     trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
@@ -2335,6 +2337,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
         '<div class="hh-cards">'+P.map(function(c){return '<div class="hh-card"><b>'+c[0]+'</b><span>'+c[1]+'</span><button type="button" data-go="'+c[2]+'">바로가기</button></div>';}).join('')+'</div></section>';
       h+='<section class="hm-hd"><div><div class="hm-date">'+ds+'</div><h1>'+E(me.name)+'님, 오늘 할 일부터 보세요</h1></div><div class="hm-srch">'+srchBox(false)+'</div></section>';
       h+=hmAi();var a0=h.length;
+      if(me&&me.role==='admin')h+='<div id="rsStrip"></div>'; /* 원격 지원 요청이 기다리면 띠가 나옴(remote.js) */
       if(me&&me.role==='admin'&&claimDue().due)h+='<button class="hm-strip" data-go="claimadmin"><b>관리자 점검</b><span>보험금 계산 기준값(산재 보상기준·일용임금) 점검 시기입니다 · 마지막 확인 '+claimDue().at+'</span><em>점검하기 ›</em></button>';
       if(me&&me.role==='admin'&&calcDue().due)h+='<button class="hm-strip" data-go="calcadmin"><b>관리자 점검</b><span>금융계산기 기준값(세율·요율) 점검 시기입니다 · 마지막 확인 '+calcDue().at+'</span><em>점검하기 ›</em></button>';
       var adm=h.slice(a0);var BN=schedBanner();if(BN&&BN.title)h+='<button class="hm-strip" data-go="'+(BN.go||'news')+'"><b>이달의 상품 개정 일정</b><span>'+E(BN.title)+'</span><em>일정 보기 ›</em></button>';
@@ -2449,6 +2452,8 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
     scriptlib:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return '<div id="sclRoot">'+(window.KIFSCR?KIFSCR.adminHtml():head('관리자','스크립트 자료실','자료실 도구를 불러오지 못했습니다. 새로고침해 주세요.'))+'</div>';},
     /* 관리자: 담보 사전 (covdict.js — 담보 이름 ↔ 보장 영역·보장 치료 → AI보장분석 담보 구분) */
     /* 관리자: 규칙 관리 (rules.js v1.0 — 메뉴(분야)별 말로 된 규칙·코드 규칙·관리 화면·수정 요청) */
+    /* 원격 지원 요청 (remote.js v1.0 — 애니데스크 주소를 관리자에게 보내기, 계정 서버 v10) */
+    remote:function(){return window.KIFRS?KIFRS.fcHtml(rsCtx()):head('도움 받기','원격 지원 요청','원격 지원 도구를 불러오지 못했습니다. 새로고침해 주세요.');},
     rules:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return window.KIFRULE?KIFRULE.adminHtml():head('관리자','규칙 관리','규칙 관리 파일을 불러오지 못했습니다. 새로고침해 주세요.');},
     covdict:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return '<div id="cvdRoot">'+(window.KIFCOV?KIFCOV.adminHtml():head('관리자','담보 사전','담보 사전 도구를 불러오지 못했습니다. 새로고침해 주세요.'))+'</div>';},
     calcadmin:function(){
@@ -2574,13 +2579,13 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
       var h=head('관리자','관리자 페이지','항목을 골라 관리합니다. 「한눈에」에서 모든 관리 화면으로 바로 갈 수 있습니다.');
       h+=admTabsHtml(T);
       h+=sec('home',admBoard()+calcDueHtml()+claimDueHtml());
-      h+=sec('acct',acctHtml())+sec('stat',useHtml()+ailogHtml())+sec('up',nuHtml())+sec('cms',cmsHtml())+sec('link',sjHtml()+cqHtml());
+      h+=sec('remote',window.KIFRS?KIFRS.adminHtml(rsCtx()):'<div class="panel"><p class="note">원격 지원 도구를 불러오지 못했습니다. 새로고침해 주세요.</p></div>')+sec('acct',acctHtml())+sec('stat',useHtml()+ailogHtml())+sec('up',nuHtml())+sec('cms',cmsHtml())+sec('link',sjHtml()+cqHtml());
       return h;
     }
   };
 
   /* ---------- 관리자 페이지 항목 탭 (v11.6) ---------- */
-  var ADM_TABS=[['home','한눈에'],['acct','FC 계정'],['stat','활용도 · AI 기록'],['up','자료 올리기'],['cms','콘텐츠 · AI 설정'],['link','상조 · 자동차 안내']];
+  var ADM_TABS=[['home','한눈에'],['remote','원격 지원'],['acct','FC 계정'],['stat','활용도 · AI 기록'],['up','자료 올리기'],['cms','콘텐츠 · AI 설정'],['link','상조 · 자동차 안내']];
   function admTab(){var t=store('kif_adm_tab')||'home';return ADM_TABS.some(function(x){return x[0]===t;})?t:'home';}
   function admTabSet(t){if(ADM_TABS.some(function(x){return x[0]===t;}))store('kif_adm_tab',t);}
   function admTabsHtml(T){return '<div class="nchips adm-tabs" role="tablist">'+ADM_TABS.map(function(x){return '<button type="button" role="tab" class="tg'+(x[0]===T?' on':'')+'" aria-selected="'+(x[0]===T)+'" data-admtab="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
@@ -2597,7 +2602,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
   function admBoard(){
     var rq=window.KIFRULE&&KIFRULE.count?KIFRULE.count():0;
     var G=[
-      ['사람 · 계정',[['FC 계정 관리','계정 신청 승인·잠금·비밀번호 초기화·회사 명단','admin:acct'],['FC 활용도 · AI 사용 기록','월별 메뉴 사용, AI보장분석 사용 횟수','admin:stat']]],
+      ['사람 · 계정',[['FC 계정 관리','계정 신청 승인·잠금·비밀번호 초기화·회사 명단','admin:acct'],['FC 활용도 · AI 사용 기록','월별 메뉴 사용, AI보장분석 사용 횟수','admin:stat'],['원격 지원 요청','FC가 보낸 애니데스크 주소 · 바로 연결 · 처리 상태','admin:remote','NEW']]],
       ['자료 · 콘텐츠',[['자료 올리기','파일을 골라 메뉴별로 올리기 (같은 제목은 덮어쓰기)','admin:up'],['자료 관리','메뉴별 자료 켜기·끄기·고치기·지우기, 상품 비교 자료','cadmin'],['콘텐츠 관리','공지·소식지·시상·가설·교육자료·컨셉·배너·강의','admin:cms'],['스크립트 자료실','담보별 설명 블록과 금지 화법','scriptlib']]],
       ['규칙 · AI보장분석 기준',[['규칙 관리','메뉴별 규칙 보기·고치기, 코드 규칙 확인, 수정 요청'+(rq?' · 처리할 요청 '+rq+'건':''),'rules','NEW'],['담보 사전','담보 이름 ↔ 보장 영역·보장 치료·묶음 담보','covdict'],['보장분석 샘플 · 출력물','AI가 따라 쓰는 샘플, 참고자료, 출력물 형태','refadmin'],['AI 규칙 · 모델 · 회사 AI','AI 보장분석 규칙 글, 기본 모델, 회사 AI 주소','admin:cms']]],
       ['계산 기준값',[['금융계산기 기준값','세율·공제 한도 (1월·7월 점검)','calcadmin'],['보험금 계산 기준값','산재 보상기준·최저임금·일용근로자 임금','claimadmin']]],
@@ -4935,6 +4940,8 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
   /* 아이디: 전각 숫자·빈칸·한글 자판 입력을 바로잡고 소문자로 */
   function nid(s){var t=String(s||'');try{t=t.normalize('NFKC');}catch(e){}return ko2en(t).replace(/\s+/g,'').toLowerCase();}
   function tempPw(){var A='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8)),s='';for(var i=0;i<8;i++)s+=A[r[i]%A.length];return s;}
+  /* 원격 지원(remote.js)에 넘겨 주는 도구 */
+  function rsCtx(){return {api:api,tok:tok,toast:toast,me:function(){return me?{id:me.id||'',name:me.name||''}:{};},ver:(document.querySelector('meta[name="kif-build"]')||{}).content||''};}
   async function api(body){
     var u=authApi();if(!u)throw '계정 서버 주소가 아직 없습니다.';
     var r;try{r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}catch(e){throw '계정 서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.';}
@@ -5609,7 +5616,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
       Array.prototype.forEach.call(document.querySelectorAll('.guide'),function(b){b.addEventListener('click',function(){toast('"'+b.getAttribute('data-guide')+'" 사용가이드는 관리자가 등록하면 여기서 열립니다.');});});
     }
     if(id==='admin'&&me.role==='admin'){
-      bindCms();bindNu();bindAcct();bindUse();bindAilog();bindSj();bindCq();
+      bindCms();bindNu();bindAcct();bindUse();bindAilog();bindSj();bindCq();if(window.KIFRS)KIFRS.bindAdmin(null,rsCtx());
       admStick();setTimeout(admStick,300);
     }
     if(id==='news'){
@@ -5623,6 +5630,8 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
       ['nYm','nWk'].forEach(function(k){document.getElementById(k).onchange=nf;});document.getElementById('nQ').oninput=nf;
     }
     if(id==='me')bindMe();
+    if(id==='remote'&&window.KIFRS)KIFRS.bindFc(document.getElementById('view'),rsCtx());
+    if(id==='home'&&me.role==='admin'&&window.KIFRS&&authApi()&&!me.demo)KIFRS.homeStrip(rsCtx());
     if(id==='arcbox'){var ae=document.getElementById('arcApp');if(window.KIFARC)KIFARC.mountBox(ae,toast);else if(ae)ae.innerHTML='<div class="panel"><p class="note">이 화면에서는 자료함을 열 수 없습니다. 새로고침해 주세요.</p></div>';}
     if(id==='cadmin'&&me.role==='admin')bindCm();
     if(id==='scriptlib'&&me.role==='admin'&&window.KIFSCR)KIFSCR.bindAdmin(document.getElementById('sclRoot'));
