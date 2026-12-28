@@ -5,6 +5,10 @@
      「빠른 찾기」는 낱말로 관련 쪽만 골라 한 번에 보낸다. 어느 쪽이든 답마다 읽힌 범위·못 읽은 쪽을 표시한다.
    - 글자 없는 쪽(표·별표 그림, 스캔)은 문자 인식(KIFAI.ocrPages)으로 읽을 수 있게 하고, 읽기 전까지 화면에 계속 알린다.
    window.KIFPOL = { html(), bind(root), card() }
+   v1.4 (2026-12-28, 포털 v11.10): 못 읽는 약관·느린 읽기 개선 — 간지·빈 쪽은 자동으로 건너뜀(그림이 있는 쪽만 「못 읽음」),
+     비밀번호 PDF는 비밀번호를 물어 열기, 깨진 쪽 하나 때문에 파일 전체가 실패하지 않게, PDF 도구 주소 예비(jsdelivr),
+     「AI로 그림 읽기」(내 AI 키: 그림·표 쪽을 AI가 직접 읽음, 문자 인식보다 빠르고 표가 정확), 문자 인식은 최대 3쪽 동시,
+     내 AI 키(API)면 약관 묶음·특약 목록을 3개씩 동시에 AI에 보내 기다리는 시간을 줄임. 상품명 칸에 질문을 넣으면 안내.
    v1.1 (2026-11-09): 보고서 표가 화면 오른쪽으로 잘리던 문제 수정(PC 줄바꿈 · 폰 카드 모양)
    v1.3 (2026-12-11): 실제 시험대로 자동/직접 구분, 직접 받기도 한 번에 PDF 열기(POST는 숨은 양식)
    v1.2 (2026-12-09): 「공시실에서 약관 찾기」 — 보험구분·보험사·상품명으로 찾아 보험약관·사업방법서·상품요약서 PDF를 바로 붙임
@@ -144,9 +148,11 @@ function docsHtml(){
     var ch=d.pages.reduce(function(x,p){return x+p.t.length;},0);
     return '<li><b>📄 '+esc(d.name)+'</b><span class="note">'+d.num+'쪽'+(d.pages.length<d.num?' 중 '+d.pages.length+'쪽 읽음':'')+' · 글자 '+ch.toLocaleString()+'자</span>'+
       (d.ocr?'<span class="tag w">문자 인식</span>':d.weak.length||d.num>d.pages.length?'<span class="tag w">일부 못 읽음</span>':'<span class="tag">전체 읽기 완료</span>')+'<button type="button" class="pol-x" data-pol="rm" data-i="'+i+'" aria-label="'+esc(d.name)+' 빼기">✕</button>'+
-      (d.weak.length?'<span class="gap">⚠ 글자가 없는 쪽 '+d.weak.length+'개('+pList(d.weak)+') — 표·별표가 그림으로 들어 있으면 AI가 못 읽습니다.<button type="button" class="btn sm" data-pol="ocr" data-i="'+i+'">문자 인식으로 읽기</button></span>':'')+
+      (d.weak.length?'<span class="gap">⚠ 글자가 없는 쪽 '+d.weak.length+'개('+pList(d.weak)+') — 표·별표가 그림으로 들어 있어 이대로는 AI가 못 읽습니다.'+(canVision()?'<button type="button" class="btn sm gold" data-pol="aiocr" data-i="'+i+'">AI로 그림 읽기 (빠름·표 정확)</button>':'')+'<button type="button" class="btn sm" data-pol="ocr" data-i="'+i+'">문자 인식으로 읽기'+(canVision()?' (무료·느림)':'')+'</button></span>':'')+
+      (d.divs&&d.divs.length?'<span class="gap" style="color:var(--muted)">간지·빈 쪽 '+d.divs.length+'개('+pList(d.divs)+')는 내용이 없어 건너뛰었습니다.</span>':'')+
+      (d.bad&&d.bad.length?'<span class="gap">⚠ 파일이 깨져 열리지 않은 쪽 '+d.bad.length+'개('+pList(d.bad)+') — 공시실에서 다시 받아 올리면 대부분 해결됩니다.</span>':'')+
       (d.num>d.pages.length?'<span class="gap">⚠ 너무 길어 p.'+(d.pages.length+1)+'~'+d.num+'는 읽지 않았습니다. 필요한 특약 부분만 따로 PDF로 나눠 올려 주세요.</span>':'')+
-      (d.ocrd.length&&!d.ocr?'<span class="gap" style="color:var(--muted)">문자 인식으로 읽은 쪽 '+d.ocrd.length+'개 ('+pList(d.ocrd.slice().sort(function(x,y){return x-y;}))+') · 글자가 틀릴 수 있음</span>':'')+'</li>';}).join('')+'</ul>';
+      (d.ocrd.length&&!d.ocr?'<span class="gap" style="color:var(--muted)">그림에서 읽은 쪽(AI·문자 인식) '+d.ocrd.length+'개 ('+pList(d.ocrd.slice().sort(function(x,y){return x-y;}))+') · 글자가 틀릴 수 있음</span>':'')+'</li>';}).join('')+'</ul>';
 }
 function linksHtml(){
   var L=S.tab==='life'?LINKS.life:LINKS.nonlife;
@@ -347,34 +353,61 @@ function guide(){
     '<h4>긴 약관 — 읽는 방법</h4><p style="margin:0"><b>키워드·특약 목차로 찾기</b>(긴 약관 기본): 키워드가 나오는 특약을 포털이 약관 전체에서 모으고, AI가 특약 목록 전체를 보고 이름이 다른 관련 특약을 더 고른 뒤, 고른 특약 원문 전체로 답합니다. 붙여넣기는 보통 2~4번.<br><b>빠짐없이 전체 읽기</b>: 본문 전체를 묶음으로 나눠 AI가 모두 읽습니다. 가장 꼼꼼하지만 붙여넣기 횟수가 많아, 1,000쪽이 넘으면 Gemini 키 등록(자동)을 권합니다.</p>'+
     '<h4>AI 답 가져오기</h4><p style="margin:0">AI 창에서 답 아래의 <b>복사</b> 아이콘을 누르고 포털로 돌아오면 자동으로 들어갑니다. 안 들어오면 창의 <b>「복사한 답 가져오기」</b>를 누르고, 그래도 안 되면 아래 칸에 직접 붙여넣고 「반영」을 누르세요.</p>'+
     '<h4>읽힌 범위 확인</h4><p style="margin:0">답 아래 초록 칸은 빠짐없이 읽힌 것, 노란 칸은 <b>못 읽은 쪽이나 보내지 않은 특약</b>이 있다는 뜻입니다. 노란 칸이면 안내대로 다시 찾거나 원문을 확인하세요.</p>'+
-    '<h4>글자 없는 쪽 · 스캔본</h4><p style="margin:0">표·별표가 그림으로 들어간 쪽은 글자가 없어 AI가 못 읽습니다. 올린 파일 아래 「문자 인식으로 읽기」를 누르면 이 브라우저에서 읽어 줍니다. 전체가 스캔본이면 올릴 때 전 쪽을 문자 인식합니다(쪽당 3~6초). 문자 인식 글자는 틀릴 수 있으니 숫자는 원문으로 확인하세요.</p>'+
+    '<h4>글자 없는 쪽 · 스캔본</h4><p style="margin:0">표·별표가 그림으로 들어간 쪽은 글자가 없어 그대로는 AI가 못 읽습니다. 간지(장 표지)·빈 쪽은 포털이 알아서 건너뜁니다. 올린 파일 아래 <b>「AI로 그림 읽기」</b>(내 AI 키가 있을 때 · 빠르고 표가 정확)나 「문자 인식으로 읽기」(무료 · 쪽당 2~5초, 여러 쪽 동시)를 누르세요. 비밀번호가 걸린 PDF는 올릴 때 비밀번호를 묻습니다. 숫자는 원문으로 한 번 더 확인하세요.</p>'+
     '<div class="pol-tip">고객 개인정보(이름·주민번호)가 담긴 증권이 아니라 <b>약관</b>만 올리세요. 답은 상담 참고용이며 지급 여부의 최종 판단은 보험사가 합니다.</div>');
 }
 
 /* ---------- PDF 읽기 ---------- */
 var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',CMAPS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
-function loadPdf(){if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return Promise.resolve();}
-  return new Promise(function(res,rej){var s=document.createElement('script');s.src=PDFJS;s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res();};s.onerror=function(){rej(new Error('PDF 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).'));};document.head.appendChild(s);});}
+/* PDF 읽기 도구: cdnjs가 막히면 jsdelivr에서 같은 판을 받는다 (v1.4) */
+var PDFJS2='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',PDFW={};PDFW[PDFJS]='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';PDFW[PDFJS2]='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+function loadPdf(){if(window.pdfjsLib){if(!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW[PDFJS];return Promise.resolve();}
+  var one=function(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW[src];res();};s.onerror=function(){s.remove();rej();};document.head.appendChild(s);});};
+  return one(PDFJS).catch(function(){return one(PDFJS2);}).catch(function(){throw new Error('PDF 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인).');});}
 var MAXP=1500;
 function plain(t){return String(t||'').replace(/\s/g,'').length;}
+async function openPdf(buf,nm){
+  var pw='',tries=0;
+  for(;;){try{return await pdfjsLib.getDocument({data:buf.slice(0),cMapUrl:CMAPS,cMapPacked:true,password:pw}).promise;}
+    catch(e){var isPw=/password/i.test(e&&e.name||'');
+      /* 비밀번호가 걸린 PDF: 비밀번호를 물어 다시 연다 (v1.4) */
+      if(isPw&&tries<3){pw=window.prompt((tries?'비밀번호가 맞지 않습니다. ':'')+'「'+nm+'」은 비밀번호가 걸린 PDF입니다.\n비밀번호를 넣어 주세요. (취소하면 올리지 않습니다)','');tries++;if(pw)continue;}
+      throw new Error(nm+' 파일을 열지 못했습니다'+(isPw?' (비밀번호가 걸린 파일)':' — 내려받다 끊긴 파일일 수 있습니다. 다시 받아 올려 주세요')+'.');}}
+}
+/* 그림(사진·스캔)이 들어 있는 쪽인지 — 글자 없는 쪽 중 그림도 없는 쪽은 간지(장 표지)·빈 쪽이라 읽을 것이 없다 (v1.4) */
+async function hasPicture(doc,i){
+  try{var O=pdfjsLib.OPS,ol=await (await doc.getPage(i)).getOperatorList(),im=0,pa=0,IMG=[O.paintImageXObject,O.paintInlineImageXObject,O.paintImageMaskXObject,O.paintImageXObjectRepeat,O.paintJpegXObject,O.paintInlineImageXObjectGroup,O.paintImageMaskXObjectGroup,O.paintImageMaskXObjectRepeat];
+    ol.fnArray.forEach(function(f){if(IMG.indexOf(f)>=0)im++;else if(f===O.constructPath)pa++;});
+    return im>0||pa>150;}   /* 선이 아주 많으면 글자를 그림으로 그린 표일 수 있어 읽을 대상으로 둔다 */
+  catch(e){return true;}
+}
 async function readPdf(f,prog){
-  await loadPdf();var buf=await f.arrayBuffer(),doc;
-  try{doc=await pdfjsLib.getDocument({data:buf.slice(0),cMapUrl:CMAPS,cMapPacked:true}).promise;}catch(e){throw new Error(f.name+' 파일을 열지 못했습니다'+(/password/i.test(e&&e.name||'')?' (비밀번호가 걸린 파일)':'')+'.');}
-  var n=Math.min(doc.numPages,MAXP),pages=[],chars=0;
+  await loadPdf();var buf=await f.arrayBuffer(),doc=await openPdf(buf,f.name);
+  var n=Math.min(doc.numPages,MAXP),pages=[],chars=0,bad=[];
   for(var i=1;i<=n;i++){
-    if(i%10===1)prog('「'+f.name+'」 읽는 중… '+i+'/'+n+'쪽');
-    var pg=await doc.getPage(i),tc=await pg.getTextContent(),line='',last=null,t='';
-    tc.items.forEach(function(it){var y=it.transform?Math.round(it.transform[5]):0;if(last!==null&&Math.abs(y-last)>3){t+=line.trim()+'\n';line='';}line+=it.str+(it.hasEOL?'':' ');last=y;});
-    t=(t+line).replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();chars+=plain(t);pages.push({p:i,t:t});
+    if(i%25===1)prog('「'+f.name+'」 읽는 중… '+i+'/'+n+'쪽');
+    var t='';
+    /* 한 쪽이 깨져 있어도 파일 전체를 버리지 않고 그 쪽만 「못 읽음」으로 둔다 (v1.4) */
+    try{var pg=await doc.getPage(i),tc=await pg.getTextContent(),line='',last=null;
+      tc.items.forEach(function(it){var y=it.transform?Math.round(it.transform[5]):0;if(last!==null&&Math.abs(y-last)>3){t+=line.trim()+'\n';line='';}line+=it.str+(it.hasEOL?'':' ');last=y;});
+      t=(t+line).replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();}
+    catch(e){bad.push(i);t='';}
+    chars+=plain(t);pages.push({p:i,t:t});
   }
-  var d={name:f.name,num:doc.numPages,pages:pages,ocr:false,buf:buf,ocrd:[],blank:[]};
+  var d={name:f.name,num:doc.numPages,pages:pages,ocr:false,buf:buf,ocrd:[],blank:[],divs:[]};
   if(chars<Math.min(400,40*n)){
     if(!window.KIFAI||!KIFAI.ocrPages)throw new Error(f.name+' — 글자가 없는 스캔본입니다. 공시실의 원본 PDF를 올려 주세요.');
     if(!confirmScan(f.name,n))throw new Error(f.name+' — 스캔본이라 읽지 않았습니다. 공시실의 원본 PDF를 올려 주세요.');
     var all=pages.map(function(x){return x.p;}),r=await KIFAI.ocrPages(buf,all,prog);
     d.ocr=true;d.ocrd=all.slice();pages.forEach(function(x){x.t=String(r[x.p]||'').trim();});
+  }else{
+    /* 글자 없는 쪽 중 그림이 없는 쪽(간지·빈 쪽)은 미리 골라내 「못 읽음」에서 뺀다 → 쓸데없는 문자 인식 안 함 */
+    var cand=pages.filter(function(x){return plain(x.t)<20&&bad.indexOf(x.p)<0;});
+    if(cand.length)prog('「'+f.name+'」 글자 없는 '+cand.length+'쪽이 간지·빈 쪽인지 확인 중…');
+    for(var k=0;k<cand.length;k++){if(!(await hasPicture(doc,cand[k].p))){d.blank.push(cand[k].p);d.divs.push(cand[k].p);}}
   }
-  d.blank=[];d.weak=weakOf(d);
+  try{doc.destroy();}catch(e){}
+  d.weak=weakOf(d);d.bad=bad;
   return d;
 }
 /* 글자가 거의 없는 쪽 = 표·별표가 그림으로 들어 있거나 빈 쪽. 그대로 두면 AI가 못 읽으니 화면에 항상 알린다 */
@@ -388,6 +421,32 @@ async function ocrWeak(root,i){
     d.weak=weakOf(d);d.secs=null;refreshDocs(root);
     setMsg(root,'✓ 「'+d.name+'」 글자 없던 '+list.length+'쪽 중 '+got+'쪽을 문자 인식으로 읽었습니다.'+(list.length-got?' 나머지 '+(list.length-got)+'쪽은 빈 쪽으로 보입니다.':'')+' (문자 인식 글자는 틀릴 수 있습니다)');}
   catch(e){setMsg(root,'문자 인식을 하지 못했습니다: '+((window.KIFAI&&KIFAI.err(e))||e));}
+  S.busy=false;
+}
+/* AI로 그림 읽기 (v1.4): 내 AI 키(API)가 있으면 글자 없는 쪽을 그림으로 AI에 보내 글자·표를 옮겨 적게 한다.
+   문자 인식(쪽당 3~6초, 표가 잘 깨짐)보다 빠르고 표가 정확. 3쪽씩 묶어 2묶음씩 동시에 보낸다 */
+function canVision(){var K=window.KIFAI;if(!K)return false;var a=aiState();if(!a.ok||a.paste)return false;var p=K.cfg().prov;return p==='claude'||p==='openai'||p==='gemini'||p==='company'||p==='claudeapp';}
+function pageJpeg(doc,i){return doc.getPage(i).then(function(pg){var v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,1600/v0.width)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+  var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);return pg.render({canvasContext:g,viewport:vp}).promise.then(function(){return new Promise(function(r){cv.toBlob(function(b){cv.width=cv.height=0;r(b);},'image/jpeg',0.85);});});});}
+function par(){var p=window.KIFAI?KIFAI.cfg().prov:'';return p==='gemini'?2:3;}   /* 동시에 보낼 AI 질문 수 (Gemini 무료 키는 1분 한도가 작아 2개) */
+async function pool(items,n,fn){var k=0,out=new Array(items.length);await Promise.all(Array.from({length:Math.min(n,items.length)},async function(){while(k<items.length){var j=k++;out[j]=await fn(items[j],j);}}));return out;}
+async function aiOcrWeak(root,i){
+  var d=S.docs[i];if(!d||!d.weak.length||S.busy)return;if(!canVision()){setMsg(root,'AI로 그림 읽기는 내 AI 키(Claude·ChatGPT·Gemini)를 등록해야 쓸 수 있습니다. 「문자 인식으로 읽기」를 눌러 주세요.');return;}
+  S.busy=true;var list=d.weak.slice(),G=[],got=0,fail=[],done=0;for(var k=0;k<list.length;k+=3)G.push(list.slice(k,k+3));
+  try{await loadPdf();var doc=await openPdf(d.buf,d.name);
+    setMsg(root,'「'+d.name+'」 그림 쪽 '+list.length+'개를 AI가 읽는 중… (0/'+G.length+'묶음)');
+    await pool(G,2,async function(g){
+      try{var imgs=[];for(var q=0;q<g.length;q++)imgs.push(await pageJpeg(doc,g[q]));
+        var r=await KIFAI.ask('다음 그림 '+g.length+'장은 보험 약관 PDF의 '+g.map(function(x){return 'p.'+x;}).join(', ')+' 쪽이다(그림 순서대로). 각 쪽의 글자를 빠짐없이 원문 그대로 옮겨 적어라. 요약·설명·추측 금지. 표는 한 줄에 한 행씩 칸을 「 | 」로 나눠 적고, 숫자·%·금액은 그림 그대로. 글자가 없는 쪽은 text를 빈 글자로. JSON 하나로만 답: {"pages":[{"p":쪽번호,"text":"그 쪽 글자"}]}',
+          {text:'',images:imgs,scanned:[],check:function(r){return Array.isArray(r.pages);},want:'{"pages":[{"p":…,"text":…}]}'});
+        (r.pages||[]).forEach(function(x,n){var p=+x.p||g[n],t=String(x.text||'').trim(),pg=d.pages.filter(function(y){return y.p===p;})[0];
+          if(!pg||g.indexOf(p)<0)return;if(plain(t)>=20){pg.t=t;got++;if(d.ocrd.indexOf(p)<0)d.ocrd.push(p);}else if(d.blank.indexOf(p)<0)d.blank.push(p);});}
+      catch(e){fail=fail.concat(g);}
+      done++;setMsg(root,'「'+d.name+'」 그림 쪽을 AI가 읽는 중… ('+done+'/'+G.length+'묶음)');});
+    try{doc.destroy();}catch(e){}
+    d.weak=weakOf(d);d.secs=null;refreshDocs(root);
+    setMsg(root,'✓ 「'+d.name+'」 그림 쪽 '+list.length+'개 중 '+got+'쪽을 AI가 읽었습니다.'+(fail.length?' 읽지 못한 '+fail.length+'쪽('+pList(fail)+')은 다시 누르거나 「문자 인식으로 읽기」를 눌러 주세요.':'')+' (숫자는 원문으로 한 번 더 확인하세요)');}
+  catch(e){setMsg(root,'AI로 그림을 읽지 못했습니다: '+((window.KIFAI&&KIFAI.err(e))||e));}
   S.busy=false;
 }
 
@@ -543,10 +602,8 @@ async function fullRead(q,root,item,step,o){
   var key=(o.key||'full')+'|'+q+'|'+n+'|'+src.length,R=S.resume;if(R&&R.key===key){k0=R.k;hits=R.hits;seen=R.seen;}
   S.resume=null;
   if(fits){n=0;src.forEach(function(x){hits.push({d:x.d,p:x.p,where:'',why:'',quote:''});});}
-  for(var k=k0;k<n;k++){
-    step('약관 묶음 '+(k+1)+'/'+n+' 읽는 중',off+k+1,tot);
-    var r;try{r=await askOnce(mapPrompt(q,k+1,n),{text:fmt(C[k]),images:[],scanned:[],parse:mapParse,check:function(r){return Array.isArray(r.pages)||Array.isArray(r.sections);},want:'쪽 목록 {"pages":[…]}',step:lab+' '+(off+k+1)+'/'+tot+' — 약관 묶음 '+(k+1)+'/'+n+' — 새 AI 창에 붙여넣기'});}
-    catch(e){if(e&&e.code==='paste_cancel'&&k>0)S.resume={key:key,k:k,hits:hits,seen:seen,o:o};throw e;}
+  var mapAsk=function(k){return askOnce(mapPrompt(q,k+1,n),{text:fmt(C[k]),images:[],scanned:[],parse:mapParse,check:function(r){return Array.isArray(r.pages)||Array.isArray(r.sections);},want:'쪽 목록 {"pages":[…]}',step:lab+' '+(off+k+1)+'/'+tot+' — 약관 묶음 '+(k+1)+'/'+n+' — 새 AI 창에 붙여넣기'});};
+  var take=function(k,r){
     /* AI가 쪽 목록 대신 특약 번호({"sections":…})로 답한 경우: 그 특약에 속한 이 묶음의 쪽을 관련 쪽으로 본다 */
     if(r&&!Array.isArray(r.pages)&&Array.isArray(r.sections)){var SS=allSecs(),ids={};r.sections.forEach(function(x){ids[String(x).trim().toUpperCase()]=1;});
       var hitS=SS.filter(function(x){return ids[x.id];}),pg=[];C[k].forEach(function(x){if(hitS.some(function(y){return y.d===x.d&&x.p>=y.a&&x.p<=y.b;}))pg.push({d:x.d+1,p:x.p,where:'',why:'',quote:''});});
@@ -555,6 +612,16 @@ async function fullRead(q,root,item,step,o){
     var inC={};C[k].forEach(function(x){inC[x.d+':'+x.p]=1;});
     r.pages.forEach(function(h){var d=(+h.d||1)-1,p=+h.p,kk=d+':'+p;if(!inC[kk]){/* 문서번호를 틀리게 적은 경우: 쪽번호로 맞춘다 */var m=C[k].filter(function(x){return x.p===p;});if(m.length===1){d=m[0].d;kk=d+':'+p;}else return;}
       if(!seen[kk]){seen[kk]=1;hits.push({d:d,p:p,where:String(h.where||'').split('\n')[0].slice(0,40),why:String(h.why||''),quote:String(h.quote||'')});}});
+  };
+  if(!a.paste&&n-k0>1){
+    /* 빠르게(v1.4): 내 AI 키(API)면 묶음을 3개씩 동시에 보내고, 답은 묶음 순서대로 모은다 */
+    var dn=0,R=await pool(Array.from({length:n-k0},function(_,j){return k0+j;}),par(),async function(k){var r=await mapAsk(k);dn++;step('약관 묶음 '+dn+'/'+(n-k0)+' 읽음 ('+par()+'개씩 동시에)',off+k0+dn,tot);return r;});
+    R.forEach(function(r,j){take(k0+j,r);});
+  }else for(var k=k0;k<n;k++){
+    step('약관 묶음 '+(k+1)+'/'+n+' 읽는 중',off+k+1,tot);
+    var r;try{r=await mapAsk(k);}
+    catch(e){if(e&&e.code==='paste_cancel'&&k>0)S.resume={key:key,k:k,hits:hits,seen:seen,o:o};throw e;}
+    take(k,r);
   }
   /* 고른 쪽 + 다음 쪽(조항이 넘어가는 경우)의 원문을 싣는다. 다 못 실으면 찾은 문구로 대신하고 그 사실을 표시 */
   var idx={};all.forEach(function(x,i){idx[x.d+':'+x.p]=i;});
@@ -580,11 +647,14 @@ async function tocRead(q,root,item,step){
   var key='toc|'+q+'|'+secs.length+'|'+kwText(G),chosen=[],seen={};
   if(S.tocSel&&S.tocSel.key===key)chosen=S.tocSel.chosen;
   else{
-    for(var k=0;k<parts.length;k++){
-      step('특약 목록 '+(parts.length>1?(k+1)+'/'+parts.length+' ':'')+'보고 고르는 중',k+1,parts.length+1);
-      var r=await askOnce(tocPrompt(q,k+1,parts.length,G),{text:parts[k].join('\n'),images:[],scanned:[],parse:tocParse,check:function(r){return Array.isArray(r.sections);},want:'특약 번호 목록 {"sections":[…]}',step:'키워드·특약 목차로 찾기 '+(k+1)+'/'+(parts.length+1)+'~ — 먼저 특약 목록에서 관련 항목 고르기'});
+    var tocAsk=function(k){return askOnce(tocPrompt(q,k+1,parts.length,G),{text:parts[k].join('\n'),images:[],scanned:[],parse:tocParse,check:function(r){return Array.isArray(r.sections);},want:'특약 번호 목록 {"sections":[…]}',step:'키워드·특약 목차로 찾기 '+(k+1)+'/'+(parts.length+1)+'~ — 먼저 특약 목록에서 관련 항목 고르기'});};
+    var tocTake=function(r){
       if(!r||!Array.isArray(r.sections))throw {code:'map_bad',message:'특약 목록 고르기의 AI 답 형식이 맞지 않습니다. 다시 눌러 주세요.'};
-      r.sections.forEach(function(id){id=String(id).trim().toUpperCase();var x=secs.filter(function(y){return y.id===id;})[0];if(x&&!seen[id]){seen[id]=1;chosen.push(x);}});
+      r.sections.forEach(function(id){id=String(id).trim().toUpperCase();var x=secs.filter(function(y){return y.id===id;})[0];if(x&&!seen[id]){seen[id]=1;chosen.push(x);}});};
+    if(!a.paste&&parts.length>1){step('특약 목록 '+parts.length+'부분을 동시에 보고 고르는 중',1,parts.length+1);(await pool(parts.map(function(_,k){return k;}),par(),tocAsk)).forEach(tocTake);}
+    else for(var k=0;k<parts.length;k++){
+      step('특약 목록 '+(parts.length>1?(k+1)+'/'+parts.length+' ':'')+'보고 고르는 중',k+1,parts.length+1);
+      tocTake(await tocAsk(k));
     }
     S.tocSel={key:key,chosen:chosen};
   }
@@ -645,7 +715,7 @@ async function addFiles(root,files){
   for(var i=0;i<files.length;i++){
     if(S.docs.some(function(d){return d.name===files[i].name;})){setMsg(root,'「'+files[i].name+'」은 이미 올렸습니다.');continue;}
     try{var d=await readPdf(files[i],function(t){setMsg(root,t);});S.docs.push(d);refreshDocs(root);
-      setMsg(root,'✓ 「'+d.name+'」 '+d.pages.length+'쪽을 읽었습니다.'+(d.num>MAXP?' (앞 '+MAXP+'쪽까지)':'')+(d.ocr?' (문자 인식 — 글자가 틀릴 수 있습니다)':'')+(d.weak.length?' 글자가 없는 쪽 '+d.weak.length+'개는 아래 「문자 인식으로 읽기」를 눌러 주세요.':''));}
+      setMsg(root,'✓ 「'+d.name+'」 '+d.pages.length+'쪽을 읽었습니다.'+(d.num>MAXP?' (앞 '+MAXP+'쪽까지)':'')+(d.ocr?' (문자 인식 — 글자가 틀릴 수 있습니다)':'')+(d.divs&&d.divs.length?' 간지·빈 쪽 '+d.divs.length+'개는 건너뜀.':'')+(d.weak.length?' 그림으로 된 쪽 '+d.weak.length+'개는 아래 「'+(canVision()?'AI로 그림 읽기':'문자 인식으로 읽기')+'」를 눌러 주세요.':''));}
     catch(e){setMsg(root,(e&&e.message)||String(e));}
   }
 }
@@ -716,6 +786,11 @@ function ykRows(root){var r=root.querySelector('#ykRows');if(r)r.innerHTML=ykRow
 async function ykSearch(root){
   var q=(root.querySelector('#ykQ')||{}).value||'';YK.q=q.trim();
   if(ykNorm(YK.q).length<2){ykMsg(root,'상품명을 2자 이상 넣어 주세요.');return;}
+  /* 상품명 칸에 질문을 넣은 경우(v1.4): 질문은 3번 질문 칸으로 옮기고, 상품명 넣는 법을 알려 준다 */
+  if(YK.q.length>=8&&/(해\s*줘|해\s*주세요|알려|확인|어떻게|\?|인가요|나요|되나|되는지|조건|지급|보험금)/.test(YK.q)){
+    var pq=root.querySelector('#polQ');if(pq&&!pq.value.trim()){pq.value=YK.q;pq.dispatchEvent(new Event('input'));}
+    var qi=root.querySelector('#ykQ');if(qi)qi.value='';YK.q='';
+    ykMsg(root,'💡 이 칸은 <b>상품 이름</b>을 넣는 곳입니다. 적으신 질문'+(pq&&pq.value?'은 아래 <b>3번 질문 칸</b>으로 옮겨 두었습니다':'은 아래 3번 질문 칸에 적어 주세요')+'.<br>상품명은 짧게 앞부분만 넣으세요 — 예: <b>프로미라이프</b>, <b>건강보험</b>, <b>암보험</b>, <b>운전자</b>. 고객 증권의 상품명 앞 두세 낱말이 가장 잘 찾아집니다.');return;}
   var co=ykCo(YK.co);if(!co){ykMsg(root,'보험사를 골라 주세요.');return;}
   if(co.ok===false){ykMsg(root,'이 회사는 공시실을 직접 열어 주세요: <a target="_blank" rel="noopener" href="'+esc(co.src||'#')+'">'+esc(co.co)+' 공시실 ↗</a>');return;}
   ykMsg(root,'「'+esc(co.co)+'」 약관 목록에서 찾는 중…');
@@ -818,6 +893,7 @@ function bind(root){
     else if(k==='ex'){var q=root.querySelector('#polQ');q.value=EX[i][1];S.kw='';q.focus();var kb=root.querySelector('#polKw');if(kb)kb.innerHTML=kwHtml();}
     else if(k==='ask')ask(root);
     else if(k==='ocr')ocrWeak(root,i);
+    else if(k==='aiocr')aiOcrWeak(root,i);
     else if(k==='print'){if(!printReport(S.qa[i]))setMsg(root,'팝업이 막혀 인쇄 창을 열지 못했습니다. 브라우저 주소창 오른쪽의 팝업 허용을 눌러 주세요.');}
     else if(k==='sum'){var qs=S.qa[i],nr=qs&&normAns(qs.r||{});if(nr&&nr.fromPages)ask(root,{q:qs.q,pages:nr.fromPages});}
     else if(k==='tidy'){var ta=root.querySelector('#polPasteIn'),tv=ta&&ta.value.trim();if(!tv)return;var pr=ansParse(tv,true)||{answer:tv,raw:tv};var qv=(root.querySelector('#polQ')||{}).value;S.qa.unshift({q:(qv&&qv.trim())||'(붙여넣은 AI 답)',at:now(),docs:docNames(),part:'붙여넣은 답 정리',r:pr});root.querySelector('#polAns').innerHTML=ansHtml();}
