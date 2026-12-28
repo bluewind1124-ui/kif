@@ -71,8 +71,8 @@ function statusHTML(){
   var rp=raw().prov;
   if(rp==='claudeapp'&&p!=='claudeapp')return '등록한 AI는 <b>Claude (Claude 화면)</b>인데, 이 방식은 <b>Claude 안에서 포털을 열었을 때만</b> 됩니다. 지금은 일반 브라우저로 열어서 <b>'+esc(AIP[p].name)+'</b>로 대신합니다. 여기서도 바로 읽히려면 <button type="button" class="kai-link" data-kai-open>내 AI 등록</button>에서 <b>Claude API 키</b>를 넣거나, Claude 안의 포털에서 작업하세요.';
   if(rp==='company'&&p!=='company')return '등록한 AI는 <b>회사 AI</b>인데 지금 회사 AI가 꺼져 있어 <b>'+esc(AIP[p].name)+'</b>로 대신합니다. <button type="button" class="kai-link" data-kai-open>내 AI 등록</button>에서 다른 AI를 고를 수 있습니다.';
-  if(p==='company'&&adminDefault())return '연결된 AI: <b>회사 AI</b> (관리자 기본 연결 · 등록 필요 없음) · <button type="button" class="kai-link" data-kai-open>바꾸기</button>';
-  return '연결된 AI: <b>'+esc(AIP[p].name)+'</b>'+(AIP[p].key?' ('+esc(model(c,p))+')':'')+(p==='paste'?' (AI 사이트에 직접 붙여넣는 방식 · 키를 넣으면 바로 읽습니다)':'')+' · <button type="button" class="kai-link" data-kai-open>바꾸기</button>';
+  if(p==='company'&&adminDefault())return '연결된 AI: <b>회사 AI</b> (관리자 기본 연결 · 등록 필요 없음) <button type="button" class="kai-chip" data-kai-open>바꾸기</button>';
+  return '연결된 AI: <b>'+esc(AIP[p].name)+'</b>'+(AIP[p].key?' ('+esc(model(c,p))+')':'')+(p==='paste'?' (AI 사이트에 직접 붙여넣는 방식 · 키를 넣으면 바로 읽습니다)':'')+' <button type="button" class="kai-chip" data-kai-open>바꾸기</button>'+(AIP[p].key&&c.keys[p]?'<button type="button" class="kai-chip" data-kai-model="'+p+'" title="Opus·Sonnet 등 모델만 바꾸기 (키는 그대로)">⚙ 모델 고르기</button>':'');
 }
 
 /* ---------- 스타일 (어느 화면에 붙어도 같은 모양) ---------- */
@@ -89,6 +89,11 @@ var css='.kai-ov{position:fixed;inset:0;background:rgba(10,18,26,.55);z-index:99
 '.kai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}'+
 '.kai-btn{appearance:none;border:1px solid #c9d1db;background:#fff;color:#0f2240;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}'+
 '.kai-btn.p{background:#0f2240;border-color:#0f2240;color:#fff}.kai-btn.g{border-color:transparent;background:transparent}.kai-btn.d{color:#b3261e}.kai-btn[disabled]{opacity:.5;cursor:default}'+
+'.kai-chip{appearance:none;display:inline-flex;align-items:center;gap:4px;margin:2px 0 2px 6px;padding:3px 10px;border:1px solid #cb9c3a;border-radius:999px;background:#fff8e6;color:#7a4f0e;font:inherit;font-size:12.5px;font-weight:700;line-height:1.5;cursor:pointer;vertical-align:middle;box-shadow:0 1px 0 rgba(0,0,0,.06)}.kai-chip:hover{background:#cb9c3a;color:#1b1206}.kai-chip:focus-visible{outline:2px solid #0f2240;outline-offset:2px}'+
+'.kai-f input[hidden]{display:none}.kai-adv select{display:block;width:100%;box-sizing:border-box;margin:4px 0;border:1px solid #c9d1db;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:#1b2430;cursor:pointer}'+
+'.kai-adv{margin:8px 0}.kai-adv>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer;margin:0}.kai-adv>summary::-webkit-details-marker{display:none}'+
+'.kai-adv .kai-mbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #cb9c3a;border-radius:8px;background:#fff8e6;color:#7a4f0e;font-size:13px;font-weight:700;box-shadow:0 1px 0 rgba(0,0,0,.06)}.kai-adv .kai-mbtn::after{content:"▾";font-size:11px}.kai-adv[open] .kai-mbtn::after{content:"▴"}'+
+'.kai-adv>summary:hover .kai-mbtn{background:#cb9c3a;color:#1b1206}.kai-adv>summary:focus-visible{outline:none}.kai-adv>summary:focus-visible .kai-mbtn{outline:2px solid #0f2240;outline-offset:2px}.kai-adv .kai-mhint{font-size:12px;color:#5b6573}.kai-adv[open]>.kai-f{margin-top:8px}'+
 '.kai-link{appearance:none;border:0;background:none;padding:0;font:inherit;color:#b07d1c;font-weight:700;text-decoration:underline;cursor:pointer}'+
 '.kai-steps{padding-left:20px;margin:6px 0 0}.kai-steps li{margin-bottom:14px}'+
 '.kai-wrap{width:100%;max-width:880px;display:flex;flex-direction:column;gap:12px}.kai-wrap .kai-box{max-width:none}'+
@@ -180,7 +185,7 @@ function render(){
     h='<h2>3. 키 붙여넣고 확인</h2><p class="kai-note">복사한 키를 아래 칸에 붙여넣으세요(Ctrl+V, 휴대폰은 길게 눌러 붙여넣기). <b>확인</b>을 누르면 연결이 되는지 시험한 뒤 저장합니다.</p>'+
       '<label class="kai-f">'+esc(AIP[p].name)+' API 키<div class="kai-krow"><input type="password" id="kaiKey" autocomplete="off" spellcheck="false" value="'+esc(k)+'" placeholder="'+G3.preTxt+'… 로 시작하는 키"><button type="button" class="kai-btn" data-kai="clip">붙여넣기</button><button type="button" class="kai-btn g" data-kai="eye" aria-label="키 보기">👁</button></div></label>'+
       '<p class="kai-note" id="kaiFmt"></p>'+
-      '<details class="kai-adv"><summary class="kai-note">모델 고르기 (기본값 = 보장분석 추천 모델, 보통은 그대로 두세요)</summary><label class="kai-f">모델 '+mdlSelect(p,c.models[p],'kaiModel')+'<input type="text" id="kaiModel" value="'+esc(oldModel(c.models[p])?'':(c.models[p]||''))+'" placeholder="모델 이름 직접 입력 (예: '+esc(AIP[p].model)+')"'+((function(L,v){return !v||oldModel(v)||L.some(function(o){return o[0]===v;});})(MODEL_OPTS[p]||[],String(c.models[p]||'').trim())?' hidden':'')+'></label></details>'+
+      '<details class="kai-adv" id="kaiAdv"><summary><span class="kai-mbtn">⚙ 모델 고르기</span><span class="kai-mhint">기본값 = 보장분석 추천 모델 · 보통은 그대로 두세요</span></summary><label class="kai-f">모델 '+mdlSelect(p,c.models[p],'kaiModel')+'<input type="text" id="kaiModel" value="'+esc(oldModel(c.models[p])?'':(c.models[p]||''))+'" placeholder="모델 이름 직접 입력 (예: '+esc(AIP[p].model)+')"'+((function(L,v){return !v||oldModel(v)||L.some(function(o){return o[0]===v;});})(MODEL_OPTS[p]||[],String(c.models[p]||'').trim())?' hidden':'')+'></label></details>'+
       '<p class="kai-note">키는 이 기기 브라우저에만 저장되고, AI를 부를 때 '+G3.site.replace(/ .*/,'')+' 쪽으로만 보내집니다.</p>'+
       '<div class="kai-row"><button type="button" class="kai-btn" data-kai="prev">이전</button><button type="button" class="kai-btn p" data-kai="check">확인</button><span class="kai-note" id="kaiMsg" role="status"></span></div>'+
       (c.keys[p]?'<div class="kai-row"><button type="button" class="kai-btn g d" data-kai="del">이 기기에서 키 지우기</button></div>':'');
@@ -233,12 +238,13 @@ function onClick(e){
 }
 function note(t){addCss();var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2240;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:10000;box-shadow:0 8px 20px rgba(0,0,0,.25)';document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}
 /* 키 등록으로 바로: data-kai-key="claude|openai|gemini" → 그 AI의 키 발급 안내(2단계)부터 연다 */
+function openModel(p){openKey(p);var d=document.getElementById('kaiAdv');if(d){d.open=true;var se=d.querySelector('select');if(se)se.focus();}}
 function openKey(p){open();if(p&&AIP[p]&&AIP[p].key){sel=p;step=cfg().keys[p]?3:(GUIDE[p]?2:3);draft='';render();}}
 /* 홈·약관 분석 등에서 쓰는 「API 키 등록」 줄: 키가 없으면 AI별 등록 버튼, 있으면 바꾸기 */
 function keyRowHTML(){var c=cfg(),api=AIP[c.prov]&&AIP[c.prov].key&&c.keys[c.prov]&&c.mode==='ai';
   if(api)return '<div class="kai-keyrow"><span class="kai-note">✓ API 키로 연결됨 — 여러 단계도 끝까지 자동으로 진행합니다.</span><button type="button" class="kai-btn" data-kai-key="'+c.prov+'">'+esc(AIP[c.prov].name.replace(/ \(.*\)$/,''))+' 키 바꾸기</button></div>';
   return '<div class="kai-keyrow"><span class="kai-note"><b style="color:#b45309">추천</b> API 키 등록 (하나만 고르면 됩니다):</span>'+['claude','openai','gemini'].map(function(k){return '<button type="button" class="kai-btn'+(c.keys[k]?'':' p')+'" data-kai-key="'+k+'">'+esc(AIP[k].name.replace(/ \(.*\)$/,''))+(c.keys[k]?' (키 있음 · 쓰기)':' 키 등록')+'</button>';}).join('')+'</div>';}
-document.addEventListener('click',function(e){if(!e.target.closest)return;var kb=e.target.closest('[data-kai-key]');if(kb){e.preventDefault();openKey(kb.getAttribute('data-kai-key'));return;}if(e.target.closest('[data-kai-open]')){e.preventDefault();open();}});
+document.addEventListener('click',function(e){if(!e.target.closest)return;var km=e.target.closest('[data-kai-model]');if(km){e.preventDefault();openModel(km.getAttribute('data-kai-model'));return;}var kb=e.target.closest('[data-kai-key]');if(kb){e.preventDefault();openKey(kb.getAttribute('data-kai-key'));return;}if(e.target.closest('[data-kai-open]')){e.preventDefault();open();}});
 
 /* ---------- 파일 → 글자/사진 ---------- */
 var LIBS={},PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
@@ -659,5 +665,5 @@ function fdBox(){
 var folder={name:FD_NAME,ok:fdOk,get:fdGet,label:fdLabel,pick:fdPick,write:fdWrite,clear:fdClear,perm:fdPerm,err:fdErr};
 if(document.readyState!=='loading')addCss();else document.addEventListener('DOMContentLoaded',addCss);
 window.addEventListener('storage',function(e){if(e.key===AIK)fire();});
-window.KIFAI={mdlSelect:mdlSelect,MODEL_OPTS:MODEL_OPTS,oldModel:oldModel,scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
+window.KIFAI={mdlSelect:mdlSelect,MODEL_OPTS:MODEL_OPTS,oldModel:oldModel,scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,openModel:openModel,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
 })();
