@@ -271,16 +271,23 @@ async function ocrPages(buf,list,prog){
   await loadLib(PDFJS,'pdfjsLib');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   try{await loadLib(TESS,'Tesseract');}catch(e){throw {code:'ocr_lib',message:'문자 인식 도구를 불러오지 못했습니다(인터넷 연결 확인).'};}
   var doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise,out={};
-  prog&&prog('문자 인식 준비 중… (처음 한 번은 인식 데이터를 내려받아 조금 걸립니다)');
-  var w=await Tesseract.createWorker('kor+eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1'});
-  try{
-    for(var k=0;k<list.length;k++){var i=list[k];if(i<1||i>doc.numPages)continue;prog&&prog('문자 인식 중… '+(k+1)+'/'+list.length+'쪽 (p.'+i+')');
-      var pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(3,2000/v0.width)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+  list=list.filter(function(i){return i>=1&&i<=doc.numPages;});
+  /* 빠르게(v11.10): 컴퓨터 코어 수만큼(최대 3개) 문자 인식기를 함께 돌려 여러 쪽을 동시에 읽는다 */
+  var nw=Math.max(1,Math.min(3,Math.floor((navigator.hardwareConcurrency||2)/2),list.length));
+  prog&&prog('문자 인식 준비 중… (처음 한 번은 인식 데이터를 내려받아 조금 걸립니다'+(nw>1?' · '+nw+'쪽씩 동시에 읽음':'')+')');
+  var W=[];for(var j=0;j<nw;j++)W.push(Tesseract.createWorker('kor+eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1'}));
+  W=await Promise.all(W);
+  var next=0,done=0;
+  async function one(w){
+    while(next<list.length){var i=list[next++];
+      var pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2.5,1800/v0.width)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
       var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;
-      var r=await w.recognize(cv),t=String(r.data.text||'');
+      var r=await w.recognize(cv),t=String(r.data.text||'');cv.width=cv.height=0;
       t=t.split('\n').map(function(l){var parts=l.trim().split(/\s+/),one=parts.filter(function(x){return /^[가-힣]$/.test(x);}).length;return parts.length>3&&one/parts.length>0.6?l.replace(/([가-힣])\s(?=[가-힣])/g,'$1'):l.trim();}).filter(Boolean).join('\n');
-      out[i]=t;}
-  }finally{try{await w.terminate();}catch(e){}}
+      out[i]=t;done++;prog&&prog('문자 인식 중… '+done+'/'+list.length+'쪽 (p.'+i+')');}
+  }
+  try{await Promise.all(W.map(one));}
+  finally{W.forEach(function(w){try{w.terminate();}catch(e){}});}
   return out;
 }
 async function ocrPdf(buf,maxPages,prog){
