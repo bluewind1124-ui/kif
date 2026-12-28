@@ -5,6 +5,8 @@
  * 보관하는 것: 아이디(=회사 사번), 신청 때 적은 이름, 비밀번호(되돌릴 수 없는 형태로만), 권한(FC/관리자), 상태(승인 대기/사용/정지).
  *   고객 자료는 이 서버에 없습니다. 고객 자료는 각자의 기기·개인 클라우드에 저장합니다.
  *
+ * 원격 지원 요청 (v10, 2026-12-28): FC가 보낸 애니데스크 주소·문제 종류를 3일 동안 보관(rsreq·rsmine·rscancel, 관리자 rslist·rsset·rsdel).
+ *
  * 직원 확인 (v3, 2026-11-24): 회사 명단(비공개 저장소 admin/fc-roster.json — 사번·이름·지사·지점만)과
  *   「사번 + 이름」이 맞아야 관리자 승인·직접 발급·승인 대기 계정의 비밀번호 발급이 됩니다.
  *   명단은 관리자에게만 보입니다(로그인·신청 화면에는 이름을 보여 주지 않음).
@@ -223,6 +225,12 @@ function cleanEv(e) {
 }
 /* v9: 포털 활용도 — 월별·기기별 한 키. 내용은 메타데이터(1KB 이하)에 넣어 목록 한 번으로 읽는다 */
 const US_TTL = 400 * 86400;
+/* v10 (2026-12-28): 원격 지원 요청(애니데스크) — FC 한 사람당 한 건만(KV 'rs:<사번>'), 3일 뒤 저절로 지워짐.
+   남기는 것: 애니데스크 주소, 연락처(선택), 어떤 문제인지(짧게), 기기 종류, 관리자 답. 고객 정보는 받지 않음 */
+const RS_TTL = 3 * 86400, RS_ST = ['wait', 'doing', 'done'];
+function rsAd(v) { const t = String(v || '').trim(); const d = t.replace(/[\s-]/g, '');
+  if (/^\d{9,10}$/.test(d)) return d; if (/^[a-z0-9._-]{1,30}@[a-z0-9._-]{1,30}$/i.test(t)) return t.toLowerCase(); return ''; }
+function rsTxt(v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 const MON_RE = /^\d{4}-(0[1-9]|1[0-2])$/, DEV_RE = /^[a-z0-9]{6,16}$/, MENU_RE = /^[a-z0-9_]{1,16}$/;
 const kmon = (t) => kday(t).slice(0, 7);
 function cleanUse(b) {
@@ -265,7 +273,7 @@ export default {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 9, yk: 2, ailog: 1, use: 1,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 10, yk: 2, ailog: 1, use: 1, rs: 1,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -376,8 +384,40 @@ export default {
       return out(200, { ok: true });
     }
 
+    if (op === 'rsreq') { /* v10: 원격 지원 요청 남기기(같은 사람은 덮어씀, 30초에 한 번) */
+      const ad = rsAd(b.ad); if (!ad) return fail(400, '애니데스크 주소는 숫자 9~10자리(또는 이름@ad 형식)로 넣어 주세요.');
+      const key = 'rs:' + me.id, old = await env.ACCOUNTS.getWithMetadata(key).catch(() => null), om = old && old.metadata;
+      if (om && now - (om.at || 0) < 30e3) return fail(429, '방금 보냈습니다. 30초 뒤 다시 보내 주세요.');
+      const ph = String(b.ph || '').replace(/[^\d-]/g, '').slice(0, 14);
+      const m = { ad, ph, msg: rsTxt(b.msg, 120), tp: rsTxt(b.tp, 30), dv: b.dv === 'phone' ? 'phone' : 'pc', os: rsTxt(b.os, 12), v: rsTxt(b.v, 20), st: 'wait', at: now, n: ((om && om.n) || 0) + 1 };
+      try { await env.ACCOUNTS.put(key, '1', { metadata: m, expirationTtl: RS_TTL }); } catch (e) { return fail(500, '요청을 남기지 못했습니다.'); }
+      return out(200, { ok: true, rs: m });
+    }
+    if (op === 'rsmine') { const r = await env.ACCOUNTS.getWithMetadata('rs:' + me.id).catch(() => null); return out(200, { ok: true, rs: (r && r.value && r.metadata) || null }); }
+    if (op === 'rscancel') { await env.ACCOUNTS.delete('rs:' + me.id); return out(200, { ok: true }); }
+
     /* ---- 관리자 ---- */
     if (me.role !== 'admin') return fail(403, '관리자만 할 수 있습니다.');
+    if (op === 'rslist') { /* v10: 원격 지원 요청 목록 */
+      const R = await loadRoster(env), list = []; let cur;
+      for (let pg = 0; pg < 5; pg++) {
+        const r = await env.ACCOUNTS.list({ prefix: 'rs:', cursor: cur, limit: 1000 });
+        r.keys.forEach((k) => { if (!k.metadata) return; const id = k.name.slice(3), e = R && R.map[id], u = users[id];
+          list.push(Object.assign({ id, nm: (e && e.nm) || (u && u.nm) || '', br: e ? e.br : (u && u.ex ? u.ex.org : ''), bo: e ? e.bo : '' }, k.metadata)); });
+        if (r.list_complete) break; cur = r.cursor;
+      }
+      list.sort((a, c) => (RS_ST.indexOf(a.st) - RS_ST.indexOf(c.st)) || (c.at - a.at));
+      return out(200, { ok: true, ver: 10, list });
+    }
+    if (op === 'rsset' || op === 'rsdel') { /* v10: 상태 바꾸기(대기·접속 중·끝남)와 FC에게 보일 한 줄 답, 지우기 */
+      const key = 'rs:' + id;
+      if (op === 'rsdel') { await env.ACCOUNTS.delete(key); return out(200, { ok: true }); }
+      const r = await env.ACCOUNTS.getWithMetadata(key).catch(() => null);
+      if (!r || !r.value || !r.metadata) return fail(404, '요청이 없거나 이미 지워졌습니다.');
+      const m = r.metadata; if (RS_ST.indexOf(b.st) >= 0) m.st = b.st; if (b.an !== undefined) m.an = rsTxt(b.an, 80); m.by = me.id; m.ut = now;
+      await env.ACCOUNTS.put(key, '1', { metadata: m, expirationTtl: RS_TTL });
+      return out(200, { ok: true, rs: m });
+    }
     if (op === 'ailogs') { /* v8: 사용 기록 보기 — 최근 days일(1~31) */
       const days = Math.max(1, Math.min(31, parseInt(b.days, 10) || 7)), from = kday(now - (days - 1) * 86400e3);
       const R = await loadRoster(env), logs = []; let cur, more = false;

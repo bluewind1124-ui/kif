@@ -58,6 +58,7 @@ var SCR={
   uw:{n:'언더라이팅 인수기준',w:'병력·직업별 보험사 인수 기준을 찾는 화면입니다.'},
   car:{n:'자동차 비교견적',w:'자동차보험 비교견적 요청 화면입니다.'},
   sangjo:{n:'상조 서비스',w:'제휴 상조 서비스 안내입니다.'},
+  remote:{n:'원격 지원 요청',w:'애니데스크 주소를 관리자에게 보내면 관리자가 내 화면을 보며 도와드립니다.'},
   me:{n:'내 정보 · 자료 보관',w:'비밀번호 변경과 고객 자료 보관(내 PC·내 클라우드에 파일로 저장·불러오기)을 합니다.'},
   admin:{n:'관리자 페이지',w:'공지·소식지·시상 등 사이트 내용과 FC 계정을 관리합니다.'},
   cadmin:{n:'자료 관리',w:'자료 올리기와 비교자료 업로드를 합니다.'},
@@ -121,6 +122,7 @@ var NAV=[
   {id:'uw',re:/언더|인수기준|인수|고지|병력/,go:{p:'uw'}},
   {id:'car',re:/자동차|차보험/,go:{p:'car'}},
   {id:'sangjo',re:/상조|장례/,go:{p:'sangjo'}},
+  {id:'remote',re:/원격|애니\s?데스크|anydesk|화면\s?(공유|봐|보고)|도와\s?줄\s?사람|관리자.*(접속|연결)/i,go:{p:'remote'}},
   {id:'me',re:/내정보|비밀번호변경|백업|자료보관/,go:{p:'me'}},
   {id:'compare',re:/상품비교|비교/,go:{p:'compare'}},
   {id:'home',re:/^홈$|홈으로|첫화면|처음화면/,go:{p:'home'}}
@@ -687,7 +689,7 @@ function menuList(){return [
   ['nonlife','담보별 비교견적',{tool:'nonlife'}],['life','생명보험 가이드북 비교',{tool:'life'}],['onepick','이번 달의 원픽',{tool:'onepick'}],['ai','AI보장분석 기본형',{p:'ai'}],['ai2','AI보장분석 고급형',{p:'ai2'}],
   ['arcbox','내 자료함',{p:'arcbox'}],['hypo','대표 상품 가설',{p:'hypo'}],['concept','이달의 컨셉',{p:'concept'}],['claimform','보험금 청구서',{p:'claimform'}],['news','보험사 소식지',{p:'news'}],
   ['sched','상품 개정 일정',{p:'sched'}],['award','시상 공지',{p:'award'}],['edu','온라인 교육센터',{p:'edu'}],['policy','약관 분석',{p:'policy'}],['calc','금융계산기',{p:'calc'}],
-  ['uw','언더라이팅 인수기준',{p:'uw'}],['car','자동차 비교견적',{p:'car'}],['sangjo','상조 서비스',{p:'sangjo'}],['me','내 정보 · 자료 보관',{p:'me'}]];}
+  ['uw','언더라이팅 인수기준',{p:'uw'}],['car','자동차 비교견적',{p:'car'}],['sangjo','상조 서비스',{p:'sangjo'}],['remote','원격 지원 요청',{p:'remote'}],['me','내 정보 · 자료 보관',{p:'me'}]];}
 function guess(q){var n=norm(q),c=cho(n),L=menuList().map(function(m){var nm=norm(m[1]),s=0;
     for(var i=0;i<n.length-1;i++){if(nm.indexOf(n.substr(i,2))>=0)s+=2;}
     if(cho(nm).indexOf(c.slice(0,2))>=0)s+=1;if(SCR[m[0]]&&norm(SCR[m[0]].w).indexOf(n.slice(0,2))>=0)s+=1;return [s,m];});
@@ -742,7 +744,7 @@ function help(){
     if(L.length)bot('<p>최근 바뀐 점</p><ul>'+L.map(function(x){return '<li>'+esc((x.date||'')+' '+String(x.text).slice(0,110))+(String(x.text).length>110?'…':'')+'</li>';}).join('')+'</ul>');});
 }
 function menu(){
-  var G=[['영업 도구',['compare','ai','ai2','arcbox','hypo','concept','claimform']],['공지 · 시상',['news','sched','award']],['교육 · 연계',['edu','policy','calc','uw','car','sangjo']]];
+  var G=[['영업 도구',['compare','ai','ai2','arcbox','hypo','concept','claimform']],['공지 · 시상',['news','sched','award']],['교육 · 연계',['edu','policy','calc','uw','car','sangjo','remote']]];
   var h='<p>포털 메뉴입니다. 누르면 바로 옮겨 드립니다.</p>'+G.map(function(g){return '<p><b>'+esc(g[0])+'</b><br>'+g[1].map(function(id){return esc(SCR[id].n)+': '+esc(SCR[id].w.split('.')[0]);}).join('<br>')+'</p>';}).join('');
   bot(h,[['상품 비교',{p:'compare'}],['AI보장분석 기본형',{p:'ai'}],['AI보장분석 고급형',{p:'ai2'}],['금융계산기',{p:'calc'}],['상품 개정 일정',{p:'sched'}]].map(function(x){return {l:x[0],x:{k:'go',to:x[1]}};}));
 }
