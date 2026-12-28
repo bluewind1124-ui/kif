@@ -326,10 +326,10 @@ function take(root){
     var f=readForm(root,'d'+i,b)||b;delete f._dup;delete f._pick;
     var j=-1;X.blocks.forEach(function(x,k){if(x.title===f.title)j=k;});if(j>-1){f.id=X.blocks[j].id;X.blocks[j]=f;}else X.blocks.push(f);n++;});
   (UI.banDraft||[]).forEach(function(x){if(!X.banned.some(function(y){return y.bad===x.bad;}))X.banned.push(x);});
-  var used={};X.blocks.forEach(function(b){if(/^pending:/.test(b.file||''))used[b.file]=1;});
+  var used={},ins=0;X.blocks.forEach(function(b){if(/^pending:/.test(b.file||''))used[b.file]=1;});
   (UI.pendFiles||[]).forEach(function(p){if(!used[p.key])return;
     var tt=p.f.name.replace(/\.[^.]+$/,'');X.files=X.files.filter(function(x){if(x.title===tt&&x.kind===UI.kind){if(x.file&&!/^pending:/.test(x.file))DEL.push(x.file);return false;}return true;});
-    X.files.push({id:uid(),title:tt,kind:UI.kind,file:p.key,at:today(),_thumb:''});ADD.push({key:p.key,file:p.f});});
+    X.files.splice(ins++,0,{id:uid(),title:tt,kind:UI.kind,file:p.key,at:today(),_thumb:''});/* v11.12: 새로 올린 원본이 맨 앞 */ADD.push({key:p.key,file:p.f});});
   UI.draft=[];UI.banDraft=[];UI.raw='';UI.files=[];UI.pendFiles=[];UI.text='';
   touch('✓ 블록 '+n+'개를 자료실에 넣었습니다. 「저장」을 눌러야 모든 FC에게 반영됩니다.');
 }
