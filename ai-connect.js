@@ -119,12 +119,33 @@ var css='.kai-ov{position:fixed;inset:0;background:rgba(10,18,26,.55);z-index:99
 '.kai-box .kai-pt{--navy-ink:#0f2240;--surface-2:#eef2f7;--line:#d7dde5;--warn-soft:#fff7ed;--warn:#9a3412;--muted:#5b6b7d;--kgold:#c9a227}'+
 '.kai-keyrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.kai-keyrow .kai-btn{padding:5px 12px;font-size:13px}'+
 '@media (max-width:560px){.kai-box{padding:16px}.kai-opts{grid-template-columns:1fr}}';
-function addCss(){if(document.getElementById('kai-css'))return;var s=document.createElement('style');s.id='kai-css';s.textContent=css;(document.head||document.documentElement).appendChild(s);}
+function addCss(){if(document.getElementById('kai-css'))return;var s=document.createElement('style');s.id='kai-css';s.textContent=css+COST_CSS;(document.head||document.documentElement).appendChild(s);}
 
 /* ---------- 내 AI 등록 창 ----------
    1 AI 고르기 → (API 키 방식이면) 2 키 발급받기 → 3 붙여넣고 확인 → 4 완료.  키 없이 쓰는 방식은 1단계에서 바로 저장 */
 /* 그림으로 보는 키 등록 설명서(docs/ai-key-guide.html) — 이 스크립트 위치 기준으로 찾는다 */
 var GUIDE_DOC=(function(){var s=document.currentScript&&document.currentScript.src;return s?s.replace(/ai-connect\.js[^/]*$/,'docs/ai-key-guide.html'):'docs/ai-key-guide.html';})();
+/* v2026-12-29: 「API 필요 메뉴 · 모델별 비용 · 충전 방법」 안내. 결제하면서 보도록 등록 화면을 덮거나 닫지 않는다:
+   PC(넓은 화면)는 화면 오른쪽에 따로 뜨는 작은 창, 막히거나 휴대폰이면 등록 화면 위 오른쪽 서랍(닫아도 등록 화면은 그대로) */
+var COST_DOC=GUIDE_DOC.replace(/ai-key-guide\.html$/,'ai-cost-guide.html');
+var COST_CSS='.kai-costbtn{display:inline-flex;align-items:center;gap:6px;background:#fff8e8;border:1.5px solid #cb9c3a;color:#6b4b0e;font-weight:700;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;font-family:inherit;margin:6px 6px 0 0}.kai-costbtn:hover{background:#f6e7c4}.kai-costrow{display:flex;flex-wrap:wrap;gap:0 6px;margin:6px 0 0}'+
+ '.kai-dr{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:2147483600;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.25);display:flex;flex-direction:column}.kai-dr-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:#1b2a4a;color:#fff;font-size:14px}.kai-dr-h b{flex:1;min-width:140px}.kai-dr-h button{background:#fff;color:#1b2a4a;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}.kai-dr-h button.k{background:#cb9c3a;color:#1b1206}.kai-dr iframe{flex:1;border:0;width:100%}.kai-dr-n{font-size:12px;color:#d8deea;width:100%}';
+function costBtnHTML(){return '<div class="kai-costrow"><button type="button" class="kai-costbtn" data-kai-cost="menus">API 필요 메뉴 안내</button><button type="button" class="kai-costbtn" data-kai-cost="models">AI 모델별 안내 · 비용</button><button type="button" class="kai-costbtn" data-kai-cost="charge">충전(결제) 방법</button></div>';}
+var costWin=null;
+function costUrl(sec){var p=sel||cfg().prov;return COST_DOC+'#'+(AIP[p]&&AIP[p].key?'ai='+p+'&':'')+'sec='+(sec||'menus');}
+function openCost(sec){addCss();var u=costUrl(sec);
+  /* 넓은 화면: 오른쪽에 따로 뜨는 창(등록 화면·결제 사이트 창과 나란히 봄) */
+  if(window.innerWidth>=1000&&!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+    var W=Math.min(600,Math.round(screen.availWidth*0.4)),H=screen.availHeight||800,L=(screen.availLeft||0)+screen.availWidth-W;
+    try{costWin=window.open(u,'kif_cost_guide','popup=yes,width='+W+',height='+H+',left='+L+',top='+(screen.availTop||0));}catch(e){costWin=null;}
+    if(costWin){try{costWin.focus();}catch(e){}return;}}
+  costDrawer(u);}
+function costDrawer(u){var d=document.getElementById('kaiCostDr');if(!d){d=document.createElement('div');d.id='kaiCostDr';d.className='kai-dr';d.setAttribute('role','complementary');d.setAttribute('aria-label','API 충전·비용 안내');
+    d.innerHTML='<div class="kai-dr-h"><b>API 필요 메뉴 · 모델별 비용 · 충전 방법</b><button type="button" class="k" data-dr="win">새 창으로 크게</button><button type="button" data-dr="x">안내 닫기 ✕</button><span class="kai-dr-n">안내를 닫아도 「내 AI 등록」 화면과 입력한 키는 그대로 있습니다.</span></div><iframe title="API 충전·비용 안내"></iframe>';
+    d.addEventListener('click',function(e){var b=e.target.closest('[data-dr]');if(!b)return;e.stopPropagation();if(b.dataset.dr==='x')d.remove();else window.open(d.querySelector('iframe').src,'_blank','noopener');});
+    document.body.appendChild(d);}
+  d.querySelector('iframe').src=u;}
+document.addEventListener('click',function(e){if(!e.target.closest)return;var b=e.target.closest('[data-kai-cost]');if(!b)return;e.preventDefault();e.stopPropagation();openCost(b.getAttribute('data-kai-cost'));},true);
 function docLink(p,t){return '<a class="kai-link" href="'+GUIDE_DOC+(p?'#ai='+p:'')+'" target="_blank" rel="noopener">📖 '+(t||'그림으로 보는 설명서 (새 창)')+'</a>';}
 var GUIDE={
   claude:{site:'Claude Console',url:'https://console.anthropic.com/settings/keys',bill:'https://console.anthropic.com/settings/billing',pre:/^sk-ant-/,preTxt:'sk-ant-',
@@ -166,7 +187,7 @@ function render(){
     var card=function(k){return '<button type="button" class="kai-opt'+(k===p?' on':'')+'" data-kai-p="'+k+'"><b>'+(k===p?'✓ ':'')+AIP[k].name+'</b><span>'+AIP[k].help+'</span>'+(AIP[k].key?'<em>'+(c.keys[k]?'키 등록됨 · 바꾸기':'키 발급 안내 따라 하기 ›')+'</em>':'')+'</button>';};
     var easy=['company','paste','claudeapp'].filter(function(k){return (k!=='company'||companyOk())&&(k!=='claudeapp'||host);});
     h='<h2>1. 쓸 AI 고르기</h2><p class="kai-note">여기서 <b>한 번만</b> 등록하면 <b>AI보장분석(기본형·고급형)</b>, <b>약관 분석</b>, <b>상품 비교</b> 등 포털의 모든 AI 기능이 같은 AI를 씁니다. 다른 화면에서 다시 등록할 필요가 없습니다.</p>'+
-      '<h3>내 API 키로 쓰기 <span class="kai-note" style="color:#b45309;font-weight:700">추천 · 끝까지 자동으로 진행</span></h3><p class="kai-note" style="margin:-4px 0 6px">셋 중 하나만 고르면 됩니다. 고르면 키 발급 방법이 화면별로 이어집니다. '+docLink('','처음이면: 화면마다 그림으로 따라 하는 설명서 (새 창)')+'</p><div class="kai-opts">'+['claude','openai','gemini'].map(card).join('')+'</div>'+
+      '<h3>내 API 키로 쓰기 <span class="kai-note" style="color:#b45309;font-weight:700">추천 · 끝까지 자동으로 진행</span></h3><p class="kai-note" style="margin:-4px 0 6px">셋 중 하나만 고르면 됩니다. 고르면 키 발급 방법이 화면별로 이어집니다. '+docLink('','처음이면: 화면마다 그림으로 따라 하는 설명서 (새 창)')+'</p><div class="kai-opts">'+['claude','openai','gemini'].map(card).join('')+'</div>'+costBtnHTML()+
       '<h3>키 없이 쓰기 <span class="kai-note">예비 방법 · 단계마다 직접 복사·붙여넣기</span></h3><div class="kai-opts">'+easy.map(card).join('')+'</div>';
     if(p==='company')h+='<label class="kai-f">회사 접속코드 <span class="kai-note">관리자가 알려준 경우만</span><input type="password" id="kaiCode" autocomplete="off" value="'+esc(c.code||'')+'"></label>';
     else if(p==='paste')h+='<div class="kai-tip"><b>예비 방법입니다.</b> 약관 분석처럼 여러 단계인 기능은 단계마다 붙여넣기를 해야 해서 번거롭습니다. 가능하면 위의 <b>내 API 키</b>를 등록하세요.<br><b>쓰는 법</b> 자료를 올리면 「AI에게 읽히기」 창이 뜹니다. <b>ChatGPT로 보내기</b> → 열린 창에 붙여넣고 보내기 → AI 답의 <b>복사</b> 아이콘 → 포털로 돌아오면 자동으로 들어갑니다. 무료 계정도 됩니다.</div>';
@@ -176,7 +197,7 @@ function render(){
   }else if(step===2){
     var G=GUIDE[p];
     h='<h2>2. '+esc(AIP[p].name.replace(/ \(.*\)$/,''))+' 키 발급받기</h2><p class="kai-note">'+G.site+'에서 내 키를 만듭니다. 처음 한 번만 하면 됩니다.</p><ol class="kai-ol">'+G.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
-      '<a class="kai-btn gold" href="'+G.url+'" target="_blank" rel="noopener" data-kai="opened">발급 페이지 열기 (새 창) ↗</a>'+
+      '<a class="kai-btn gold" href="'+G.url+'" target="_blank" rel="noopener" data-kai="opened">발급 페이지 열기 (새 창) ↗</a>'+costBtnHTML()+
       '<p class="kai-note" style="margin:8px 0 0">발급 사이트 화면이 헷갈리면 '+docLink(p,'이 AI 발급 화면을 그림으로 보기')+'</p>'+
       '<div class="kai-tip">'+G.tip+'</div>'+
       '<div class="kai-row"><button type="button" class="kai-btn" data-kai="prev">이전</button><button type="button" class="kai-btn p" data-kai="copied">키를 복사했어요 ›</button></div>';
@@ -186,6 +207,7 @@ function render(){
       '<label class="kai-f">'+esc(AIP[p].name)+' API 키<div class="kai-krow"><input type="password" id="kaiKey" autocomplete="off" spellcheck="false" value="'+esc(k)+'" placeholder="'+G3.preTxt+'… 로 시작하는 키"><button type="button" class="kai-btn" data-kai="clip">붙여넣기</button><button type="button" class="kai-btn g" data-kai="eye" aria-label="키 보기">👁</button></div></label>'+
       '<p class="kai-note" id="kaiFmt"></p>'+
       '<details class="kai-adv" id="kaiAdv"><summary><span class="kai-mbtn">⚙ 모델 고르기</span><span class="kai-mhint">기본값 = 보장분석 추천 모델 · 보통은 그대로 두세요</span></summary><label class="kai-f">모델 '+mdlSelect(p,c.models[p],'kaiModel')+'<input type="text" id="kaiModel" value="'+esc(oldModel(c.models[p])?'':(c.models[p]||''))+'" placeholder="모델 이름 직접 입력 (예: '+esc(AIP[p].model)+')"'+((function(L,v){return !v||oldModel(v)||L.some(function(o){return o[0]===v;});})(MODEL_OPTS[p]||[],String(c.models[p]||'').trim())?' hidden':'')+'></label></details>'+
+      costBtnHTML()+
       '<p class="kai-note">키는 이 기기 브라우저에만 저장되고, AI를 부를 때 '+G3.site.replace(/ .*/,'')+' 쪽으로만 보내집니다.</p>'+
       '<div class="kai-row"><button type="button" class="kai-btn" data-kai="prev">이전</button><button type="button" class="kai-btn p" data-kai="check">확인</button><span class="kai-note" id="kaiMsg" role="status"></span></div>'+
       (c.keys[p]?'<div class="kai-row"><button type="button" class="kai-btn g d" data-kai="del">이 기기에서 키 지우기</button></div>':'');
@@ -207,7 +229,8 @@ function fmtCheck(){var i=document.getElementById('kaiKey'),m=document.getElemen
 function onInput(e){if(e.target&&e.target.id==='kaiKey')fmtCheck();}
 function saveKey(p,key,mdl){var c=raw();c.keys=c.keys||{};c.models=c.models||{};c.keys[p]=key;if(mdl!=null)c.models[p]=mdl;c.prov=p;c.mode='ai';saveRaw(c);}
 function onClick(e){
-  if(e.target===ov||e.target.classList&&e.target.classList.contains('kai-wrap')){close();return;}
+  /* v2026-12-29: 바깥(어두운 곳)을 눌러도 닫지 않는다 — 결제·키 발급 창을 오가다 등록 화면이 꺼지지 않게. 닫기는 ✕·닫기 버튼만 */
+  if(e.target===ov||e.target.classList&&e.target.classList.contains('kai-wrap'))return;
   var o=e.target.closest('[data-kai-p]');if(o){sel=o.dataset.kaiP;draft='';render();return;}
   var b=e.target.closest('[data-kai]');if(!b)return;var a=b.dataset.kai;
   if(a==='opened')return;   /* 링크는 새 창으로 열린다 */
@@ -241,7 +264,8 @@ function note(t){addCss();var d=document.createElement('div');d.textContent=t;d.
 function openModel(p){openKey(p);var d=document.getElementById('kaiAdv');if(d){d.open=true;var se=d.querySelector('select');if(se)se.focus();}}
 function openKey(p){open();if(p&&AIP[p]&&AIP[p].key){sel=p;step=cfg().keys[p]?3:(GUIDE[p]?2:3);draft='';render();}}
 /* 홈·약관 분석 등에서 쓰는 「API 키 등록」 줄: 키가 없으면 AI별 등록 버튼, 있으면 바꾸기 */
-function keyRowHTML(){var c=cfg(),api=AIP[c.prov]&&AIP[c.prov].key&&c.keys[c.prov]&&c.mode==='ai';
+function keyRowHTML(){addCss();return keyRow0()+costBtnHTML();}
+function keyRow0(){var c=cfg(),api=AIP[c.prov]&&AIP[c.prov].key&&c.keys[c.prov]&&c.mode==='ai';
   if(api)return '<div class="kai-keyrow"><span class="kai-note">✓ API 키로 연결됨 — 여러 단계도 끝까지 자동으로 진행합니다.</span><button type="button" class="kai-btn" data-kai-key="'+c.prov+'">'+esc(AIP[c.prov].name.replace(/ \(.*\)$/,''))+' 키 바꾸기</button></div>';
   return '<div class="kai-keyrow"><span class="kai-note"><b style="color:#b45309">추천</b> API 키 등록 (하나만 고르면 됩니다):</span>'+['claude','openai','gemini'].map(function(k){return '<button type="button" class="kai-btn'+(c.keys[k]?'':' p')+'" data-kai-key="'+k+'">'+esc(AIP[k].name.replace(/ \(.*\)$/,''))+(c.keys[k]?' (키 있음 · 쓰기)':' 키 등록')+'</button>';}).join('')+'</div>';}
 document.addEventListener('click',function(e){if(!e.target.closest)return;var km=e.target.closest('[data-kai-model]');if(km){e.preventDefault();openModel(km.getAttribute('data-kai-model'));return;}var kb=e.target.closest('[data-kai-key]');if(kb){e.preventDefault();openKey(kb.getAttribute('data-kai-key'));return;}if(e.target.closest('[data-kai-open]')){e.preventDefault();open();}});
@@ -665,5 +689,5 @@ function fdBox(){
 var folder={name:FD_NAME,ok:fdOk,get:fdGet,label:fdLabel,pick:fdPick,write:fdWrite,clear:fdClear,perm:fdPerm,err:fdErr};
 if(document.readyState!=='loading')addCss();else document.addEventListener('DOMContentLoaded',addCss);
 window.addEventListener('storage',function(e){if(e.key===AIK)fire();});
-window.KIFAI={mdlSelect:mdlSelect,MODEL_OPTS:MODEL_OPTS,oldModel:oldModel,scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,openModel:openModel,keyRowHTML:keyRowHTML,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
+window.KIFAI={mdlSelect:mdlSelect,MODEL_OPTS:MODEL_OPTS,oldModel:oldModel,scrub:scrub,searchWeb:searchWeb,canSearch:canSearch,AIP:AIP,guideDoc:GUIDE_DOC,cfg:cfg,chosen:chosen,adminDefault:adminDefault,companyOk:companyOk,model:model,statusHTML:statusHTML,open:open,openKey:openKey,openModel:openModel,keyRowHTML:keyRowHTML,costBtnHTML:costBtnHTML,openCost:openCost,costDoc:COST_DOC,ask:ask,read:read,officeText:officeText,ocrPdf:ocrPdf,ocrPages:ocrPages,err:err,pretty:pretty,view:view,pickJson:function(t){return pickJson(t);},migrateClaudeKey:migrateClaudeKey,folder:folder,onChange:function(f){subs.push(f);}};
 })();

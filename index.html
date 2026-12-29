@@ -2117,7 +2117,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 })();
 </script>
 <script src="archive.js?v=20261130b"></script>
-<script src="ai-connect.js?v=20261228b"></script>
+<script src="ai-connect.js?v=20261229a"></script>
 <script src="policy.js?v=20261228b"></script>
 <script src="scriptlib.js?v=20261228c"></script>
 <script src="covdict.js?v=20261214h"></script>
@@ -2789,7 +2789,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){V2VER=v||{history:[]};var el=document.getElementById('v2FeedL');if(el)el.innerHTML=v2FeedHtml();}).catch(function(){});}
   function v2Ai(){var K=window.KIFAI;if(!K)return '';var first=!K.chosen();
     return '<div class="v2ai" id="v2Ai"><div class="r">'+ic('scan')+'<b>'+(first?'내 AI 등록하기':'내 AI')+'</b><button type="button" class="btn sm'+(first?' gold':'')+'" data-kai-open>'+(first?'등록하기':'바꾸기')+'</button></div>'+
-      '<div class="s">'+(first?'한 번 등록하면 AI보장분석(기본형·고급형)·약관 분석·상품 비교가 모두 같은 AI를 씁니다.'+(K.keyRowHTML?K.keyRowHTML():''):K.statusHTML())+'</div></div>';}
+      '<div class="s">'+(first?'한 번 등록하면 AI보장분석(기본형·고급형)·약관 분석·상품 비교가 모두 같은 AI를 씁니다.'+(K.keyRowHTML?K.keyRowHTML():''):K.statusHTML()+(K.costBtnHTML?K.costBtnHTML():''))+'</div></div>';}
   function v2Top(o){
     var h='<div class="v2top"><div class="v2main"><p class="v2-hi">'+esc(o.ds)+' · '+esc(me.name)+'님</p><h1 class="v2-title">무엇을 도와 드릴까요?</h1>'+
       '<div class="v2-srch">'+srchBox(false)+'</div>'+v2Fan()+'</div>';

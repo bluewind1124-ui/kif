@@ -56,7 +56,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(
 <header><div class="in">
 <h1>AI별 API 충전 방법과 비용 안내</h1>
 <p>포털 AI 기능(AI보장분석·약관 분석·도우미)에 쓰는 내 AI 키의 충전 금액 정하는 법, 충전 금액별로 고객 몇 명을 분석할 수 있는지 정리했습니다.</p>
-<span class="ver">v1.0 · 2026-12-29 기준 · 가격은 각 AI 회사 공식 요금표</span>
+<span class="ver">v1.1 · 2026-12-29 기준 · 가격은 각 AI 회사 공식 요금표</span>
 </div></header>
 <div class="wrap">
 
@@ -70,7 +70,35 @@ footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(
 </table></div>
 <p class="mut" style="margin:6px 0 0">고객을 한 달 5명 이하로 보면 위 금액의 절반, 20명 이상이면 두 배로 보시면 됩니다. Claude 월 구독(약 3만 원)과는 별개로 드는 돈입니다.</p></div>
 
-<h2>1. 먼저 꼭 아실 것 · 구독료와 API 충전은 다른 돈입니다</h2>
+<h2 id="menus">API(충전한 AI 키)가 필요한 메뉴</h2>
+<div class="tw"><table>
+<tr><th class="l">메뉴</th><th>AI 키</th><th class="l">AI가 하는 일</th><th>비용</th></tr>
+<tr class="rec"><td class="l">AI보장분석 기본형</td><td>필요</td><td class="l">증권·가입설계서 읽기(담보·금액 표로), 유리·불리 코멘트, 제안 포인트 문장, 상세형의 최근 기사 자동 검색</td><td>가장 많이 듦<br>고객 1명 AI 약 15번</td></tr>
+<tr class="rec"><td class="l">AI보장분석 고급형</td><td>필요</td><td class="l">증권·설계서 AI 판독, 「자료로 채우기」, 「AI 의견 초안 받기」</td><td>고객 1명 몇 번</td></tr>
+<tr class="rec"><td class="l">약관 분석</td><td>필요</td><td class="l">약관 PDF를 읽고 질문에 답, 보장 범위·면책·감액 조항 표, 「AI로 그림 읽기」</td><td>약관 1건 약 3번<br>(1번이 큼)</td></tr>
+<tr><td class="l">도우미(챗봇)</td><td>없어도 됨</td><td class="l">기본 안내는 키 없이 됨. 키가 있으면 알아듣지 못한 말만 AI가 해석</td><td>아주 적음</td></tr>
+<tr><td class="l">관리자 · 상품 비교자료 올리기, 담보 사전 넣기, 샘플 올리기</td><td>관리자 키 필요</td><td class="l">PDF·PPT를 표로 바꾸기, 담보 읽기</td><td>올릴 때만</td></tr>
+<tr><td class="l">상품 비교, 대표 상품 가설, 이달의 컨셉, 소식지·시상·일정, 교육센터, 금융계산기, 언더라이팅 인수기준, 보험금 청구서, 자동차 비교견적, 상조, 내 자료함, 원격 지원 요청</td><td>필요 없음</td><td class="l">AI를 쓰지 않습니다</td><td>무료</td></tr>
+</table></div>
+<p class="mut">정리하면, FC는 <b>AI보장분석과 약관 분석</b>을 쓸 때만 충전이 필요합니다. 키 없이도 「복사·붙여넣기」 방식으로 쓸 수 있지만 단계마다 직접 붙여넣어야 해서 번거롭습니다.</p>
+
+<h2 id="models">AI 모델별 안내</h2>
+<p class="mut" style="margin-top:-4px">「내 AI 등록」 3단계 또는 「연결된 AI」 줄의 ⚙ 모델 고르기에서 바꿉니다. 비워 두면 굵게 표시한 추천 모델을 씁니다. 비용은 고객 1명 보장분석 어림값입니다.</p>
+<div class="tw"><table>
+<tr><th class="l">AI · 모델</th><th class="l">특징</th><th>잘 맞는 일</th><th>고객 1명</th><th>무료 키</th></tr>
+<tr class="rec"><td class="l">Claude · claude-opus-5-5</td><td class="l">표·숫자를 가장 정확하게 읽음</td><td>복잡한 증권·가입설계서, 가족 여러 건</td><td>약 3,600원</td><td>없음</td></tr>
+<tr><td class="l">Claude · claude-sonnet-5-5</td><td class="l">빠르고 저렴, 정확도 조금 낮음</td><td>보통 증권, 약관 분석</td><td>약 1,800원</td><td>없음</td></tr>
+<tr><td class="l">Claude · claude-haiku-5-5</td><td class="l">가장 빠르고 저렴</td><td>간단한 자료, 도우미</td><td>약 90원</td><td>없음</td></tr>
+<tr class="rec"><td class="l">ChatGPT · gpt-6.2-sol</td><td class="l">정확도와 비용의 균형</td><td>대부분의 보장분석</td><td>약 1,800원</td><td>없음</td></tr>
+<tr><td class="l">ChatGPT · gpt-6.3-astra</td><td class="l">가장 정확, 비용 약 4배</td><td>읽기 어려운 스캔본</td><td>약 7,200원</td><td>없음</td></tr>
+<tr><td class="l">ChatGPT · gpt-6-luna</td><td class="l">가장 저렴</td><td>간단한 자료, 도우미</td><td>약 90원</td><td>없음</td></tr>
+<tr class="rec"><td class="l">Gemini · gemini-3.8-flash</td><td class="l">무료 키로도 사용 가능, 저렴</td><td>하루 고객 1명 이하면 무료로</td><td>약 1,350원</td><td>있음 (하루 약 20번)</td></tr>
+<tr><td class="l">Gemini · gemini-3.1-pro-preview</td><td class="l">더 정확, 결제한 키만</td><td>복잡한 자료</td><td>약 2,000원</td><td>없음</td></tr>
+<tr><td class="l">Gemini · gemini-3.5-flash-lite</td><td class="l">가장 빠르고 저렴</td><td>간단한 자료, 도우미</td><td>약 360원</td><td>있음</td></tr>
+</table></div>
+<p class="mut">저렴한 모델은 표가 복잡한 자료에서 담보를 빠뜨릴 수 있습니다. 보장분석은 추천 모델로 하고, 결과 숫자는 늘 가입설계서와 대조하세요.</p>
+
+<h2 id="wallet">1. 먼저 꼭 아실 것 · 구독료와 API 충전은 다른 돈입니다</h2>
 <div class="wallet">
  <div class="w"><b class="h">지갑 ① 월 구독 (채팅용)</b>Claude Pro, ChatGPT Plus, Google AI Pro처럼 매달 약 3만 원 내는 요금제입니다. 그 회사 앱·웹사이트에서 <b>직접 대화할 때만</b> 씁니다.<p class="mut">포털은 이 돈을 쓰지 못합니다.</p></div>
  <div class="w api"><b class="h">지갑 ② API 크레딧 (포털용)</b>개발자 사이트(콘솔)에서 <b>미리 충전</b>해 두고, 포털이 AI를 부를 때마다 쓴 만큼 빠져나갑니다. 내 AI 키는 이 지갑의 열쇠입니다.<p class="mut">잔액이 0이면 키가 맞아도 AI가 멈춥니다.</p></div>
@@ -96,7 +124,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(
 </table></div>
 <p class="mut">결제는 해외 카드(비자·마스터)로 달러 결제됩니다. 카드사 해외 결제 수수료와 부가세(10%)가 붙을 수 있습니다.</p>
 
-<h2>3. AI별 충전 · 금액 설정 방법</h2>
+<h2 id="charge">3. AI별 충전 · 금액 설정 방법</h2>
 <div class="tabs noprint" role="tablist">
  <button class="on" data-t="c">Claude</button><button data-t="o">ChatGPT</button><button data-t="g">Gemini</button>
 </div>
@@ -136,7 +164,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(
 <a class="btn" href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio 열기</a>
 </div>
 
-<h2>4. 얼마 충전하면 몇 명 분석할 수 있나</h2>
+<h2 id="cost">4. 얼마 충전하면 몇 명 분석할 수 있나</h2>
 <div class="card">포털 사용량 기준 어림값입니다. <b>고객 1명 AI보장분석 = AI 약 15번</b>(자료 양에 따라 10~20번), <b>약관 분석 1건 = 약 3번</b>(약관이 길어 1번이 큼)으로 계산했습니다. 1달러는 환율·부가세·해외 결제 수수료를 합쳐 <b>약 1,500원</b>으로 잡았습니다. 자세한 기준은 맨 아래 「계산 기준」을 보세요.</div>
 <div class="tw"><table>
 <tr><th class="l">AI · 모델</th><th>AI 1번</th><th>고객 1명<br>보장분석</th><th>약관 분석<br>1건</th><th>5달러로</th><th>10달러로</th><th>20달러로</th><th>50달러로</th></tr>
@@ -198,7 +226,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(
 <b>환율</b> · 2026-12-29 1달러 = 1,337원, 부가세 10%·해외 결제 수수료를 더해 약 1,500원으로 계산.<br>
 <b>출처</b> · Anthropic 모델 가격표와 결제 도움말(support.claude.com, 「How do I pay for my Claude API usage」), OpenAI 가격표(developers.openai.com/api/docs/pricing)와 선불 결제 도움말(help.openai.com), Google Gemini API 가격표(aistudio.google.com/docs/pricing)와 결제 문서(ai.google.dev/gemini-api/docs/billing). 회사마다 화면 이름·가격이 바뀔 수 있으니 결제 전에 그 사이트 화면을 꼭 확인하세요.
 </div>
-<footer>한보금on · AI별 API 충전 방법과 비용 안내 v1.0 (2026-12-29). 관련: <a href="ai-key-guide.html">내 AI 키 등록 설명서</a></footer>
+<footer>한보금on · AI별 API 충전 방법과 비용 안내 v1.1 (2026-12-29, v1.1: API 필요 메뉴·AI 모델별 안내 추가). 관련: <a href="ai-key-guide.html">내 AI 키 등록 설명서</a></footer>
 </div>
 <script>
 (function(){
@@ -207,6 +235,7 @@ document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener
  document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.t);});});});
 var h=(location.hash.match(/ai=(\w+)/)||[])[1];var map={claude:'c',openai:'o',gemini:'g'};
 if(h&&map[h]){var t=document.querySelector('.tabs button[data-t="'+map[h]+'"]');if(t)t.click();}
+var sc=(location.hash.match(/sec=(\w+)/)||[])[1];if(sc){var el=document.getElementById(sc);if(el)setTimeout(function(){el.scrollIntoView();},50);}
 var W=1500;function f(n){return Math.round(n).toLocaleString('ko-KR');}
 function calc(){var v=document.getElementById('cM').value.split(',').map(Number),n=+document.getElementById('cN').value||0,p=+document.getElementById('cP').value||0;
  var cust=(20000*v[0]+4000*v[1])/1e6*15,pol=(120000*v[0]+12000*v[1])/1e6,usd=cust*n+pol*p;
