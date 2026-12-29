@@ -1,4 +1,4 @@
-/* 한보금on 활동지원 — 원격 지원 요청 (애니데스크) v1.0 · 2026-12-28
+/* 한보금on 활동지원 — 원격 지원 요청 (애니데스크) v1.1 · 2026-12-29 (PC 받기 버튼 = AnyDesk.exe 바로 받기, 더블클릭·설치 안 함 안내)
  *
  * FC: 「원격 지원 요청」 화면에서 애니데스크(AnyDesk) 공식 프로그램을 받아 실행하고,
  *     화면에 보이는 9~10자리 주소를 넣어 관리자에게 보낸다. 관리자가 접속하면 「수락」만 누르면 된다.
@@ -9,9 +9,9 @@
  */
 (function () {
   'use strict';
-  var VER = 'v1.0 · 2026-12-28';
+  var VER = 'v1.1 · 2026-12-29';
   var DL = {
-    win: { t: 'Windows PC', main: ['애니데스크 받기 (공식 파일 AnyDesk.exe)', 'https://download.anydesk.com/AnyDesk.exe'], page: 'https://anydesk.com/ko/downloads/windows' },
+    win: { t: 'Windows PC', main: ['⬇ AnyDesk.exe 바로 받기', 'https://download.anydesk.com/AnyDesk.exe'], page: 'https://anydesk.com/ko/downloads/windows' },
     mac: { t: 'Mac', main: ['애니데스크 받기 (공식 사이트)', 'https://anydesk.com/ko/downloads/mac-os'], page: 'https://anydesk.com/ko/downloads/mac-os' },
     and: { t: '안드로이드 휴대폰', main: ['Play 스토어에서 받기', 'https://play.google.com/store/apps/details?id=com.anydesk.anydeskandroid'], page: 'https://anydesk.com/ko/downloads/android' },
     ios: { t: '아이폰 · 아이패드', main: ['App Store에서 받기', 'https://apps.apple.com/kr/app/anydesk-remote-desktop/id1176131273'], page: 'https://anydesk.com/ko/downloads/ios' }
@@ -69,7 +69,7 @@
       Object.keys(DL).map(function (k) { return '<button type="button" class="tg' + (k === S.os ? ' on' : '') + '" data-rsos="' + k + '">' + DL[k].t + '</button>'; }).join('') + '</div></div>';
     // ① 받기
     h += '<div class="panel rs-step"><div class="rs-no">1</div><div><h3>애니데스크 받기</h3>' +
-      '<div class="rs-acts"><a class="btn" target="_blank" rel="noopener" href="' + d.main[1] + '">' + esc(d.main[0]) + '</a>' +
+      '<div class="rs-acts"><a class="btn" ' + (S.os === 'win' ? 'download' : 'target="_blank"') + ' rel="noopener" href="' + d.main[1] + '">' + esc(d.main[0]) + '</a>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="' + d.page + '">애니데스크 공식 다운로드 페이지</a></div>' + osTip(S.os) + '</div></div>';
     // ② 주소
     h += '<div class="panel rs-step"><div class="rs-no">2</div><div><h3>내 애니데스크 주소 확인</h3>' +
@@ -105,7 +105,11 @@
     return h + '</div>';
   }
   function osTip(os) {
-    if (os === 'win') return '<p class="note">받은 <b>AnyDesk.exe</b>를 누르면 설치하지 않아도 바로 열립니다. 「이 앱이 디바이스를 변경하도록 허용하시겠어요?」가 나오면 「예」를 누르세요. 자주 쓰려면 창 왼쪽의 「AnyDesk 설치」를 눌러 두어도 됩니다.</p>';
+    if (os === 'win') return '<div class="rs-fig" style="max-width:560px;margin-top:4px"><span class="bub">설치 안 해도 됩니다</span>' +
+      '<ol style="margin:4px 0 0 18px;padding:0"><li>위 <b>「AnyDesk.exe 바로 받기」</b>를 누르면 파일이 바로 받아집니다(공식 주소 download.anydesk.com).</li>' +
+      '<li>받은 <b>AnyDesk.exe를 더블클릭</b>합니다. 브라우저 아래(또는 오른쪽 위) 받은 파일 목록이나 「다운로드」 폴더에 있습니다.</li>' +
+      '<li><b>설치하지 않아도 바로 열립니다.</b> 「설치」 버튼은 누르지 않아도 됩니다. 「이 앱이 디바이스를 변경하도록 허용하시겠어요?」가 나오면 「예」.</li></ol></div>' +
+      '<p class="note">받기가 안 되면 「애니데스크 공식 다운로드 페이지」에서 받으세요. 회사 PC 보안 프로그램이 막으면 아래 「이럴 땐 이렇게」를 보세요.</p>';
     if (os === 'mac') return '<p class="note">받은 파일을 열어 AnyDesk를 「응용 프로그램」으로 끌어 넣고 실행합니다. 처음에 <b>시스템 설정 › 개인정보 보호 및 보안</b>에서 「화면 기록」과 「손쉬운 사용」을 AnyDesk에 허용해야 관리자가 화면을 볼 수 있습니다.</p>';
     if (os === 'and') return '<p class="note">설치 뒤 처음 열면 <b>「AnyDesk 플러그인을 설치하라」</b>는 안내가 나옵니다. 설치하고 「접근성」에서 AnyDesk를 켜 주세요. 그래야 관리자가 대신 눌러 줄 수 있습니다.</p>';
     return '<p class="note">설치 뒤 처음 열 때 알림·화면 녹화 허용을 물으면 「허용」을 누르세요. 아이폰은 관리자가 화면을 <b>보기만</b> 할 수 있습니다.</p>';
