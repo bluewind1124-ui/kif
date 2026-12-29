@@ -5,6 +5,7 @@
  * 보관하는 것: 아이디(=회사 사번), 신청 때 적은 이름, 비밀번호(되돌릴 수 없는 형태로만), 권한(FC/관리자), 상태(승인 대기/사용/정지).
  *   고객 자료는 이 서버에 없습니다. 고객 자료는 각자의 기기·개인 클라우드에 저장합니다.
  *
+ * 원격 지원 크롬 원격 데스크톱 (v11, 2026-12-29): rsreq가 크롬 원격 데스크톱 12자리 코드(tl:'crd')도 받는다. 애니데스크 요청은 그대로.
  * 원격 지원 요청 (v10, 2026-12-28): FC가 보낸 애니데스크 주소·문제 종류를 3일 동안 보관(rsreq·rsmine·rscancel, 관리자 rslist·rsset·rsdel).
  *
  * 직원 확인 (v3, 2026-11-24): 회사 명단(비공개 저장소 admin/fc-roster.json — 사번·이름·지사·지점만)과
@@ -228,7 +229,8 @@ const US_TTL = 400 * 86400;
 /* v10 (2026-12-28): 원격 지원 요청(애니데스크) — FC 한 사람당 한 건만(KV 'rs:<사번>'), 3일 뒤 저절로 지워짐.
    남기는 것: 애니데스크 주소, 연락처(선택), 어떤 문제인지(짧게), 기기 종류, 관리자 답. 고객 정보는 받지 않음 */
 const RS_TTL = 3 * 86400, RS_ST = ['wait', 'doing', 'done'];
-function rsAd(v) { const t = String(v || '').trim(); const d = t.replace(/[\s-]/g, '');
+function rsAd(v, tl) { const t = String(v || '').trim(); const d = t.replace(/[\s-]/g, '');
+  if (tl === 'crd') return /^\d{12}$/.test(d) ? d : ''; /* v11: 크롬 원격 데스크톱 코드 */
   if (/^\d{9,10}$/.test(d)) return d; if (/^[a-z0-9._-]{1,30}@[a-z0-9._-]{1,30}$/i.test(t)) return t.toLowerCase(); return ''; }
 function rsTxt(v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 const MON_RE = /^\d{4}-(0[1-9]|1[0-2])$/, DEV_RE = /^[a-z0-9]{6,16}$/, MENU_RE = /^[a-z0-9_]{1,16}$/;
@@ -273,7 +275,7 @@ export default {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 10, yk: 2, ailog: 1, use: 1, rs: 1,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 11, yk: 2, ailog: 1, use: 1, rs: 2,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -385,11 +387,12 @@ export default {
     }
 
     if (op === 'rsreq') { /* v10: 원격 지원 요청 남기기(같은 사람은 덮어씀, 30초에 한 번) */
-      const ad = rsAd(b.ad); if (!ad) return fail(400, '애니데스크 주소는 숫자 9~10자리(또는 이름@ad 형식)로 넣어 주세요.');
+      const tl = b.tl === 'crd' ? 'crd' : 'ad', ad = rsAd(b.ad, tl);
+      if (!ad) return fail(400, tl === 'crd' ? '크롬 원격 데스크톱 코드는 숫자 12자리로 넣어 주세요.' : '애니데스크 주소는 숫자 9~10자리(또는 이름@ad 형식)로 넣어 주세요.');
       const key = 'rs:' + me.id, old = await env.ACCOUNTS.getWithMetadata(key).catch(() => null), om = old && old.metadata;
       if (om && now - (om.at || 0) < 30e3) return fail(429, '방금 보냈습니다. 30초 뒤 다시 보내 주세요.');
       const ph = String(b.ph || '').replace(/[^\d-]/g, '').slice(0, 14);
-      const m = { ad, ph, msg: rsTxt(b.msg, 120), tp: rsTxt(b.tp, 30), dv: b.dv === 'phone' ? 'phone' : 'pc', os: rsTxt(b.os, 12), v: rsTxt(b.v, 20), st: 'wait', at: now, n: ((om && om.n) || 0) + 1 };
+      const m = { ad, tl, ph, msg: rsTxt(b.msg, 120), tp: rsTxt(b.tp, 30), dv: b.dv === 'phone' ? 'phone' : 'pc', os: rsTxt(b.os, 12), v: rsTxt(b.v, 20), st: 'wait', at: now, n: ((om && om.n) || 0) + 1 };
       try { await env.ACCOUNTS.put(key, '1', { metadata: m, expirationTtl: RS_TTL }); } catch (e) { return fail(500, '요청을 남기지 못했습니다.'); }
       return out(200, { ok: true, rs: m });
     }
@@ -407,7 +410,7 @@ export default {
         if (r.list_complete) break; cur = r.cursor;
       }
       list.sort((a, c) => (RS_ST.indexOf(a.st) - RS_ST.indexOf(c.st)) || (c.at - a.at));
-      return out(200, { ok: true, ver: 10, list });
+      return out(200, { ok: true, ver: 11, list });
     }
     if (op === 'rsset' || op === 'rsdel') { /* v10: 상태 바꾸기(대기·접속 중·끝남)와 FC에게 보일 한 줄 답, 지우기 */
       const key = 'rs:' + id;

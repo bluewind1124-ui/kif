@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>크롬 원격 데스크톱 원격 지원 안내 · 한보금on</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F2340;--navy2:#1D3557;--navy3:#2E4A72;--gold:#CD9B34;--gold-l:#E6CF97;--gold-bg:#FBF4E3;--gold-t:#7C5916;--ink:#18202E;--ink2:#3D4757;--mut:#667185;--line:#E1E6ED;--bg:#F3F5F8;--ok:#1E6B4F;--bad:#A3182E}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px}
+h1,h2,.ttl{font-family:"Gothic A1","IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:800}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+header .in{max-width:960px;margin:0 auto;padding:40px 24px 32px}
+header .kick{color:var(--gold-l);font-size:14px;font-weight:700;letter-spacing:.02em}
+header h1{margin:8px 0 8px;font-size:30px;letter-spacing:-.5px;line-height:1.35}
+header p{margin:0;color:#C9D3E3;font-size:15.5px;max-width:680px}
+header .meta{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+header .meta span{font-size:13px;border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:4px;color:#E7ECF4}
+header .meta span.v{border-color:var(--gold);color:var(--gold-l)}
+nav.toc{background:#fff;border-bottom:1px solid var(--line)}
+nav.toc .in{max-width:960px;margin:0 auto;padding:10px 24px;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{font-size:14px;color:var(--navy2);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:4px;background:#fff}
+nav.toc a:hover{border-color:var(--navy3)}
+.wrap{max-width:960px;margin:0 auto;padding:16px 24px 64px}
+section{margin-top:40px}
+h2{font-size:23px;color:var(--navy);margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid var(--navy)}
+h2 small{font-family:"IBM Plex Sans KR",sans-serif;font-weight:500;font-size:14px;color:var(--mut);margin-left:8px}
+h3{font-size:18px;color:var(--navy2);margin:24px 0 8px}
+p.lead{color:var(--ink2);margin:10px 0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:12px 0}
+.panel.gold{background:var(--gold-bg);border-color:var(--gold-l)}
+.panel.bad{background:#FBEFF1;border-color:#EBC3CA}
+.panel.bad b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
+th{background:var(--navy);color:#fff;font-weight:500;text-align:left;padding:9px 12px}
+td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top}
+td.k{font-weight:700;color:var(--navy2);white-space:nowrap}
+td .good{color:var(--ok);font-weight:700}
+td .weak{color:var(--bad);font-weight:700}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+/* 단계 */
+.step{display:grid;grid-template-columns:52px 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0;break-inside:avoid}
+.step .no{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font:800 20px "Gothic A1",sans-serif}
+.step.admin .no{background:var(--gold);color:var(--navy)}
+.step h3{margin:6px 0 6px}
+.step p{margin:6px 0}
+.step .sub{color:var(--mut);font-size:14.5px}
+.kbd{display:inline-block;border:1px solid var(--navy3);border-radius:4px;padding:0 7px;font-size:14px;font-weight:700;color:var(--navy);background:#fff;white-space:nowrap}
+.kbd.go{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* 그림(설명용 예시) */
+.fig{position:relative;margin:14px 0 6px;max-width:620px;border:1px solid #C7CFDB;border-radius:8px;overflow:visible;background:#fff}
+.fig .bar{display:flex;align-items:center;gap:8px;background:#E9EDF3;padding:7px 10px;border-bottom:1px solid #C7CFDB;border-radius:8px 8px 0 0}
+.fig .bar i{width:10px;height:10px;border-radius:50%;background:#B9C2D0;display:inline-block}
+.fig .bar .url{flex:1;background:#fff;border-radius:12px;padding:2px 12px;font-size:13px;color:var(--ink2)}
+.fig .body{padding:16px}
+.fig .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fig .c{border:1px solid var(--line);border-radius:6px;padding:12px}
+.fig .c .t{font-weight:700;color:var(--navy);margin-bottom:6px}
+.fig .c .s{font-size:13px;color:var(--mut)}
+.fig .fb{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:4px;border:1px solid var(--navy3);color:var(--navy);font-size:13.5px;font-weight:700;background:#fff}
+.fig .fb.pri{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.fig .code{font:800 26px "Gothic A1",sans-serif;letter-spacing:.08em;color:var(--navy);margin:6px 0}
+.fig .inbox{border:1px solid #B9C2D0;border-radius:4px;padding:6px 10px;font-size:15px;color:var(--mut);margin-top:6px;background:#fff}
+.fig .dlg{border:1px solid var(--line);border-radius:6px;padding:14px;box-shadow:none;background:#fff}
+.fig .dlg .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.hit{outline:3px dashed var(--bad);outline-offset:3px}
+.bub{position:absolute;background:var(--bad);color:#fff;border-radius:14px;padding:3px 11px;font-size:13px;font-weight:700;white-space:nowrap;z-index:2}
+.bub:after{content:"";position:absolute;left:20px;bottom:-16px;height:16px;border-left:2px dashed var(--bad)}
+.bub.up:after{bottom:auto;top:-16px}
+.cap{font-size:12.5px;color:var(--mut);margin:4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.flow div{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;padding:10px 12px;font-size:14.5px}
+.flow div b{display:block;color:var(--navy);font-size:15px;margin-bottom:2px}
+.flow div.a{border-top-color:var(--gold)}
+ul.tight li,ol.tight li{margin:4px 0}
+.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-size:15px;font-weight:700;margin:4px 6px 4px 0}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy3)}
+footer{max-width:960px;margin:0 auto;padding:24px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+footer a{color:var(--navy3)}
+@media screen and (max-width:720px){header h1{font-size:24px}.fig .cards,.two,.flow{grid-template-columns:1fr}.step{grid-template-columns:40px 1fr;padding:14px}.step .no{width:36px;height:36px;font-size:17px}td.k{white-space:normal}}
+@media print{
+  @page{size:A4;margin:12mm 12mm 14mm}
+  body{background:#fff;font-size:12.5px}
+  nav.toc,.noprint{display:none}
+  header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header .in{padding:22px 16px 18px}
+  .wrap{padding:0 4px}
+  section{margin-top:18px}
+  section.pb{break-before:page}
+  th,.step .no,.bub,.fig .fb.pri,.flow div,.panel.gold,.panel.bad{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fig,.panel,tr,.flow{break-inside:avoid}
+  .step{padding:10px 14px;margin:8px 0;grid-template-columns:40px 1fr}.step .no{width:34px;height:34px;font-size:16px}
+  .fig{margin:16px 0 4px}h3{margin:12px 0 4px}.lead{margin:6px 0 8px}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="kick">한보금on 활동지원 · 원격 지원 안내</div>
+  <h1>크롬 원격 데스크톱으로<br>원격 지원 받기 · 하기</h1>
+  <p>포털을 쓰다 막힌 FC의 PC 화면을 관리자가 같이 보며 도와주는 방법입니다. FC는 「지원 받기」, 관리자는 「지원하기」 순서만 따라 하면 됩니다.</p>
+  <div class="meta"><span class="v">v1.0 · 2026-12-29</span><span>대상: FC · 관리자</span><span>프로그램: Chrome 원격 데스크톱(구글, 무료)</span></div>
+</div></header>
+<nav class="toc"><div class="in">
+  <a href="#s1">한눈에 보기</a><a href="#s2">FC: 지원 받기</a><a href="#s3">관리자: 지원하기</a><a href="#s4">포털에서 쓰는 순서</a><a href="#s5">안 될 때</a><a href="#s6">안전 수칙</a><a href="#s7">관리자: 포털 교체 방법</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="s1">
+  <h2>한눈에 보기 <small>애니데스크와 무엇이 다른가</small></h2>
+  <p class="lead">지금 포털의 원격 지원은 애니데스크를 씁니다. 애니데스크 무료판은 업무용으로 자주 쓰면 접속 시간이 짧게 끊기는 불편이 있어, 무료이고 시간 제한이 없는 <b>크롬 원격 데스크톱</b>으로 바꿀 수 있게 준비했습니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:22%">항목</th><th>크롬 원격 데스크톱</th><th>애니데스크(지금)</th></tr></thead>
+    <tbody>
+      <tr><td class="k">비용</td><td><span class="good">무료</span>, 업무용 제한 없음</td><td>무료판은 개인용. 업무로 계속 쓰면 연결 시간이 짧게 제한될 수 있음</td></tr>
+      <tr><td class="k">접속 시간</td><td><span class="good">제한 없음</span> · 30분마다 FC가 「계속 공유」 한 번 누름</td><td>무료판은 짧게 끊김(계기가 된 불편)</td></tr>
+      <tr><td class="k">FC가 보내는 것</td><td>숫자 <b>12자리 코드</b>(한 번만, 약 5분)</td><td>숫자 9~10자리 주소(계속 같음)</td></tr>
+      <tr><td class="k">준비물</td><td>크롬 브라우저 · <span class="weak">구글 계정 로그인</span> · 처음 한 번 설치</td><td>설치 없이 AnyDesk.exe 실행</td></tr>
+      <tr><td class="k">휴대폰</td><td><span class="weak">휴대폰 화면 공유 안 됨</span>(PC·Mac만)</td><td>안드로이드·아이폰 앱 있음</td></tr>
+      <tr><td class="k">관리자 쪽</td><td>크롬에서 코드 넣고 「연결」(설치 필요 없음)</td><td>관리자 PC에 애니데스크 설치</td></tr>
+    </tbody>
+  </table></div>
+  <div class="panel gold"><b>포털은 두 가지를 함께 씁니다.</b> 관리자가 크롬 원격 데스크톱으로 바꿔도 <b>휴대폰으로 들어온 FC에게는 자동으로 애니데스크 앱</b>을 안내합니다. 휴대폰 화면 문제는 애니데스크로, PC 문제는 크롬 원격 데스크톱으로 도와주면 됩니다.</div>
+  <div class="flow">
+    <div><b>① FC</b>크롬에서 remotedesktop.google.com/support 열기</div>
+    <div><b>② FC</b>「코드 생성」 → 12자리 코드를 포털로 보내기</div>
+    <div class="a"><b>③ 관리자</b>같은 주소 「지원하기」에 코드 넣고 「연결」</div>
+    <div><b>④ FC</b>관리자 이메일 확인 후 「공유」</div>
+  </div>
+</section>
+
+<section id="s2">
+  <h2>FC용 · 원격 지원 받기 <small>PC(Windows · Mac)</small></h2>
+  <p class="lead">처음 한 번만 설치(2단계)가 있고, 두 번째부터는 1 → 3 → 4 → 5단계만 하면 됩니다. 걸리는 시간은 처음 약 3분, 다음부터 1분입니다.</p>
+
+  <div class="step"><div class="no">1</div><div>
+    <h3>크롬으로 원격 지원 페이지 열기</h3>
+    <p><b>크롬(Chrome)</b>을 열고 주소창에 <b>remotedesktop.google.com/support</b> 를 넣습니다. 포털 「원격 지원 요청」 화면의 <span class="kbd go">크롬 원격 지원 페이지 열기</span> 버튼을 눌러도 됩니다.</p>
+    <p class="sub">엣지·네이버 웨일·인터넷 익스플로러가 아니라 <b>크롬</b>이어야 합니다. 크롬이 없으면 google.com/chrome 에서 먼저 받으세요.</p>
+    <p>오른쪽 위에 구글 계정 그림이 없으면 <b>구글 계정(Gmail)으로 로그인</b>합니다. 구글 계정이 없으면 관리자에게 전화로 알려 주세요.</p>
+  </div></div>
+
+  <div class="step"><div class="no">2</div><div>
+    <h3>처음 한 번만: 프로그램 설치</h3>
+    <div class="fig" style="margin-top:22px">
+      <div class="bar"><i></i><i></i><i></i><span class="url">remotedesktop.google.com/support</span></div>
+      <div class="body"><div class="cards">
+        <div class="c"><div class="t">지원 받기 (Get Support)</div><div class="s">이 컴퓨터를 공유하려면 Chrome 원격 데스크톱을 다운로드하세요.</div><span class="fb pri hit">⬇ 다운로드</span></div>
+        <div class="c"><div class="t">지원하기 (Give Support)</div><div class="s">다른 컴퓨터에 연결하려면 코드를 입력하세요.</div><div class="inbox">액세스 코드</div></div>
+      </div></div>
+      <span class="bub" style="left:30px;top:-14px">① FC는 왼쪽 「지원 받기」 쪽</span>
+    </div>
+    <p class="cap">그림은 이해를 돕기 위한 예시입니다. 실제 화면의 글자·배치는 조금 다를 수 있습니다(예: 「지원하기」가 「지원 제공」으로 보이기도 함).</p>
+    <ol class="tight">
+      <li>「지원 받기」 칸의 <span class="kbd">다운로드</span>(파란 화살표)를 누르면 크롬 웹 스토어가 열립니다.</li>
+      <li><span class="kbd">Chrome에 추가</span> → <span class="kbd">확장 프로그램 추가</span>를 누릅니다.</li>
+      <li>원래 화면으로 돌아오면 <span class="kbd go">동의 및 설치</span>(Accept &amp; Install)가 보입니다. 누르면 설치 파일이 받아집니다.
+        <ul class="tight"><li><b>Windows</b>: 받은 <b>chromeremotedesktophost.msi</b> 를 열고 「이 앱이 디바이스를 변경하도록 허용하시겠어요?」에 「예」.</li>
+        <li><b>Mac</b>: 받은 파일을 열어 설치한 뒤 <b>시스템 설정 › 개인정보 보호 및 보안</b>에서 「손쉬운 사용」과 「화면 기록(화면 및 시스템 오디오 녹음)」을 <b>ChromeRemoteDesktopHost</b>에 켭니다. 이걸 안 켜면 관리자에게 화면이 검게 보입니다.</li></ul></li>
+    </ol>
+    <p class="sub">회사 PC 보안 프로그램이 설치를 막으면 「안 될 때」를 보세요. 보안 프로그램을 임의로 끄면 안 됩니다.</p>
+  </div></div>
+
+  <div class="step"><div class="no">3</div><div>
+    <h3>「코드 생성」을 눌러 12자리 코드 만들기</h3>
+    <div class="fig" style="margin-top:22px;max-width:420px">
+      <div class="bar"><i></i><i></i><i></i><span class="url">remotedesktop.google.com/support</span></div>
+      <div class="body"><div class="c"><div class="t">지원 받기</div><span class="fb pri">+ 코드 생성</span>
+        <div class="code hit" style="display:inline-block;margin-top:12px;padding:2px 8px">1234 5678 9012</div>
+        <div class="s">이 코드는 4:59 후에 만료됩니다</div></div></div>
+      <span class="bub" style="left:150px;top:-14px">② 이 숫자 12자리</span>
+    </div>
+    <p class="cap">숫자는 예시입니다.</p>
+    <p><span class="kbd go">+ 코드 생성</span>(Generate Code)을 누르면 숫자 12자리가 나옵니다. 이 코드는 <b>한 번만 쓰이고 약 5분 뒤 없어집니다.</b> 그래서 만들자마자 바로 다음 단계로 보내야 합니다.</p>
+  </div></div>
+
+  <div class="step"><div class="no">4</div><div>
+    <h3>포털 「원격 지원 요청」으로 코드 보내기</h3>
+    <p>포털 메뉴 <b>교육 · 연계 › 원격 지원 요청</b>(도우미에게 「원격 지원」이라고 해도 열림) 3단계 칸에 12자리를 넣고, 도움 필요한 일과 짧은 메모를 골라 <span class="kbd go">관리자에게 보내기</span>.</p>
+    <p class="sub">포털에서 보낼 수 없을 때는 「카톡으로 보낼 글 복사」를 눌러 관리자에게 카톡·문자로 보냅니다. 크롬 원격 지원 탭은 <b>닫지 말고 켜 둔 채로</b> 기다립니다. 5분이 지나 관리자가 「새 코드 요청」을 보내면 3단계를 다시 합니다.</p>
+  </div></div>
+
+  <div class="step"><div class="no">5</div><div>
+    <h3>관리자가 연결하면 이메일을 확인하고 「공유」</h3>
+    <div class="fig" style="margin-top:22px;max-width:480px">
+      <div class="body"><div class="dlg"><b>admin○○○@gmail.com 님이 컴퓨터를 보고 제어하려고 합니다.</b>
+        <div class="s" style="font-size:13px;color:var(--mut);margin-top:4px">공유하면 이 사용자가 내 컴퓨터를 완전히 제어할 수 있습니다.</div>
+        <div class="btns"><span class="fb">취소</span><span class="fb pri hit">공유</span></div></div></div>
+      <span class="bub" style="right:16px;top:-14px">③ 우리 관리자 이메일이면 「공유」</span>
+    </div>
+    <ul class="tight">
+      <li>창에 보이는 이메일이 <b>우리 관리자 이메일인지 꼭 확인</b>하고 <span class="kbd go">공유</span>(Share)를 누릅니다. 모르는 이메일이면 「취소」.</li>
+      <li>공유 중에는 <b>30분마다</b> 「계속 공유하시겠습니까?」가 뜹니다. <span class="kbd">계속</span>을 눌러야 연결이 이어집니다.</li>
+      <li>끝나면 화면 아래 <span class="kbd">공유 중지</span>(Stop Sharing)를 누르거나 크롬 원격 지원 탭을 닫습니다. 중지하면 관리자는 다시 들어올 수 없습니다.</li>
+    </ul>
+  </div></div>
+  <div class="panel bad"><b>휴대폰은 안 됩니다.</b> 크롬 원격 데스크톱은 휴대폰 화면을 보여 줄 수 없습니다. 휴대폰 화면 문제는 포털 「원격 지원 요청」을 휴대폰에서 열면 애니데스크 앱 안내가 나오니 그대로 따라 하세요.</div>
+</section>
+
+<section id="s3" class="pb">
+  <h2>관리자용 · 원격 지원하기 <small>관리자 PC</small></h2>
+  <p class="lead">관리자는 설치할 것이 없습니다. 크롬과 구글 계정만 있으면 됩니다. FC 화면의 확인 창에 관리자 이메일이 보이므로, <b>회사에서 정한 한 계정</b>으로 늘 로그인해 두는 것이 좋습니다(FC에게 그 이메일을 미리 알려 두면 사칭을 막을 수 있습니다).</p>
+
+  <div class="step admin"><div class="no">1</div><div>
+    <h3>요청 확인</h3>
+    <p>포털 관리자 홈에 <b>「원격 지원 요청 · 기다리는 FC」</b> 띠가 나오면 누르거나, 관리자 페이지 <b>「원격 지원」</b> 탭을 엽니다. 요청 줄에 <b>크롬 원격 데스크톱 코드</b>와 보낸 시각, 도움 필요한 일이 보입니다.</p>
+    <p class="sub">코드는 약 5분만 쓰입니다. 보낸 지 5분이 지나면 줄에 「○분 전 코드 · 만료됐을 수 있음」이 붙습니다.</p>
+  </div></div>
+
+  <div class="step admin"><div class="no">2</div><div>
+    <h3>「코드 복사 + 크롬 원격 지원 열기」 → 「지원하기」에 붙여 넣고 「연결」</h3>
+    <div class="fig" style="margin-top:22px;max-width:520px">
+      <div class="bar"><i></i><i></i><i></i><span class="url">remotedesktop.google.com/support</span></div>
+      <div class="body"><div class="c"><div class="t">지원하기 (Give Support)</div>
+        <div class="inbox hit" style="color:var(--ink);font-weight:700;letter-spacing:.06em">1234 5678 9012</div><span class="fb pri">연결</span></div></div>
+      <span class="bub" style="left:24px;top:-14px">④ Ctrl+V로 붙여 넣고 「연결」</span>
+    </div>
+    <p>요청 줄의 <span class="kbd go">코드 복사 + 크롬 원격 지원 열기</span>를 누르면 코드가 복사되고 새 탭이 열립니다. 「지원하기」 칸을 누르고 <b>Ctrl+V</b> → <span class="kbd go">연결</span>(Connect). 포털의 상태는 저절로 「관리자가 접속 중」으로 바뀌어 FC 화면에 보입니다.</p>
+  </div></div>
+
+  <div class="step admin"><div class="no">3</div><div>
+    <h3>FC가 「공유」를 누르면 화면이 보임</h3>
+    <p>FC에게 전화로 「지금 창에 뜬 이메일이 ○○○@gmail.com 이면 공유 눌러 주세요」라고 말해 주면 빠릅니다. 연결되면 FC 화면을 보고 마우스·키보드로 대신 눌러 줄 수 있습니다.</p>
+    <p class="sub">「코드가 잘못되었거나 만료되었습니다」가 나오면 포털 요청 줄의 <span class="kbd">새 코드 요청</span>을 누릅니다. FC 화면에 「코드 생성을 다시 눌러 새 코드를 보내 주세요」가 보입니다.</p>
+  </div></div>
+
+  <div class="step admin"><div class="no">4</div><div>
+    <h3>끝내기</h3>
+    <p>화면 오른쪽(또는 위쪽) 메뉴의 <span class="kbd">연결 해제</span>(Disconnect)를 누르거나 탭을 닫습니다. 포털 요청 줄에서 <span class="kbd">끝남</span>을 누르고, 필요하면 답 칸에 한 줄(예: 「출력 버튼 고쳤습니다」)을 적어 「답 보내기」. 요청은 3일 뒤 저절로 지워집니다.</p>
+  </div></div>
+  <div class="panel gold"><b>휴대폰 FC 요청</b>은 애니데스크 주소(9~10자리)로 들어옵니다. 그 줄에는 「애니데스크로 연결」 버튼이 나오니 지금처럼 애니데스크로 도와주면 됩니다.</div>
+</section>
+
+<section id="s4">
+  <h2>포털에서 쓰는 순서 <small>교체한 뒤</small></h2>
+  <div class="two">
+    <div class="panel"><h3 style="margin-top:0">FC 화면 「원격 지원 요청」</h3>
+      <ol class="tight"><li>제목 옆에 <b>크롬 원격 데스크톱</b> 표시</li><li>① 크롬 원격 지원 페이지 열기 · 그림 설명서 보기</li><li>② 처음 한 번만 설치</li><li>③ 코드 생성 → 12자리 넣고 보내기</li><li>④ 「공유」 · 30분마다 「계속」 · 「공유 중지」</li><li>위쪽 「내 요청」에 기다리는 중 / 관리자가 접속 중 / 끝남과 관리자 답이 보임(20초마다)</li></ol></div>
+    <div class="panel"><h3 style="margin-top:0">관리자 페이지 「원격 지원」 탭</h3>
+      <ol class="tight"><li>맨 위 <b>FC에게 보일 원격 프로그램</b>: 애니데스크 ↔ 크롬 원격 데스크톱 버튼</li><li>요청 목록(30초마다 새로 봄)</li><li>크롬 요청: 코드 복사 + 크롬 원격 지원 열기 · 새 코드 요청 · 코드 복사</li><li>애니데스크 요청: 애니데스크로 연결 · 주소 복사</li><li>접속 중 · 끝남 · 답 보내기 · 지우기</li></ol></div>
+  </div>
+</section>
+
+<section id="s5">
+  <h2>안 될 때</h2>
+  <div class="tw"><table>
+    <thead><tr><th style="width:30%">이런 화면·증상</th><th style="width:28%">까닭</th><th>이렇게 하세요</th></tr></thead>
+    <tbody>
+      <tr><td class="k">코드가 잘못되었거나 만료됨</td><td>5분이 지났거나 이미 한 번 쓴 코드</td><td>FC가 「코드 생성」을 다시 눌러 새 코드를 보냄(관리자는 「새 코드 요청」)</td></tr>
+      <tr><td class="k">「다운로드」가 안 보이고 로그인하라고 함</td><td>크롬에 구글 계정 로그인이 안 됨</td><td>오른쪽 위 「로그인」으로 구글 계정 로그인 후 다시 열기</td></tr>
+      <tr><td class="k">엣지·웨일에서 안 열림</td><td>크롬 전용 기능</td><td>크롬을 설치해 크롬에서 열기</td></tr>
+      <tr><td class="k">설치 파일이 막힘·관리자 권한 요구</td><td>회사 PC 보안 프로그램·권한</td><td>집 PC로 하거나 관리자에게 전화. 회사 PC는 전산 담당 허락 없이 보안 프로그램을 끄지 않기</td></tr>
+      <tr><td class="k">관리자에게 화면이 검게 보임(Mac)</td><td>화면 기록·손쉬운 사용 허용 안 함</td><td>시스템 설정 › 개인정보 보호 및 보안에서 ChromeRemoteDesktopHost 허용 후 다시 연결</td></tr>
+      <tr><td class="k">「연결 중…」에서 멈춤</td><td>회사 와이파이·방화벽이 막음</td><td>휴대폰 핫스팟으로 바꿔 보기. 전산 담당에게는 「외부 UDP, TCP 443, TCP·UDP 3478 허용」이라고 전하기</td></tr>
+      <tr><td class="k">30분쯤 지나 끊김</td><td>「계속 공유」를 누르지 않음</td><td>FC가 「코드 생성」부터 다시. 긴 작업이면 30분마다 「계속」 누르기</td></tr>
+      <tr><td class="k">포털에서 보내기가 안 됨(「12자리로 넣어 주세요」 반복)</td><td>숫자가 12자리가 아니거나 계정 서버가 아직 v10</td><td>숫자만 12자리 확인. 계속되면 「카톡으로 보낼 글 복사」로 보내고 관리자에게 알림</td></tr>
+      <tr><td class="k">휴대폰 문제</td><td>크롬 원격 데스크톱은 휴대폰 공유 불가</td><td>휴대폰에서 포털 「원격 지원 요청」 → 애니데스크 앱 안내대로</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="s6">
+  <h2>안전 수칙</h2>
+  <div class="panel">
+    <ul class="tight">
+      <li>코드는 <b>우리 관리자에게만</b> 포털이나 카톡으로 보냅니다. 전화로 불러 달라는 모르는 사람에게는 알려 주지 않습니다.</li>
+      <li>「공유」 전에 창에 뜬 <b>이메일이 우리 관리자 이메일인지</b> 꼭 확인합니다.</li>
+      <li>「보험사·은행·금융감독원·수사기관」이라며 원격 연결이나 코드를 요구하면 <b>사기</b>입니다. 바로 끊고 관리자에게 알립니다.</li>
+      <li>연결 전에 <b>고객 자료·주민번호가 보이는 화면은 닫아 둡니다.</b> 관리자는 고객 정보를 따로 받지 않습니다.</li>
+      <li>끝나면 반드시 「공유 중지」. 코드는 한 번만 쓰이므로 끝난 뒤에는 같은 코드로 다시 들어올 수 없습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="s7" class="pb">
+  <h2>관리자용 · 포털을 크롬 원격 데스크톱으로 바꾸는 방법</h2>
+  <p class="lead">지금 사이트는 애니데스크 그대로입니다. 바꿀 준비(포털 v11.16 · 원격 지원 v2.0 · 계정 서버 v11)는 따로 만들어 두었고, 필요할 때 아래 순서로 바꿉니다. 언제든 같은 버튼으로 애니데스크로 되돌릴 수 있습니다.</p>
+  <div class="step admin"><div class="no">1</div><div><h3>계정 서버를 v11로 바꾸기</h3><p>클라우드플레어 kif-auth 워커 편집기에 새 worker.js(v11)를 붙여 넣고 배포합니다. v11은 크롬 원격 데스크톱 12자리 코드를 받고, 애니데스크 요청은 그대로 받습니다. 주소를 열어 <b>"ver":11</b>, <b>"rs":2</b>가 보이면 됩니다.</p></div></div>
+  <div class="step admin"><div class="no">2</div><div><h3>포털 v11.16 반영</h3><p>준비해 둔 변경(원격 지원 v2.0)을 사이트에 반영합니다. 반영해도 기본값이 애니데스크라 FC 화면은 바뀌지 않습니다. Claude에게 「크롬 원격 데스크톱 교체 반영해 줘」라고 하면 됩니다.</p></div></div>
+  <div class="step admin"><div class="no">3</div><div><h3>버튼 하나로 바꾸기</h3><p>관리자 페이지 「원격 지원」 탭 맨 위 <b>FC에게 보일 원격 프로그램</b>에서 <span class="kbd go">크롬 원격 데스크톱으로 바꾸기</span>를 누릅니다(바로 저장 연결 필요). 1~2분 뒤 모든 FC의 PC 화면이 크롬 원격 데스크톱 안내로 바뀝니다. 되돌릴 때는 「애니데스크로 바꾸기」.</p></div></div>
+  <div class="step admin"><div class="no">4</div><div><h3>FC에게 알리기</h3><p>이 설명서 2장(FC용)을 PDF로 단톡방에 올리고, 관리자 구글 이메일을 함께 알려 줍니다. 포털 도우미에게 「크롬 원격」, 「코드 생성」이라고 물어도 사용 방법이 나옵니다.</p></div></div>
+</section>
+
+</div>
+<footer>
+  한국보험금융(주) 한보금on 활동지원 · 크롬 원격 데스크톱 원격 지원 안내 v1.0 · 2026-12-29<br>
+  근거: Google Chrome 도움말 「Chrome 원격 데스크톱으로 다른 컴퓨터에 액세스하기」(support.google.com/chrome/answer/1649523) — 지원 받기·코드 생성·공유·30분마다 계속 공유 확인·방화벽(UDP, TCP 443, 3478). 코드 유효 시간(약 5분)은 구글 화면의 남은 시간 표시 기준이며 바뀔 수 있습니다. 그림은 설명용 예시입니다.
+</footer>
+</body>
+</html>
