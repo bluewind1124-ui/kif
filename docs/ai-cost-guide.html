@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI별 API 충전 방법과 비용 안내 · 한보금on</title>
+<style>
+:root{--navy:#1b2a4a;--navy2:#2c3e66;--gold:#b8913a;--gold2:#f4ecd8;--ink:#222;--mut:#5d6472;--line:#d9dde5;--ok:#1d7f47;--warn:#a5551a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#f6f7f9;line-height:1.65;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 60px}
+header{background:var(--navy);color:#fff;padding:28px 22px 22px;border-bottom:4px solid var(--gold)}
+header .in{max-width:980px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:26px;letter-spacing:-.5px}
+header p{margin:0;color:#d8deea;font-size:15px}
+.ver{display:inline-block;margin-top:10px;font-size:13px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:4px}
+h2{font-size:21px;color:var(--navy);border-left:6px solid var(--gold);padding-left:10px;margin:38px 0 12px}
+h3{font-size:17px;color:var(--navy2);margin:22px 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:12px 0}
+.key{background:var(--gold2);border:1px solid #e3d3ac}
+.warn{background:#fff6ee;border:1px solid #f0cfae}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14.5px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:center;vertical-align:middle}
+th{background:var(--navy);color:#fff;font-weight:600}
+td.l,th.l{text-align:left}
+tr.rec td{background:#fbf6e9;font-weight:600}
+.tw{overflow-x:auto}
+ol li,ul li{margin:4px 0}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 10px 8px 44px;margin:6px 0;background:#fff;border:1px solid var(--line);border-radius:6px}
+.steps li:before{content:counter(s);position:absolute;left:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:24px}
+.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;padding:6px 12px;border-radius:5px;font-size:14px;margin:4px 6px 4px 0}
+.btn.g{background:var(--gold)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tabs button{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:8px 14px;border-radius:6px 6px 0 0;font-size:15px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--navy);color:#fff}
+.pane{display:none;border:1px solid var(--navy);border-radius:0 6px 6px 6px;padding:14px 16px;background:#fff}
+.pane.on{display:block}
+.wallet{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wallet .w{border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.wallet .w b.h{display:block;font-size:16px;color:var(--navy);margin-bottom:4px}
+.wallet .w.api{border-color:var(--gold)}
+.mut{color:var(--mut);font-size:14px}
+.big{font-size:18px;font-weight:700;color:var(--navy)}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.calc label{font-size:15px}
+.calc select,.calc input{font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;font-family:inherit}
+.calc input{width:80px}
+#cOut{margin-top:10px}
+footer{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:640px){.wallet{grid-template-columns:1fr}header h1{font-size:21px}body{font-size:15px}th,td{padding:5px 4px;font-size:13px}}
+@media print{body{background:#fff}.tabs{display:none}.pane{display:block!important;border:none;padding:0;margin-bottom:14px}.pane:before{content:attr(data-name);display:block;font-weight:700;color:var(--navy);font-size:17px;margin:10px 0 4px}.calc,.noprint{display:none}h2{break-after:avoid}table,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>AI별 API 충전 방법과 비용 안내</h1>
+<p>포털 AI 기능(AI보장분석·약관 분석·도우미)에 쓰는 내 AI 키의 충전 금액 정하는 법, 충전 금액별로 고객 몇 명을 분석할 수 있는지 정리했습니다.</p>
+<span class="ver">v1.1 · 2026-12-29 기준 · 가격은 각 AI 회사 공식 요금표</span>
+</div></header>
+<div class="wrap">
+
+<div class="card key"><span class="big">FC 한 명, 한 달에 얼마 충전하면 되나요?</span>
+<p style="margin:8px 0 6px">보통 FC(한 달 고객 10명 내외 보장분석 + 약관 분석 몇 건) 기준으로 <b>처음 20달러(약 3만 원)</b>를 충전하고, 한 달 쓰는 돈은 아래 정도입니다.</p>
+<div class="tw"><table>
+<tr><th class="l">쓰는 AI (포털 추천 모델)</th><th>한 달 쓰는 돈 (고객 10명 기준)</th><th>처음 충전</th><th>자동 충전 쓴다면</th></tr>
+<tr><td class="l">Claude · claude-opus-5-5 (가장 정확)</td><td><b>약 4~5만 원</b> (30달러 안팎)</td><td>20달러</td><td>5달러 아래 → 20달러까지, 월 한도 40달러</td></tr>
+<tr><td class="l">ChatGPT · gpt-6.2-sol</td><td><b>약 2~3만 원</b> (15달러 안팎)</td><td>10~20달러</td><td>5달러 아래 → 15달러까지, 월 한도 20달러</td></tr>
+<tr><td class="l">Gemini · gemini-3.8-flash</td><td><b>약 2만 원</b> (12달러 안팎) · 고객 하루 1명 이하면 무료 키로도 가능</td><td>10달러</td><td>5달러 아래 → 10달러까지, 월 한도 20달러</td></tr>
+</table></div>
+<p class="mut" style="margin:6px 0 0">고객을 한 달 5명 이하로 보면 위 금액의 절반, 20명 이상이면 두 배로 보시면 됩니다. Claude 월 구독(약 3만 원)과는 별개로 드는 돈입니다.</p></div>
+
+<h2 id="menus">API(충전한 AI 키)가 필요한 메뉴</h2>
+<div class="tw"><table>
+<tr><th class="l">메뉴</th><th>AI 키</th><th class="l">AI가 하는 일</th><th>비용</th></tr>
+<tr class="rec"><td class="l">AI보장분석 기본형</td><td>필요</td><td class="l">증권·가입설계서 읽기(담보·금액 표로), 유리·불리 코멘트, 제안 포인트 문장, 상세형의 최근 기사 자동 검색</td><td>가장 많이 듦<br>고객 1명 AI 약 15번</td></tr>
+<tr class="rec"><td class="l">AI보장분석 고급형</td><td>필요</td><td class="l">증권·설계서 AI 판독, 「자료로 채우기」, 「AI 의견 초안 받기」</td><td>고객 1명 몇 번</td></tr>
+<tr class="rec"><td class="l">약관 분석</td><td>필요</td><td class="l">약관 PDF를 읽고 질문에 답, 보장 범위·면책·감액 조항 표, 「AI로 그림 읽기」</td><td>약관 1건 약 3번<br>(1번이 큼)</td></tr>
+<tr><td class="l">도우미(챗봇)</td><td>없어도 됨</td><td class="l">기본 안내는 키 없이 됨. 키가 있으면 알아듣지 못한 말만 AI가 해석</td><td>아주 적음</td></tr>
+<tr><td class="l">관리자 · 상품 비교자료 올리기, 담보 사전 넣기, 샘플 올리기</td><td>관리자 키 필요</td><td class="l">PDF·PPT를 표로 바꾸기, 담보 읽기</td><td>올릴 때만</td></tr>
+<tr><td class="l">상품 비교, 대표 상품 가설, 이달의 컨셉, 소식지·시상·일정, 교육센터, 금융계산기, 언더라이팅 인수기준, 보험금 청구서, 자동차 비교견적, 상조, 내 자료함, 원격 지원 요청</td><td>필요 없음</td><td class="l">AI를 쓰지 않습니다</td><td>무료</td></tr>
+</table></div>
+<p class="mut">정리하면, FC는 <b>AI보장분석과 약관 분석</b>을 쓸 때만 충전이 필요합니다. 키 없이도 「복사·붙여넣기」 방식으로 쓸 수 있지만 단계마다 직접 붙여넣어야 해서 번거롭습니다.</p>
+
+<h2 id="models">AI 모델별 안내</h2>
+<p class="mut" style="margin-top:-4px">「내 AI 등록」 3단계 또는 「연결된 AI」 줄의 ⚙ 모델 고르기에서 바꿉니다. 비워 두면 굵게 표시한 추천 모델을 씁니다. 비용은 고객 1명 보장분석 어림값입니다.</p>
+<div class="tw"><table>
+<tr><th class="l">AI · 모델</th><th class="l">특징</th><th>잘 맞는 일</th><th>고객 1명</th><th>무료 키</th></tr>
+<tr class="rec"><td class="l">Claude · claude-opus-5-5</td><td class="l">표·숫자를 가장 정확하게 읽음</td><td>복잡한 증권·가입설계서, 가족 여러 건</td><td>약 3,600원</td><td>없음</td></tr>
+<tr><td class="l">Claude · claude-sonnet-5-5</td><td class="l">빠르고 저렴, 정확도 조금 낮음</td><td>보통 증권, 약관 분석</td><td>약 1,800원</td><td>없음</td></tr>
+<tr><td class="l">Claude · claude-haiku-5-5</td><td class="l">가장 빠르고 저렴</td><td>간단한 자료, 도우미</td><td>약 90원</td><td>없음</td></tr>
+<tr class="rec"><td class="l">ChatGPT · gpt-6.2-sol</td><td class="l">정확도와 비용의 균형</td><td>대부분의 보장분석</td><td>약 1,800원</td><td>없음</td></tr>
+<tr><td class="l">ChatGPT · gpt-6.3-astra</td><td class="l">가장 정확, 비용 약 4배</td><td>읽기 어려운 스캔본</td><td>약 7,200원</td><td>없음</td></tr>
+<tr><td class="l">ChatGPT · gpt-6-luna</td><td class="l">가장 저렴</td><td>간단한 자료, 도우미</td><td>약 90원</td><td>없음</td></tr>
+<tr class="rec"><td class="l">Gemini · gemini-3.8-flash</td><td class="l">무료 키로도 사용 가능, 저렴</td><td>하루 고객 1명 이하면 무료로</td><td>약 1,350원</td><td>있음 (하루 약 20번)</td></tr>
+<tr><td class="l">Gemini · gemini-3.1-pro-preview</td><td class="l">더 정확, 결제한 키만</td><td>복잡한 자료</td><td>약 2,000원</td><td>없음</td></tr>
+<tr><td class="l">Gemini · gemini-3.5-flash-lite</td><td class="l">가장 빠르고 저렴</td><td>간단한 자료, 도우미</td><td>약 360원</td><td>있음</td></tr>
+</table></div>
+<p class="mut">저렴한 모델은 표가 복잡한 자료에서 담보를 빠뜨릴 수 있습니다. 보장분석은 추천 모델로 하고, 결과 숫자는 늘 가입설계서와 대조하세요.</p>
+
+<h2 id="wallet">1. 먼저 꼭 아실 것 · 구독료와 API 충전은 다른 돈입니다</h2>
+<div class="wallet">
+ <div class="w"><b class="h">지갑 ① 월 구독 (채팅용)</b>Claude Pro, ChatGPT Plus, Google AI Pro처럼 매달 약 3만 원 내는 요금제입니다. 그 회사 앱·웹사이트에서 <b>직접 대화할 때만</b> 씁니다.<p class="mut">포털은 이 돈을 쓰지 못합니다.</p></div>
+ <div class="w api"><b class="h">지갑 ② API 크레딧 (포털용)</b>개발자 사이트(콘솔)에서 <b>미리 충전</b>해 두고, 포털이 AI를 부를 때마다 쓴 만큼 빠져나갑니다. 내 AI 키는 이 지갑의 열쇠입니다.<p class="mut">잔액이 0이면 키가 맞아도 AI가 멈춥니다.</p></div>
+</div>
+<div class="card warn"><b>포털에 이런 문구가 보이면 지갑 ②가 비었다는 뜻입니다</b>
+<ul><li>Claude: <i>"Your credit balance is too low to access the Anthropic API"</i> (credit balance is too low)</li>
+<li>ChatGPT: <i>"You exceeded your current quota"</i> 또는 insufficient_quota</li>
+<li>Gemini: 오류 번호 402, 또는 "결제·크레딧" 관련 문구</li>
+<li>포털 안내: 「AI 계정 잔액(크레딧)이 부족합니다」</li></ul>
+충전한 뒤 포털에서 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르면 이어서 읽습니다. 키를 다시 만들 필요는 없습니다.</div>
+
+<h2>2. 한눈에 비교</h2>
+<div class="tw"><table>
+<tr><th class="l">항목</th><th>Claude</th><th>ChatGPT (OpenAI)</th><th>Gemini (Google)</th></tr>
+<tr><td class="l">충전 사이트</td><td>platform.claude.com<br><span class="mut">(옛 console.anthropic.com)</span></td><td>platform.openai.com</td><td>aistudio.google.com</td></tr>
+<tr><td class="l">무료로 쓰기</td><td>없음 (충전 필요)</td><td>없음 (충전 필요)</td><td>있음 · 무료 키는 하루 약 20번 정도로 적음</td></tr>
+<tr><td class="l">결제 방식</td><td>선불 충전</td><td>선불 충전</td><td>선불 충전(새 사용자 기본) 또는 월말 후불</td></tr>
+<tr><td class="l">최소 충전</td><td>소액부터 가능 <span class="mut">(화면에서 금액 입력)</span></td><td>5달러 (기본 10달러)</td><td>5달러 (최대 5,000달러)</td></tr>
+<tr><td class="l">자동 충전</td><td>있음 · 잔액이 얼마 아래로 떨어지면 얼마까지 채우기</td><td>있음 · 처음 설정할 때 켜져 있음, 월 한도 설정 가능</td><td>있음 · 충전 금액·기준 잔액·월 한도 설정</td></tr>
+<tr><td class="l">월 사용 한도</td><td>설정 › 한도(Limits)에서 월 한도 지정</td><td>결제 화면의 자동 충전 월 한도</td><td>Spend 화면 › 월 지출 한도(시험 기능)</td></tr>
+<tr><td class="l">유효기간·환불</td><td>구매 후 1년, 환불 안 됨</td><td>구매 후 1년, 환불 안 됨</td><td>구매 후 12개월, 대체로 환불 안 됨</td></tr>
+<tr><td class="l">포털 추천 모델</td><td>claude-opus-5-5</td><td>gpt-6.2-sol</td><td>gemini-3.8-flash</td></tr>
+</table></div>
+<p class="mut">결제는 해외 카드(비자·마스터)로 달러 결제됩니다. 카드사 해외 결제 수수료와 부가세(10%)가 붙을 수 있습니다.</p>
+
+<h2 id="charge">3. AI별 충전 · 금액 설정 방법</h2>
+<div class="tabs noprint" role="tablist">
+ <button class="on" data-t="c">Claude</button><button data-t="o">ChatGPT</button><button data-t="g">Gemini</button>
+</div>
+<div class="pane on" id="p-c" data-name="Claude 충전 방법">
+<ol class="steps">
+<li><b>platform.claude.com</b>에 로그인합니다. 포털 키를 만든 그 계정이어야 합니다. (console.anthropic.com으로 들어가도 같은 곳으로 갑니다)</li>
+<li>왼쪽 아래 설정 › <b>Billing</b>(결제)을 엽니다. 처음이면 결제 카드와 주소를 등록합니다.</li>
+<li><b>Buy credits</b>(크레딧 구매)를 누르고 금액을 넣습니다. 처음에는 <b>10~20달러</b>를 권합니다. 결제하면 바로 잔액에 들어옵니다.</li>
+<li>떨어질 때마다 충전하기 번거로우면 같은 화면의 <b>Set up auto-reload</b>(자동 충전)에서 "잔액이 5달러 아래로 떨어지면 → 20달러까지 채우기"처럼 정하고 켭니다. 지금 잔액이 기준보다 낮으면 켜는 순간 바로 결제됩니다.</li>
+<li>쓰는 돈을 묶어 두려면 설정 › <b>Limits</b>(한도)에서 한 달에 쓸 최대 금액(예: 30달러)을 정합니다.</li>
+<li>Usage(사용량) 화면에서 날짜별로 얼마 썼는지 볼 수 있습니다.</li>
+</ol>
+<div class="card key"><b>Claude 월 구독(Pro)을 쓰고 계셔도</b> API 크레딧은 따로 충전해야 합니다. 일부 상위 요금제는 매달 API 크레딧이 들어 있기도 하니, Billing 화면에 잔액이 있는지 먼저 보세요.</div>
+<a class="btn" href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener">Claude 결제 화면 열기</a>
+</div>
+<div class="pane" id="p-o" data-name="ChatGPT(OpenAI) 충전 방법">
+<ol class="steps">
+<li><b>platform.openai.com</b>에 로그인합니다. (chatgpt.com 계정과 같은 아이디여도 결제는 따로입니다)</li>
+<li>오른쪽 위 톱니(Settings) › <b>Billing</b>(결제) › <b>Overview</b>를 엽니다.</li>
+<li>처음이면 <b>Add payment details</b>(결제 수단 추가)로 카드를 넣고 첫 충전 금액을 정합니다. 최소 5달러, 기본 10달러입니다.</li>
+<li>이때 <b>자동 충전(Auto recharge)</b>이 켜진 채로 나옵니다. 원치 않으면 끄고, 켜 둘 경우 "잔액 기준·채울 금액·한 달 자동 충전 한도"를 꼭 정하세요.</li>
+<li>더 넣을 때는 같은 화면의 <b>Add to credit balance</b>(잔액 추가)를 누릅니다.</li>
+<li>Usage(사용량) 화면에서 쓴 금액을 확인합니다.</li>
+</ol>
+<a class="btn" href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener">OpenAI 결제 화면 열기</a>
+</div>
+<div class="pane" id="p-g" data-name="Gemini 충전 방법">
+<ol class="steps">
+<li><b>aistudio.google.com</b>에 구글 계정으로 로그인합니다.</li>
+<li>왼쪽 <b>API keys</b>(또는 Projects) 화면에서 내 키가 들어 있는 프로젝트 줄의 <b>Set up billing</b>(결제 설정)을 누릅니다.</li>
+<li>나라(대한민국)·연락처·카드를 넣고 결제 계정을 만듭니다. 최소 <b>5달러</b>를 미리 충전합니다(선불). 계정에 따라 후불(월말 청구)로 잡힐 수도 있습니다.</li>
+<li>더 넣을 때는 <b>Billing</b> 화면 › <b>Buy credits</b>(최소 5달러, 최대 5,000달러).</li>
+<li>자동 충전: Billing 화면 「Available credits」 칸 › <b>Setup auto-reload</b> › 충전 금액·기준 잔액, <b>Monthly Limit</b>(월 한도)까지 정합니다.</li>
+<li>월 사용 한도: <b>Spend</b> 화면 › Monthly spend cap › Edit spend cap. 한도를 넘어도 약 10분은 더 쓰일 수 있습니다.</li>
+</ol>
+<div class="card key"><b>무료 키로도 됩니다. 다만</b> 무료 키는 하루 약 20번 정도만 부를 수 있어, 고객 1명(10~20번)만 해도 하루 한도가 찹니다. 하루에 고객을 2명 이상 본다면 결제를 켜세요. 결제를 켜면 같은 키 그대로 한도가 늘어납니다.</div>
+<a class="btn" href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio 열기</a>
+</div>
+
+<h2 id="cost">4. 얼마 충전하면 몇 명 분석할 수 있나</h2>
+<div class="card">포털 사용량 기준 어림값입니다. <b>고객 1명 AI보장분석 = AI 약 15번</b>(자료 양에 따라 10~20번), <b>약관 분석 1건 = 약 3번</b>(약관이 길어 1번이 큼)으로 계산했습니다. 1달러는 환율·부가세·해외 결제 수수료를 합쳐 <b>약 1,500원</b>으로 잡았습니다. 자세한 기준은 맨 아래 「계산 기준」을 보세요.</div>
+<div class="tw"><table>
+<tr><th class="l">AI · 모델</th><th>AI 1번</th><th>고객 1명<br>보장분석</th><th>약관 분석<br>1건</th><th>5달러로</th><th>10달러로</th><th>20달러로</th><th>50달러로</th></tr>
+<tr class="rec"><td class="l">Claude · claude-opus-5-5 (포털 추천)</td><td>약 240원</td><td>약 3,600원</td><td>약 1,100원</td><td>2명</td><td>4명</td><td>8명</td><td>21명</td></tr>
+<tr><td class="l">Claude · claude-sonnet-5-5 (빠르고 저렴)</td><td>약 120원</td><td>약 1,800원</td><td>약 540원</td><td>4명</td><td>8명</td><td>17명</td><td>42명</td></tr>
+<tr><td class="l">Claude · claude-haiku-5-5 (가장 저렴)</td><td>약 6원</td><td>약 90원</td><td>약 30원</td><td>80명 이상</td><td>160명 이상</td><td>330명 이상</td><td>800명 이상</td></tr>
+<tr class="rec"><td class="l">ChatGPT · gpt-6.2-sol (포털 추천)</td><td>약 120원</td><td>약 1,800원</td><td>약 540원</td><td>4명</td><td>8명</td><td>17명</td><td>42명</td></tr>
+<tr><td class="l">ChatGPT · gpt-6.3-astra (가장 정확)</td><td>약 480원</td><td>약 7,200원</td><td>약 2,200원</td><td>1명</td><td>2명</td><td>4명</td><td>10명</td></tr>
+<tr><td class="l">ChatGPT · gpt-6-luna (가장 저렴)</td><td>약 6원</td><td>약 90원</td><td>약 30원</td><td>80명 이상</td><td>160명 이상</td><td>330명 이상</td><td>800명 이상</td></tr>
+<tr class="rec"><td class="l">Gemini · gemini-3.8-flash (포털 추천)</td><td>약 90원</td><td>약 1,350원</td><td>약 400원</td><td>6명</td><td>11명</td><td>22명</td><td>56명</td></tr>
+<tr><td class="l">Gemini · gemini-3.1-pro-preview (더 정확)</td><td>약 130원</td><td>약 2,000원</td><td>약 580원</td><td>4명</td><td>8명</td><td>15명</td><td>38명</td></tr>
+<tr><td class="l">Gemini · gemini-3.5-flash-lite (가장 저렴)</td><td>약 24원</td><td>약 360원</td><td>약 100원</td><td>21명</td><td>42명</td><td>83명</td><td>208명</td></tr>
+</table></div>
+<p class="mut">Gemini 3.8 Flash는 2027년 1월 1일부터 값이 2배로 오릅니다(입력 1.5달러·출력 7.5달러/100만 토큰). 위 표는 오른 값으로 계산했습니다. 2026년 12월 31일까지는 표의 절반입니다.<br>저렴한 모델(Haiku·luna·flash-lite)은 표가 복잡한 증권·가입설계서에서 담보를 빠뜨릴 수 있어 보장분석에는 추천 모델을 권합니다. 도우미 질문처럼 간단한 일에는 충분합니다.</p>
+
+<h3>한 달 예상 비용 (추천 모델 기준)</h3>
+<div class="tw"><table>
+<tr><th class="l">한 달 사용</th><th>Claude<br>opus-5-5</th><th>ChatGPT<br>gpt-6.2-sol</th><th>Gemini<br>3.8-flash</th><th>권하는 충전</th></tr>
+<tr><td class="l">가볍게 · 고객 5명 + 약관 5건</td><td>약 23,000원 <span class="mut">(15달러)</span></td><td>약 12,000원 <span class="mut">(8달러)</span></td><td>약 9,000원 <span class="mut">(6달러)</span></td><td>10~20달러</td></tr>
+<tr><td class="l">보통 · 고객 10명 + 약관 10건</td><td>약 47,000원 <span class="mut">(31달러)</span></td><td>약 23,000원 <span class="mut">(16달러)</span></td><td>약 18,000원 <span class="mut">(12달러)</span></td><td>20~40달러</td></tr>
+<tr><td class="l">많이 · 고객 20명 + 약관 20건</td><td>약 94,000원 <span class="mut">(62달러)</span></td><td>약 47,000원 <span class="mut">(31달러)</span></td><td>약 35,000원 <span class="mut">(23달러)</span></td><td>50달러 이상 + 자동 충전</td></tr>
+</table></div>
+
+<div class="card noprint"><b>내 사용량으로 계산해 보기</b>
+<div class="calc">
+<label>AI <select id="cM">
+<option value="4,20">Claude · opus-5-5 (추천)</option><option value="2,10">Claude · sonnet-5-5</option><option value="0.1,0.5">Claude · haiku-5-5</option>
+<option value="2,10">ChatGPT · gpt-6.2-sol (추천)</option><option value="8,40">ChatGPT · gpt-6.3-astra</option><option value="0.1,0.5">ChatGPT · gpt-6-luna</option>
+<option value="1.5,7.5">Gemini · 3.8-flash (추천)</option><option value="2,12">Gemini · 3.1-pro-preview</option><option value="0.3,2.5">Gemini · 3.5-flash-lite</option>
+</select></label>
+<label>한 달 고객 <input id="cN" type="number" min="0" value="10">명</label>
+<label>약관 분석 <input id="cP" type="number" min="0" value="5">건</label>
+</div>
+<div id="cOut" class="big"></div>
+</div>
+
+<h2>5. 충전 금액 정하는 요령</h2>
+<ol>
+<li><b>처음에는 10~20달러만</b> 충전해 한두 주 써 보고, Usage(사용량) 화면에서 고객 1명에 실제로 얼마 들었는지 확인한 뒤 늘리세요.</li>
+<li><b>자동 충전을 켤 때는 월 한도를 꼭 함께</b> 정하세요. 예: 잔액 5달러 아래 → 20달러까지, 한 달 최대 60달러.</li>
+<li>충전 금액은 <b>1년 안에 다 쓸 만큼만</b> 넣으세요. 1년이 지나면 사라지고 환불되지 않습니다.</li>
+<li>비용을 줄이려면 「연결된 AI」 줄의 <b>⚙ 모델 고르기</b>에서 한 단계 저렴한 모델(예: Claude sonnet-5-5)을 고르세요. 다만 표가 복잡한 자료는 읽기 정확도가 조금 떨어질 수 있습니다.</li>
+<li>같은 자료를 여러 번 「다시 읽기」하면 그만큼 돈이 나갑니다. 읽은 결과를 먼저 확인하고 꼭 필요할 때만 다시 읽으세요.</li>
+<li>무료로 시작하고 싶으면 Gemini 무료 키로 써 보다가, 하루 한도가 자주 차면 결제를 켜세요.</li>
+</ol>
+
+<h2>6. 안전하게 쓰기</h2>
+<ul>
+<li>API 키는 <b>신용카드와 같습니다</b>. 다른 FC·지인과 나눠 쓰거나 카톡에 올리지 마세요. 키가 새면 남이 내 크레딧을 씁니다.</li>
+<li>키가 샌 것 같으면 그 사이트에서 키를 지우고(Delete/Revoke) 새로 만들어 포털 「내 AI 등록」에 다시 넣으세요.</li>
+<li>회사 공용 키는 FC가 쓸 수 없습니다. FC 보장분석은 개인 AI 키로만 합니다.</li>
+<li>고객 이름·주민번호 등 개인정보는 포털이 AI에 보내기 전에 가립니다.</li>
+</ul>
+
+<h2>7. 계산 기준과 출처</h2>
+<div class="card mut">
+<b>모델 가격(100만 토큰당, 입력 / 출력, 달러)</b> · Claude opus-5-5 4 / 20, sonnet-5-5 2 / 10, haiku-5-5 0.1 / 0.5 · OpenAI gpt-6.2-sol 2 / 10, gpt-6.3-astra 8 / 40, gpt-6-luna 0.1 / 0.5 · Gemini 3.8-flash 1.5 / 7.5(2027-01-01부터, 그 전 0.75 / 3.75), 3.1-pro-preview 2 / 12, 3.5-flash-lite 0.3 / 2.5.<br>
+<b>AI 1번 분량</b> · 보장분석: 자료 글 약 5쪽 + 규칙·샘플 = 입력 약 2만 토큰, 답(생각 포함) 약 4천 토큰. 약관 분석 1번: 입력 약 4만 토큰, 답 약 4천 토큰. 사진·스캔 PDF가 많거나 담보가 아주 많으면 더 듭니다.<br>
+<b>환율</b> · 2026-12-29 1달러 = 1,337원, 부가세 10%·해외 결제 수수료를 더해 약 1,500원으로 계산.<br>
+<b>출처</b> · Anthropic 모델 가격표와 결제 도움말(support.claude.com, 「How do I pay for my Claude API usage」), OpenAI 가격표(developers.openai.com/api/docs/pricing)와 선불 결제 도움말(help.openai.com), Google Gemini API 가격표(aistudio.google.com/docs/pricing)와 결제 문서(ai.google.dev/gemini-api/docs/billing). 회사마다 화면 이름·가격이 바뀔 수 있으니 결제 전에 그 사이트 화면을 꼭 확인하세요.
+</div>
+<footer>한보금on · AI별 API 충전 방법과 비용 안내 v1.1 (2026-12-29, v1.1: API 필요 메뉴·AI 모델별 안내 추가). 관련: <a href="ai-key-guide.html">내 AI 키 등록 설명서</a></footer>
+</div>
+<script>
+(function(){
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+ document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+ document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.t);});});});
+var h=(location.hash.match(/ai=(\w+)/)||[])[1];var map={claude:'c',openai:'o',gemini:'g'};
+if(h&&map[h]){var t=document.querySelector('.tabs button[data-t="'+map[h]+'"]');if(t)t.click();}
+var sc=(location.hash.match(/sec=(\w+)/)||[])[1];if(sc){var el=document.getElementById(sc);if(el)setTimeout(function(){el.scrollIntoView();},50);}
+var W=1500;function f(n){return Math.round(n).toLocaleString('ko-KR');}
+function calc(){var v=document.getElementById('cM').value.split(',').map(Number),n=+document.getElementById('cN').value||0,p=+document.getElementById('cP').value||0;
+ var cust=(20000*v[0]+4000*v[1])/1e6*15,pol=(120000*v[0]+12000*v[1])/1e6,usd=cust*n+pol*p;
+ document.getElementById('cOut').textContent='한 달 약 '+f(usd*W)+'원 (약 '+(Math.round(usd*10)/10)+'달러) · 권하는 충전 '+Math.max(5,Math.ceil(usd*1.3/5)*5)+'달러';}
+['cM','cN','cP'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});calc();
+})();
+</script>
+</body>
+</html>

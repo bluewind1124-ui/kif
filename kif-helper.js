@@ -1,4 +1,6 @@
-/* 한보금on 도우미 v2.2 (2026-12-29)
+/* 한보금on 도우미 v2.3 (2026-12-29)
+   v2.3: 「API 필요 메뉴·모델별 안내」(HOWTO apimenu), 「API 충전·비용」 답하기 — HOWTO charge(구독≠API, AI별 충전 순서, 추천 모델 고객 1명 비용, docs/ai-cost-guide.html 새 창),
+         문제 해결 RULES credit(credit balance is too low · 잔액 부족 · insufficient_quota). HOWTO에 doc 필드(설명서 버튼) 추가.
    v2.2: 「최근 업데이트」 답하기 — version.json의 업데이트 기록(history) 전체를 찾아 「뭐가 바뀌었어?」, 「약관 분석 업데이트」,
          「이번 달 바뀐 점」, 「지금 버전」에 날짜·버전과 함께 답함. 앞으로 포털을 고칠 때 version.json history에 한 줄 적으면
          도우미가 따로 고치지 않아도 그 변경을 답한다(사용자 규칙 2026-12-29 「모든 업그레이드·변동사항은 챗봇이 답할 수 있어야」).
@@ -23,7 +25,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='2.2';
+var VER='2.3';
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -160,6 +162,7 @@ var RULES_DEF=[
   {id:'heic',t:'아이폰 사진(HEIC)',m:'heic|아이폰 사진',c:'아이폰 기본 사진 형식(HEIC)을 이 브라우저가 바꾸지 못했습니다.',f:['아이폰 설정 › 카메라 › 포맷 › 「높은 호환성」으로 바꿔 다시 찍으세요.','또는 사진을 카톡으로 보내 받은 JPG를 올리세요.']},
   {id:'fmt',t:'읽을 수 없는 파일 형식',m:'unknown_fmt|tiff|그림 파일을 열지 못|형식이 맞지',c:'포털이 읽는 형식이 아닙니다.',f:['PDF · 엑셀 · 워드(.docx) · 한글(.hwpx) · 사진(JPG·PNG·HEIC) 중 하나로 저장해 올리세요.']},
   {id:'img_off',t:'지금 AI 연결로는 그림을 못 보냄',m:'그림\\(스캔 pdf·사진\\)을 보낼 수 없|사진·스캔 pdf를 ai에 보낼 수 없|images_unavailable',c:'지금 연결된 AI 방식으로는 그림(스캔 PDF·사진)을 보낼 수 없습니다.',f:['「문자 인식으로 다시 읽기」를 누르면 그림 대신 글자로 바꿔 보냅니다.','「내 AI 등록」에서 내 AI 키(Claude·ChatGPT·Gemini)를 등록하면 그림도 바로 읽습니다.'],a:['ocr','aiset']},
+  {id:'credit',t:'AI 계정 잔액(크레딧) 부족',m:'credit balance|잔액.{0,6}부족|크레딧.{0,6}(부족|떨어|없)|no_credit|insufficient_quota|exceeded your current quota|billing_hard_limit|충전된 금액',c:'AI 회사 계정에 미리 충전한 금액(API 크레딧)이 떨어졌습니다. 월 구독(Claude Pro·ChatGPT Plus)과 API 크레딧은 다른 돈이라, 구독 중이어도 API는 따로 충전해야 합니다.',f:['Claude는 platform.claude.com › Billing › Buy credits, ChatGPT는 platform.openai.com › Billing, Gemini는 aistudio.google.com › Billing에서 충전합니다(처음 10~20달러 권장). 키는 다시 만들 필요 없습니다.','충전한 뒤 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르세요.','얼마를 충전해야 하는지는 도우미에게 「API 충전 비용」이라고 물어보세요.'],a:['reread','aiset']},
   {id:'bad_key',t:'AI 키가 맞지 않거나 만료됨',m:'키가 맞지|키가 없|사용 권한이 없|bad_key|no_key|만료된 키|키.*만료|만료.*키|api.?key',c:'「내 AI」에 넣은 키가 틀렸거나, 기간이 끝났거나, 결제·사용 권한이 꺼졌습니다.',f:'KEY',a:['aiset','paste']},
   {id:'model',t:'AI 모델 이름 오류',m:'model_not_found|모델을 찾을 수 없|지원하지 않는 모델|없는 모델|모델 이름|model.{0,20}(not found|does not exist|deprecated|not supported)|종료된 모델',c:'저장해 둔 AI 모델 이름이 그 AI 회사에서 없어졌거나 바뀌었습니다(옛 모델은 회사가 종료함).',f:['「연결된 AI」 줄의 ⚙ 모델 고르기 버튼을 누르면 모델 목록이 바로 펼쳐집니다.','「추천」 모델을 고르거나 모델 칸을 비워 두면 보장분석에 맞춘 추천 모델(Claude claude-opus-5-5, ChatGPT gpt-6.2-sol, Gemini gemini-3.8-flash)을 씁니다.','저장한 뒤 「다시 읽기」를 누르세요.'],a:['model','reread']},
   {id:'rate',t:'AI 사용량 한도',m:'한도|rate_limited|429|너무 많은 요청',c:'무료 AI 키는 1분에 보낼 수 있는 양이 정해져 있습니다.',f:['1~2분 뒤 「다시 읽기」를 누르세요.','자주 걸리면 AI 회사 사이트에서 결제(유료 등급)를 켜면 풀립니다.'],a:['reread']},
@@ -429,6 +432,7 @@ function run(x,label){
     case 'howmenu':user('사용 방법');howMenu();return;
     case 'item':user(label.replace(/^\d+\.\s*/,''));openItem(x.i);return;
     case 'file':openFile(x.f,x.t);return;
+    case 'doc':openDoc(x.f,x.t);return;
     case 'find':user('자료 찾기');bot('<p>찾을 자료를 말씀해 주세요. 포털에 올라온 교육자료·컨셉·소식지·스크립트·담보 사전·비교 자료에서 찾습니다.</p><p class="kh-src">예: 「달러 관련 자료」, 「간병 컨셉 자료」, 「암 주요치료비 스크립트」</p>');W.ta.value='';W.ta.placeholder='예: 달러 관련 자료 찾아줘';W.ta.focus();return;
   }
 }
@@ -448,6 +452,8 @@ var HOWTO=[
   {id:'ai',t:'AI보장분석(기본형) 하는 법',m:/보장분석|기본형|증권.*(분석|읽)|기계약/,go:{p:'ai'},s:['왼쪽 고객 목록에서 「새 고객」을 누르고 ① 고객 정보(이름·생년월일·성별)를 넣습니다.','② 기존 계약 입력에서 증권·가입설계서(PDF·사진·엑셀)를 첨부하면 AI가 담보를 읽습니다. 읽은 계약을 펼쳐 금액을 확인하고 「확인 완료」를 누릅니다.','③④ 상담 관점(옵션)과 샘플을 고르면 ⑤ 기계약 분석이 나옵니다.','제안할 상품이 있으면 ⑥ 제안안 입력에 가입설계서를 「신규」로 첨부하고, ⑦⑧ 옵션·샘플을 고르면 ⑨ 제안서가 만들어집니다.','인쇄·PDF·PPT로 저장하거나 「내 자료함」에 보관합니다. 숫자는 가입설계서와 꼭 대조하세요.']},
   {id:'ai2',t:'AI보장분석(고급형) 하는 법',m:/고급형|연금설계|자산설계|상담설계|노후설계/,go:{p:'ai2'},s:['위쪽 「상담 설계」 탭에서 고객 정보와 보장·연금·자산 항목을 넣습니다.','증권이 있으면 AI가 읽어 입력칸을 채웁니다(내 AI 등록 필요). 숫자는 고급형 계산 규칙으로 포털이 계산합니다.','「고객 리포트」 탭에서 결과를 확인하고 PDF로 인쇄하거나 발표 화면으로 봅니다.']},
   {id:'proposal',t:'제안서 만들고 출력하는 법',m:/제안서|리포트.*(출력|인쇄|만들)|출력|인쇄|ppt.*저장|pdf.*저장/,go:{p:'ai'},s:['AI보장분석 기본형에서 고객을 고르고 ⑥ 제안안 입력에 제안할 가입설계서를 「신규」로 첨부합니다.','⑦⑧에서 제안서 옵션과 샘플(출력 형태)을 고릅니다.','⑨ 제안서 화면 위쪽의 인쇄 · PDF · PPT 저장 버튼으로 출력합니다. 인쇄 창이 안 뜨면 주소창 오른쪽에서 팝업을 「항상 허용」하세요.','만든 제안서는 「내 자료함」에 고객별로 보관되어 다시 열 수 있습니다.']},
+  {id:'apimenu',t:'API(AI 키)가 필요한 메뉴와 AI 모델별 안내',m:/(api|ai\s*키|키).{0,12}(필요|있어야|써야|쓰는|연결).{0,8}(메뉴|기능|화면)?|어떤\s*(메뉴|기능).{0,10}(api|ai|키|충전|결제)|모델별|모델.{0,6}(차이|비교|추천|뭐가)/i,doc:'docs/ai-cost-guide.html#sec=menus',docL:'API 필요 메뉴·모델 안내 열기',act:'aiset',s:['AI 키(충전)가 필요한 FC 메뉴는 AI보장분석 기본형·고급형과 약관 분석입니다. 도우미는 키 없이도 되고, 키가 있으면 알아듣지 못한 말만 AI가 조금 씁니다.','상품 비교·대표 상품 가설·이달의 컨셉·소식지·시상·일정·교육센터·금융계산기·언더라이팅·보험금 청구서·자동차·상조·내 자료함·원격 지원은 AI 키 없이 무료로 씁니다. 관리자의 상품 비교자료·담보 사전·샘플 올리기는 관리자 키가 필요합니다.','모델: Claude opus-5-5(가장 정확, 고객 1명 약 3,600원)·sonnet-5-5(약 1,800원), ChatGPT gpt-6.2-sol(약 1,800원), Gemini 3.8-flash(약 1,350원, 무료 키로도 하루 약 20번). 저렴한 모델은 복잡한 표에서 담보를 빠뜨릴 수 있습니다.','「내 AI 등록」 화면과 홈 「내 AI」 카드의 「API 필요 메뉴 안내」·「AI 모델별 안내 · 비용」·「충전(결제) 방법」 버튼을 누르면 등록 화면을 닫지 않고 옆 창(휴대폰은 오른쪽 서랍)으로 안내가 열립니다.']},
+  {id:'charge',t:'AI별 API 충전 방법과 비용(얼마면 몇 명)',m:/충전|크레딧|credit|잔액|(ai|api|키|모델|클로드|claude|gpt|챗gpt|제미나이|gemini).{0,10}(비용|요금|돈|결제|얼마)|(비용|요금|돈|결제|얼마).{0,10}(ai|api|키|모델)|구독/i,doc:'docs/ai-cost-guide.html',docL:'충전·비용 안내 열기',act:'aiset',s:['월 구독(Claude Pro·ChatGPT Plus 등, 약 3만 원)과 API 충전은 다른 돈입니다. 포털은 구독이 아니라 API 크레딧만 씁니다. 「credit balance is too low」, 「잔액(크레딧) 부족」이 보이면 API 잔액이 0입니다.','충전: Claude는 platform.claude.com › Billing › Buy credits, ChatGPT는 platform.openai.com › Settings › Billing › Add to credit balance(최소 5달러), Gemini는 aistudio.google.com › Set up billing → Billing › Buy credits(최소 5달러). 처음에는 10~20달러를 권합니다.','자동 충전(auto-reload)을 켤 때는 월 한도를 꼭 함께 정하세요. 크레딧은 1년 뒤 사라지고 환불되지 않습니다.','비용(추천 모델, 고객 1명 보장분석 약 15번 기준 어림값): Claude opus-5-5 약 3,600원, ChatGPT gpt-6.2-sol 약 1,800원, Gemini 3.8-flash 약 1,350원. 약관 분석 1건은 그 3분의 1 정도입니다.','충전 금액별로 몇 명을 볼 수 있는지, 내 사용량 계산기는 아래 「충전·비용 안내 열기」에 있습니다. 비용을 줄이려면 ⚙ 모델 고르기에서 한 단계 저렴한 모델을 고르세요.']},
   {id:'key',t:'내 AI(API 키) 등록하는 법',m:/api|키\s*등록|ai\s*(등록|연결)|내\s*ai|클로드|claude|gemini|제미나이|챗gpt|chatgpt/i,act:'aiset',s:['홈 화면의 「내 AI 등록하기」(또는 내 정보 › AI 연결하기)를 누릅니다.','쓰실 AI(Claude · ChatGPT · Gemini)를 고르고, 그 회사 사이트에서 받은 API 키를 붙여넣고 저장합니다.','한 번 등록하면 AI보장분석·약관 분석·상품 비교 읽기·도우미가 모두 같은 AI를 씁니다. 키가 없으면 「복사·붙여넣기」 방식으로도 쓸 수 있습니다.']},
   {id:'install',t:'바탕화면·휴대폰에 아이콘 만드는 법',m:/아이콘|바탕\s*화면|홈\s*화면.*(추가|설치)|설치|앱으로/,go:{p:'home'},s:['PC: 관리자가 보내 드린 PC용 설치 링크(pc.html)를 크롬·엣지로 열고 「설치」를 누르면 바탕화면에 아이콘이 생깁니다.','휴대폰: 휴대폰용 링크(phone.html)를 열고 안내대로 「홈 화면에 추가」를 누릅니다. 아이폰은 사파리 공유 버튼 › 「홈 화면에 추가」입니다.','아이콘을 눌러도 안 열리면 작업 표시줄에 최소화된 창이 있는지 먼저 확인하세요.']},
   {id:'pw',t:'비밀번호 바꾸는 법',m:/비밀번호/,go:{p:'me'},s:['맨 위 「내 정보」를 누릅니다.','「비밀번호 변경」 칸에 지금 비밀번호와 새 비밀번호를 넣고 「비밀번호 바꾸기」를 누릅니다.','비밀번호를 잊었으면 로그인 화면에서 초기화를 요청하면 관리자가 임시 비밀번호를 드립니다.']},
@@ -473,7 +479,7 @@ var HOWTO=[
 ];
 function howto(id){var h=HOWTO.filter(function(x){return x.id===id;})[0];if(!h)return false;
   if(h.adm&&!isAdm()){bot('<p>「'+esc(h.t.replace(/^\(관리자\)\s*/,''))+'」는 관리자 전용 기능입니다. 필요하면 관리자에게 문의하세요.</p>');return true;}
-  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:h.act==='model'?'⚙ 모델 고르기':'내 AI 등록 열기',x:{k:h.act},s:'p'});if(h.id==='upd')a.unshift({l:'최근 업데이트 보기',x:{k:'upd'},s:'p'});
+  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:h.act==='model'?'⚙ 모델 고르기':'내 AI 등록 열기',x:{k:h.act},s:'p'});if(h.id==='upd')a.unshift({l:'최근 업데이트 보기',x:{k:'upd'},s:'p'});if(h.doc)a.unshift({l:h.docL||'설명서 열기',x:{k:'doc',f:h.doc,t:h.docL},s:'p'});
   a.push({l:'다른 사용 방법',x:{k:'howmenu'}});
   bot('<p><b>'+esc(h.t)+'</b></p><ol>'+h.s.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>',a);return true;}
 function howMenu(){var ad=isAdm();bot('<p>어떤 사용 방법이 궁금하세요? 누르면 순서대로 알려 드립니다.</p>',HOWTO.filter(function(h){return ad||!h.adm;}).map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));}
@@ -582,6 +588,9 @@ function openFile(f,t){
   if(PID==='portal'&&inPortal()&&KIFNAV.open&&KIFNAV.open(f,t)){if(innerWidth<=640)setTimeout(close,50);bot('<p>'+esc(jo(t||'자료','을','를'))+' 열었습니다. 다 보신 뒤 닫기(✕)를 누르고 도우미 버튼을 누르면 이 대화로 돌아옵니다.</p>');return;}
   var u=new URL(f,ROOT).href;if(window.KIFD&&KIFD.url)u=KIFD.url(u);var w=window.open(u,'_blank','noopener');
   bot(w===null?'<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>':'<p>'+esc(jo(t||'자료','을','를'))+' 새 창으로 열었습니다.</p>');}
+
+/* v2.3: 포털 설명서(docs/…html)는 자료 보기 창이 아니라 새 창으로 바로 연다 */
+function openDoc(f,t){var w=window.open(new URL(f,ROOT).href,'_blank','noopener');bot(w===null?'<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>':'<p>'+esc(jo(t||'설명서','을','를'))+' 새 창으로 열었습니다.</p>');}
 
 /* ---------- 가격 답: 제일 싼 ○○ 진단비 ---------- */
 var CHEAP=/싼|싸게|싸요|저렴|최저|가장\s*낮|제일\s*낮|보험료\s*(낮|적)|가성비|최소\s*보험료/;

@@ -2117,12 +2117,12 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 })();
 </script>
 <script src="archive.js?v=20261130b"></script>
-<script src="ai-connect.js?v=20261228b"></script>
+<script src="ai-connect.js?v=20261229a"></script>
 <script src="policy.js?v=20261228b"></script>
 <script src="scriptlib.js?v=20261228c"></script>
 <script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
-<script src="kif-helper.js?v=20261229a"></script>
+<script src="kif-helper.js?v=20261229b"></script>
 <script src="rules.js?v=20261229a"></script>
 <script src="remote.js?v=20261229a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2789,7 +2789,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){V2VER=v||{history:[]};var el=document.getElementById('v2FeedL');if(el)el.innerHTML=v2FeedHtml();}).catch(function(){});}
   function v2Ai(){var K=window.KIFAI;if(!K)return '';var first=!K.chosen();
     return '<div class="v2ai" id="v2Ai"><div class="r">'+ic('scan')+'<b>'+(first?'내 AI 등록하기':'내 AI')+'</b><button type="button" class="btn sm'+(first?' gold':'')+'" data-kai-open>'+(first?'등록하기':'바꾸기')+'</button></div>'+
-      '<div class="s">'+(first?'한 번 등록하면 AI보장분석(기본형·고급형)·약관 분석·상품 비교가 모두 같은 AI를 씁니다.'+(K.keyRowHTML?K.keyRowHTML():''):K.statusHTML())+'</div></div>';}
+      '<div class="s">'+(first?'한 번 등록하면 AI보장분석(기본형·고급형)·약관 분석·상품 비교가 모두 같은 AI를 씁니다.'+(K.keyRowHTML?K.keyRowHTML():''):K.statusHTML()+(K.costBtnHTML?K.costBtnHTML():''))+'</div></div>';}
   function v2Top(o){
     var h='<div class="v2top"><div class="v2main"><p class="v2-hi">'+esc(o.ds)+' · '+esc(me.name)+'님</p><h1 class="v2-title">무엇을 도와 드릴까요?</h1>'+
       '<div class="v2-srch">'+srchBox(false)+'</div>'+v2Fan()+'</div>';
@@ -8732,7 +8732,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
     images_unavailable:'지금 AI 연결 방식으로는 그림(스캔 PDF·사진)을 보낼 수 없습니다. 「AI 연결 설정」에서 내 AI 키(Claude·ChatGPT·Gemini)를 등록하면 그림도 읽습니다.',
     rate_limited:'무료 AI 키는 1분에 보낼 수 있는 양이 정해져 있습니다. 1~2분 뒤 「다시 읽기」를 누르세요. 자주 걸리면 AI 회사 사이트에서 결제(유료 등급)를 켜면 풀립니다.',
     rate_daily:'무료 AI 키는 하루에 쓸 수 있는 횟수가 정해져 있는데 오늘 다 썼습니다. 한국 시간 오후 4~5시쯤 다시 채워지면 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르세요. 급하면 「AI 연결 설정」에서 Claude·ChatGPT 키로 바꾸거나, Google AI Studio에서 결제를 켜면 바로 풀립니다.',
-    no_credit:'AI 회사 계정에 충전된 금액(크레딧)이 떨어졌습니다. Claude는 console.anthropic.com › Billing, ChatGPT는 platform.openai.com › Billing에서 충전한 뒤 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르세요.',
+    no_credit:'AI 회사 계정에 충전된 금액(크레딧)이 떨어졌습니다. 월 구독(Claude Pro·ChatGPT Plus)과 API 크레딧은 따로입니다. Claude는 platform.claude.com › Billing, ChatGPT는 platform.openai.com › Billing, Gemini는 aistudio.google.com › Billing에서 충전한 뒤 「대기 자료 이어 읽기」(또는 「다시 읽기」)를 누르세요. 얼마를 충전할지는 도우미에게 「API 충전 비용」이라고 물어보세요.',
     invalid_json:'담보가 아주 많아 AI 답이 잘렸습니다. 「다시 읽기」를 누르거나, 계약별로 나눈 PDF(쪽 나누기)로 올리세요.',
     bad_json:'「다시 읽기」를 누르세요. 계속 안 되면 다른 AI(예: Claude)로 바꿔 보세요.',
     empty_doc:'자료 안에 글자나 표가 없습니다. 원본을 PDF로 저장하거나 화면을 사진으로 찍어 올리세요.',
