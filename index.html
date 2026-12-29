@@ -33,7 +33,7 @@
   /* v4 붉은 양의 해: 제목 글꼴(검은고딕). 고르지 않아도 받아 두면 로그인 화면부터 바로 맞음 */
   var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';document.head.appendChild(l);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-29.2">
+<meta name="kif-build" content="2026-12-29.4">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -2122,9 +2122,9 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 <script src="scriptlib.js?v=20261228c"></script>
 <script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
-<script src="kif-helper.js?v=20261229b"></script>
+<script src="kif-helper.js?v=20261229c"></script>
 <script src="rules.js?v=20261229a"></script>
-<script src="remote.js?v=20261229a"></script>
+<script src="remote.js?v=20261229c"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -2452,7 +2452,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
     scriptlib:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return '<div id="sclRoot">'+(window.KIFSCR?KIFSCR.adminHtml():head('관리자','스크립트 자료실','자료실 도구를 불러오지 못했습니다. 새로고침해 주세요.'))+'</div>';},
     /* 관리자: 담보 사전 (covdict.js — 담보 이름 ↔ 보장 영역·보장 치료 → AI보장분석 담보 구분) */
     /* 관리자: 규칙 관리 (rules.js v1.0 — 메뉴(분야)별 말로 된 규칙·코드 규칙·관리 화면·수정 요청) */
-    /* 원격 지원 요청 (remote.js v1.0 — 애니데스크 주소를 관리자에게 보내기, 계정 서버 v10) */
+    /* 원격 지원 요청 (remote.js v2.0 — 애니데스크 주소 또는 크롬 원격 데스크톱 12자리 코드를 관리자에게 보내기, 계정 서버 v10/v11) */
     remote:function(){return window.KIFRS?KIFRS.fcHtml(rsCtx()):head('도움 받기','원격 지원 요청','원격 지원 도구를 불러오지 못했습니다. 새로고침해 주세요.');},
     rules:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return window.KIFRULE?KIFRULE.adminHtml():head('관리자','규칙 관리','규칙 관리 파일을 불러오지 못했습니다. 새로고침해 주세요.');},
     covdict:function(){if(me.role!=='admin')return head('관리자','접근 권한 없음','관리자 계정으로 로그인해야 볼 수 있습니다.');return '<div id="cvdRoot">'+(window.KIFCOV?KIFCOV.adminHtml():head('관리자','담보 사전','담보 사전 도구를 불러오지 못했습니다. 새로고침해 주세요.'))+'</div>';},
@@ -4941,7 +4941,10 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
   function nid(s){var t=String(s||'');try{t=t.normalize('NFKC');}catch(e){}return ko2en(t).replace(/\s+/g,'').toLowerCase();}
   function tempPw(){var A='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8)),s='';for(var i=0;i<8;i++)s+=A[r[i]%A.length];return s;}
   /* 원격 지원(remote.js)에 넘겨 주는 도구 */
-  function rsCtx(){return {api:api,tok:tok,toast:toast,me:function(){return me?{id:me.id||'',name:me.name||''}:{};},ver:(document.querySelector('meta[name="kif-build"]')||{}).content||''};}
+  /* tool: 관리자가 고른 원격 프로그램(content.json rsTool — 'ad' 애니데스크(기본) · 'crd' 크롬 원격 데스크톱), setTool: 관리자 바로 저장 */
+  function rsCtx(){return {api:api,tok:tok,toast:toast,me:function(){return me?{id:me.id||'',name:me.name||''}:{};},ver:(document.querySelector('meta[name="kif-build"]')||{}).content||'',
+    tool:(SITE&&SITE.rsTool)==='crd'?'crd':'ad',
+    setTool:function(t){if(!window.KIFPUB||!KIFPUB.ready())return Promise.reject(new Error('바로 저장 연결이 아직 없습니다. 관리자 › 자료 올리기 › GitHub 연결 설정에서 먼저 연결해 주세요.'));return KIFPUB.rules(function(c){if(t==='crd')c.rsTool='crd';else delete c.rsTool;},'관리자 페이지: 원격 지원 프로그램 → '+(t==='crd'?'크롬 원격 데스크톱':'애니데스크'));}};}
   async function api(body){
     var u=authApi();if(!u)throw '계정 서버 주소가 아직 없습니다.';
     var r;try{r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}catch(e){throw '계정 서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.';}
