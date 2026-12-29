@@ -1,4 +1,12 @@
-/* 한보금on 도우미 v2.1 (2026-12-14)
+/* 한보금on 도우미 v2.2 (2026-12-29)
+   v2.2: 「최근 업데이트」 답하기 — version.json의 업데이트 기록(history) 전체를 찾아 「뭐가 바뀌었어?」, 「약관 분석 업데이트」,
+         「이번 달 바뀐 점」, 「지금 버전」에 날짜·버전과 함께 답함. 앞으로 포털을 고칠 때 version.json history에 한 줄 적으면
+         도우미가 따로 고치지 않아도 그 변경을 답한다(사용자 규칙 2026-12-29 「모든 업그레이드·변동사항은 챗봇이 답할 수 있어야」).
+         새 메뉴·새 사용법은 아래 SCR(화면 설명)·NAV(말→화면)·HOWTO(사용 방법)에도 함께 더할 것.
+         사용 방법 추가: 원격 지원 요청·AI 모델 고르기·디자인 변경(v2·v3·v4 붉은 양)·담보별 표·보장분석 판단 기준(담보 사전·묶음 담보·
+         보장 공백 비판·간병/요양 세부)·새 자료 맨 앞·최근 업데이트 보기, 약관 분석 v1.4 반영.
+         관리자 전용 사용 방법(규칙 관리·활용도/AI 사용 기록·원본 자료 보기·회사 명단 자동 갱신·원격 지원 받기)은 관리자에게만 보임.
+         문제 해결 규칙에 「AI 모델 이름 오류」 추가, 모든 문제 해결 답에 「원격 지원 요청」 버튼.
    v2.1: 인사말의 고정 호칭 「부장님」을 로그인한 사람 이름(「○○님, 안녕하세요」)으로 바꿈. 이름을 모르면 「안녕하세요」.
    v2.0: 「사용 방법」 안내 15가지, 「~하려고 해」 같은 말로 화면 열기 보강(보험금 계산기·계산기 고르기),
          포털에 올라온 자료 찾기(교육자료·컨셉·가설·소식지·일정·시상·스크립트 자료실·담보 사전·원픽·비교 자료),
@@ -15,7 +23,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='2.1';
+var VER='2.2';
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -43,7 +51,7 @@ function won(n){return n==null||isNaN(n)?'—':Math.round(n).toLocaleString('ko-
 var SCR={
   home:{n:'홈',w:'공지·소식지·시상과 자주 쓰는 메뉴 바로가기가 있는 첫 화면입니다.',nx:'하고 싶은 일을 말씀해 주시면 해당 화면으로 바로 옮겨 드립니다.'},
   compare:{n:'상품 비교',w:'비교 도구 6종(이번 달의 원픽, 생명보험 가이드북, 담보별 비교견적, 단기납 종신, 3대질병 진단비, 경영인 정기)을 고르는 화면입니다.',nx:'비교할 상품군을 누르거나 「제일 싼 종신보험」처럼 말씀해 주세요.'},
-  ai:{n:'AI보장분석 기본형',w:'고객 증권·가입설계서를 올리면 AI가 담보를 읽어 기존 계약을 분석하고 제안서를 만듭니다.',st:['① 고객 정보','② 기존 계약 입력(증권·설계서 첨부)','③④ 옵션·샘플','⑤ 기계약 분석','⑥ 제안안 입력','⑦⑧ 제안서 옵션·샘플','⑨ 제안서'],nx:'자료를 못 읽거나 막히면 「문제 해결」을 눌러 주세요. 화면의 빨간 안내를 읽고 대처법을 알려 드립니다.'},
+  ai:{n:'AI보장분석 기본형',w:'고객 증권·가입설계서를 올리면 AI가 담보를 읽어(관리자 담보 사전 먼저 확인) 기존 계약을 분석하고 제안서를 만듭니다. 계약·담보 확인표는 회사별/담보별 표로 볼 수 있고, 부족한 보장(주요치료비·반복 지급·간병·요양)은 불리한 점에 자동으로 씁니다.',st:['① 고객 정보','② 기존 계약 입력(증권·설계서 첨부)','③④ 옵션·샘플','⑤ 기계약 분석','⑥ 제안안 입력','⑦⑧ 제안서 옵션·샘플','⑨ 제안서'],nx:'자료를 못 읽거나 막히면 「문제 해결」을 눌러 주세요. 화면의 빨간 안내를 읽고 대처법을 알려 드립니다.'},
   ai2:{n:'AI보장분석 고급형',w:'보장·연금·자산 상담 설계, 제안서(시뮬레이션·발표 노트), 고객 리포트, 세법 기준표까지 다루는 깊은 분석 화면입니다.',st:['상담 설계','제안서','고객 리포트'],nx:'위쪽 탭(상담 설계 · 고객 리포트 · 자가진단 · 요청함 · 기준 설정)으로 단계를 옮깁니다.'},
   arcbox:{n:'내 자료함',w:'기본형·고급형에서 만든 리포트·제안서를 고객별·날짜별로 다시 보고 인쇄합니다. 이 기기에만 보관됩니다.',nx:'고객 이름을 말씀하시면 보관본을 찾아 드립니다.'},
   hypo:{n:'대표 상품 가설',w:'고객 유형별 대표 상품과 첫 화법을 모아 둔 화면입니다.'},
@@ -53,15 +61,18 @@ var SCR={
   sched:{n:'상품 개정 일정',w:'소식지에서 뽑은 상품 개정·판매 중지 일정을 날짜순으로 봅니다.'},
   award:{n:'시상 공지',w:'진행 중인 시상·캠페인과 발표입니다.'},
   edu:{n:'온라인 교육센터',w:'교육센터 강의 목록과 새 강의입니다.'},
-  policy:{n:'약관 분석',w:'약관 PDF를 올려 보장 범위·면책·감액 조항을 찾아 읽습니다.'},
+  policy:{n:'약관 분석',w:'공시실에서 약관을 찾아 붙이거나 약관 PDF를 올려 보장 범위·면책·감액 조항을 찾아 읽습니다. 간지·빈 쪽은 건너뛰고, 비밀번호 PDF는 비밀번호를 물어 열며, 내 AI 키가 있으면 그림·표 쪽도 AI가 직접 읽습니다.'},
   calc:{n:'금융계산기',w:'보험금 계산기(실손·자동차·산재)와 보장·노후·저축·세금·법인 상담 계산기입니다.',nx:'「상속세 계산기」처럼 말씀하시면 그 계산기를 바로 엽니다.'},
   uw:{n:'언더라이팅 인수기준',w:'병력·직업별 보험사 인수 기준을 찾는 화면입니다.'},
   car:{n:'자동차 비교견적',w:'자동차보험 비교견적 요청 화면입니다.'},
   sangjo:{n:'상조 서비스',w:'제휴 상조 서비스 안내입니다.'},
-  remote:{n:'원격 지원 요청',w:'애니데스크 주소를 관리자에게 보내면 관리자가 내 화면을 보며 도와드립니다.'},
+  remote:{n:'원격 지원 요청',w:'애니데스크를 받아 열고 화면의 9~10자리 주소를 관리자에게 보내면, 관리자가 내 화면을 보며 도와드립니다.',st:['애니데스크 받기(PC는 「AnyDesk.exe 바로 받기」 → 받은 파일 더블클릭, 설치 안 해도 열림)','화면에 보이는 9~10자리 주소 넣기','도움 필요한 일·짧은 메모 고르고 보내기','관리자가 연결하면 애니데스크 창에서 「수락」'],nx:'보낼 수 없으면 「카톡으로 보낼 글 복사」로 관리자에게 보내세요.'},
   me:{n:'내 정보 · 자료 보관',w:'비밀번호 변경과 고객 자료 보관(내 PC·내 클라우드에 파일로 저장·불러오기)을 합니다.'},
-  admin:{n:'관리자 페이지',w:'공지·소식지·시상 등 사이트 내용과 FC 계정을 관리합니다.'},
-  cadmin:{n:'자료 관리',w:'자료 올리기와 비교자료 업로드를 합니다.'},
+  admin:{n:'관리자 페이지',w:'한눈에(관리 메뉴판)·원격 지원·FC 계정(지사별 묶기)·활용도/AI 기록·자료 올리기·콘텐츠/AI 설정·상조/자동차 안내 탭으로 나뉜 관리 화면입니다.'},
+  rules:{n:'규칙 관리',w:'포털 분야 14개의 말로 된 규칙·코드 규칙·관리 화면·수정 요청을 보고 고치는 관리자 메뉴입니다.'},
+  covdict:{n:'담보 사전',w:'보험사마다 다른 담보 이름을 보장 영역·보장 치료·묶음 구성으로 정리하는 관리자 표입니다. AI보장분석이 항상 먼저 확인합니다.'},
+  scriptlib:{n:'스크립트 자료실',w:'설명 스크립트 원본을 올리고 관리하는 관리자 메뉴입니다.'},
+  cadmin:{n:'자료 관리',w:'자료 올리기·비교자료 업로드와 「원본 자료 보기」(메뉴별 기본 데이터 파일·원본에서 가져온 표)를 합니다.'},
   wholelife:{n:'단기납 종신보험 비교',w:'가입금액·납입기간·심사방식을 고르고 정렬 기준(월 보험료·환급률·사망보장·환급금)을 누르면 유리한 상품 3가지를 보여 줍니다.',st:['1 조건','2 정렬 기준','3 전체 상품 비교'],nx:'「7년납으로」, 「환급률 높은 순」처럼 말씀하시면 조건을 바꿔 드립니다.'},
   critical3:{n:'3대질병 진단비 비교',w:'암·뇌·심장 진단비 담보를 보험사별로 비교합니다.'},
   ceoterm:{n:'경영인 정기보험 비교',w:'경영인 정기보험 보험료·환급률을 비교합니다.'},
@@ -123,6 +134,10 @@ var NAV=[
   {id:'car',re:/자동차|차보험/,go:{p:'car'}},
   {id:'sangjo',re:/상조|장례/,go:{p:'sangjo'}},
   {id:'remote',re:/원격|애니\s?데스크|anydesk|화면\s?(공유|봐|보고)|도와\s?줄\s?사람|관리자.*(접속|연결)/i,go:{p:'remote'}},
+  {id:'rules',re:/규칙\s*관리/,go:{p:'rules'},adm:1},
+  {id:'stat',re:/활용도|사용\s*기록|ai\s*기록/i,go:{p:'admin',tab:'stat',name:'관리자 · 활용도 · AI 기록'},adm:1},
+  {id:'acct',re:/fc\s*계정|계정\s*관리|계정\s*승인/i,go:{p:'admin',tab:'acct',name:'관리자 · FC 계정'},adm:1},
+  {id:'source',re:/원본\s*자료/,go:{p:'cadmin',name:'자료 관리 · 원본 자료 보기'},adm:1},
   {id:'me',re:/내정보|비밀번호변경|백업|자료보관/,go:{p:'me'}},
   {id:'compare',re:/상품비교|비교/,go:{p:'compare'}},
   {id:'home',re:/^홈$|홈으로|첫화면|처음화면/,go:{p:'home'}}
@@ -146,6 +161,7 @@ var RULES_DEF=[
   {id:'fmt',t:'읽을 수 없는 파일 형식',m:'unknown_fmt|tiff|그림 파일을 열지 못|형식이 맞지',c:'포털이 읽는 형식이 아닙니다.',f:['PDF · 엑셀 · 워드(.docx) · 한글(.hwpx) · 사진(JPG·PNG·HEIC) 중 하나로 저장해 올리세요.']},
   {id:'img_off',t:'지금 AI 연결로는 그림을 못 보냄',m:'그림\\(스캔 pdf·사진\\)을 보낼 수 없|사진·스캔 pdf를 ai에 보낼 수 없|images_unavailable',c:'지금 연결된 AI 방식으로는 그림(스캔 PDF·사진)을 보낼 수 없습니다.',f:['「문자 인식으로 다시 읽기」를 누르면 그림 대신 글자로 바꿔 보냅니다.','「내 AI 등록」에서 내 AI 키(Claude·ChatGPT·Gemini)를 등록하면 그림도 바로 읽습니다.'],a:['ocr','aiset']},
   {id:'bad_key',t:'AI 키가 맞지 않거나 만료됨',m:'키가 맞지|키가 없|사용 권한이 없|bad_key|no_key|만료된 키|키.*만료|만료.*키|api.?key',c:'「내 AI」에 넣은 키가 틀렸거나, 기간이 끝났거나, 결제·사용 권한이 꺼졌습니다.',f:'KEY',a:['aiset','paste']},
+  {id:'model',t:'AI 모델 이름 오류',m:'model_not_found|모델을 찾을 수 없|지원하지 않는 모델|없는 모델|모델 이름|model.{0,20}(not found|does not exist|deprecated|not supported)|종료된 모델',c:'저장해 둔 AI 모델 이름이 그 AI 회사에서 없어졌거나 바뀌었습니다(옛 모델은 회사가 종료함).',f:['「연결된 AI」 줄의 ⚙ 모델 고르기 버튼을 누르면 모델 목록이 바로 펼쳐집니다.','「추천」 모델을 고르거나 모델 칸을 비워 두면 보장분석에 맞춘 추천 모델(Claude claude-opus-5-5, ChatGPT gpt-6.2-sol, Gemini gemini-3.8-flash)을 씁니다.','저장한 뒤 「다시 읽기」를 누르세요.'],a:['model','reread']},
   {id:'rate',t:'AI 사용량 한도',m:'한도|rate_limited|429|너무 많은 요청',c:'무료 AI 키는 1분에 보낼 수 있는 양이 정해져 있습니다.',f:['1~2분 뒤 「다시 읽기」를 누르세요.','자주 걸리면 AI 회사 사이트에서 결제(유료 등급)를 켜면 풀립니다.'],a:['reread']},
   {id:'net',t:'인터넷·AI 회사 연결 실패',m:'연결하지 못|network|relay_down|일시적인 연결 오류|upstream',c:'인터넷이 끊겼거나 AI 회사 서버가 잠시 응답하지 않았습니다.',f:['인터넷 연결을 확인하고 잠시 뒤 「다시 읽기」를 누르세요.','계속 안 되면 「복사·붙여넣기」 방식으로 바꿔 진행할 수 있습니다.'],a:['reread','paste']},
   {id:'login',t:'로그인 만료',m:'로그인이 만료|로그인이 필요|다시 로그인|session_expired|로그인한 fc만',c:'포털 로그인(12시간) 또는 Claude 로그인이 끝났습니다.',f:['포털 맨 위 「로그아웃」 후 다시 로그인하세요. 고객 자료는 이 기기에 그대로 남아 있습니다.']},
@@ -278,6 +294,7 @@ function css(){
   '.kh-rank li span{color:var(--kh-mute);font-size:12px;flex:1 1 100%;order:3}.kh-rank em{font-style:normal;font-weight:700;margin-left:auto;color:var(--kh-ink)}.kh-rank li:first-child em{color:var(--kh-goldt)}',
   '.kh-rank li::before{counter-increment:kr;content:counter(kr) "위";font-weight:700;color:var(--kh-mute);font-size:12px;min-width:26px}.kh-rank{counter-reset:kr}',
   '.kh-src{font-size:12px;color:var(--kh-mute)}',
+  '.kh-upd{border:1px solid var(--kh-line);border-radius:8px;padding:6px 8px;margin:6px 0}.kh-upd summary{cursor:pointer;font-size:13px;line-height:1.45}.kh-upd p{margin:6px 0 0;font-size:13px;line-height:1.55}',
   '.kh-find{list-style:decimal;padding-left:20px!important}.kh-find li{border-bottom:1px solid var(--kh-line);padding:4px 0}.kh-find li b{color:var(--kh-navy)}.kh-find em{font-style:normal;color:var(--kh-mute);font-size:12px;margin-left:6px}.kh-find .kh-s{display:block;color:var(--kh-ink2);font-size:12.5px}',
   '.kh-k{display:inline-block;font-size:11px;font-weight:700;color:var(--kh-goldt);background:var(--kh-goldbg);border:1px solid var(--kh-goldl);border-radius:3px;padding:0 5px;margin-right:5px;vertical-align:1px}',
   '.kh-cause{color:var(--kh-ink2)}.kh-err{background:#fff;border-left:3px solid var(--kh-bad);padding:6px 8px;margin:4px 0 8px;font-size:12.5px;color:var(--kh-bad)}',
@@ -362,7 +379,7 @@ function quick(){
   if(id==='ai'||id==='ai2'||id==='adv')Q.push(['문제 해결',{k:'scan'}],['입력 점검',{k:'check'}],['다음에 할 일',{k:'next'}]);
   else if(TOOLS[id])Q.push(['이 화면 설명',{k:'help'}],['제일 싼 종신보험',{k:'say',q:'제일 싼 종신보험'}]);
   else Q.push(['사용 방법',{k:'howmenu'}],['자료 찾기',{k:'find'}],['제일 싼 암 진단비',{k:'say',q:'제일 싼 암 진단비는?'}],['문제 해결',{k:'scan'}]);
-  Q.push(['사용 방법',{k:'howmenu'}],['자료 찾기',{k:'find'}],['이 화면 설명',{k:'help'}],['고객 찾기',{k:'custask'}],['오늘 할 일',{k:'today'}],['전체 메뉴',{k:'menu'}]);
+  Q.push(['사용 방법',{k:'howmenu'}],['자료 찾기',{k:'find'}],['최근 업데이트',{k:'upd'}],['이 화면 설명',{k:'help'}],['고객 찾기',{k:'custask'}],['오늘 할 일',{k:'today'}],['전체 메뉴',{k:'menu'}]);
   var seen={};W.quick.innerHTML=Q.filter(function(x){if(seen[x[0]])return false;seen[x[0]]=1;return true;}).map(function(x){return '<button type="button" data-x="'+esc(JSON.stringify(x[1]))+'">'+esc(x[0])+'</button>';}).join('');
 }
 function actHtml(a){return '<div class="kh-acts">'+a.map(function(x){return '<button type="button" class="kh-a'+(x.s?' '+x.s:'')+'" data-x="'+esc(JSON.stringify(x.x))+'">'+esc(x.l)+'</button>';}).join('')+'</div>';}
@@ -378,7 +395,7 @@ function sep(t){push({w:'s',t:t});}
 function who(){try{if(window.KIFNAV&&KIFNAV.me){var m=KIFNAV.me();if(m&&m.name)return String(m.name).slice(0,10);}}catch(e){}
   try{var t=JSON.parse(localStorage.getItem('kif_tok')||'null'),p=t&&t.token?JSON.parse(decodeURIComponent(escape(atob(String(t.token).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))))):null;if(p&&p.name)return String(p.name).slice(0,10);}catch(e){}return '';}
 function greet(fresh){
-  var nm=who();bot('<p>'+(nm?esc(nm)+'님, 안녕하세요. ':'안녕하세요. ')+'한보금on 도우미입니다.</p><p>하고 싶은 일을 말씀하시면 그 화면을 열어 드리고, 포털에 올라온 자료를 찾아 드리고, 사용 방법과 막힌 곳의 해결법을 알려 드립니다.</p><p class="kh-src">예: 「상속세 계산하려고 해」, 「달러 관련 자료 찾아줘」, 「제일 싼 암 진단비는?」, 「제안서 출력하는 법」, 「자료를 못 읽어」</p>');
+  var nm=who();bot('<p>'+(nm?esc(nm)+'님, 안녕하세요. ':'안녕하세요. ')+'한보금on 도우미입니다.</p><p>하고 싶은 일을 말씀하시면 그 화면을 열어 드리고, 포털에 올라온 자료를 찾아 드리고, 사용 방법과 막힌 곳의 해결법을 알려 드립니다.</p><p class="kh-src">예: 「상속세 계산하려고 해」, 「달러 관련 자료 찾아줘」, 「제일 싼 암 진단비는?」, 「제안서 출력하는 법」, 「최근 업데이트 알려줘」, 「자료를 못 읽어」</p>');
   if(fresh)where();
 }
 
@@ -399,6 +416,8 @@ function run(x,label){
     case 'ocr':doOcr(x.fid);return;
     case 'reread':doReread(x.fid);return;
     case 'aiset':openAiSet();return;
+    case 'model':openModelSel();return;
+    case 'upd':user(label||'최근 업데이트');updates(x.q||'',x.off||0,true);return;
     case 'paste':bot('<p>「내 AI 등록」을 열고 맨 아래 <b>복사·붙여넣기</b>를 고르세요. 키 없이 ChatGPT·Gemini·Claude 사이트에 질문을 붙여넣고, 받은 답을 다시 가져오는 방식입니다.</p>',[{l:'내 AI 등록 열기',x:{k:'aiset'},s:'p'}]);return;
     case 'focus':focusEl(x);return;
     case 'cust':openCust(x);return;
@@ -424,6 +443,8 @@ function run(x,label){
    - 내 AI(API 키)가 등록돼 있으면, 규칙으로 못 알아들은 말만 AI에게 「어느 메뉴·어느 자료인지」 고르게 한다.
      AI에게는 메뉴 이름과 자료 제목 목록, FC가 쓴 질문(개인정보 가림)만 보낸다. */
 var HOWTO=[
+  {id:'matrix',t:'담보별 표(회사별/담보별) 보는 법',m:/담보별\s*표|회사별\s*표|담보별\s*보기|확인표/,go:{p:'ai'},s:['AI보장분석 기본형 ② 기존 계약·⑥ 제안안 입력의 계약·담보 확인표 위에서 「보기: 회사별 / 담보별」을 고릅니다.','담보별 보기는 왼쪽에 담보, 오른쪽에 회사(계약)별 가입금액·보장기간, 맨 끝에 같은 담보 합계, 맨 아래 월 보험료가 나옵니다. 보장기간이 다르면 표 아래 ※ 첨언이 붙습니다.','표가 넓으면 화면 아래 「◀◀ 처음 · ◀ 왼쪽 · 오른쪽 ▶ · 합계로 ▶▶」 막대로 옮기고, 담보명·합계 칸은 고정됩니다. 금액 없는 담보 줄은 「감추기」로 표에서만 숨깁니다.','출력할 때 회사별 표 / 담보별 표를 골라 인쇄·PDF로, 담보별 표는 엑셀로도 받습니다.']},
+  {id:'judge',t:'보장분석이 부족한 점을 판단하는 기준',m:/판단|비판|부족한\s*(점|보장)|불리한\s*점|보장\s*공백|간병|요양|주요치료비|묶음\s*담보|담보\s*사전/,go:{p:'ai'},s:['AI가 담보를 읽을 때 관리자 「담보 사전」을 먼저 찾아 보장 영역과 보장 치료(수술·항암방사선·항암약물·표적 등)를 정합니다. 사전에 없는 담보는 단정하지 않습니다.','한 담보에 진단·수술·입원 등이 묶여 있으면 「담보명 ▸ 수술」처럼 나눠 같은 색으로 보여 줍니다(금액은 더하지 않음). 암·뇌·심장 수술비는 일반 수술비와 따로 봅니다.','진단비보다 주요치료비, 1회성보다 반복 지급, 한 가지보다 여러 치료를 함께 보장하는 담보를 중요하게 봅니다. 암·순환계 주요치료비, 항암 치료비, 수술비, 간병·장기요양·치매가 없거나 적으면 「불리한 점」과 보완 방향에 이유와 함께 자동으로 씁니다.','간병인·요양병원·간호간병통합서비스는 질병/상해로, 장기요양은 등급·시설·재가·복지용구로 나눠 빠진 칸을 알려 줍니다.','보장은 영역끼리 합치지 않고 담보별로 나열하며, 실제 가입한 담보만 근거로 씁니다.']},
   {id:'ai',t:'AI보장분석(기본형) 하는 법',m:/보장분석|기본형|증권.*(분석|읽)|기계약/,go:{p:'ai'},s:['왼쪽 고객 목록에서 「새 고객」을 누르고 ① 고객 정보(이름·생년월일·성별)를 넣습니다.','② 기존 계약 입력에서 증권·가입설계서(PDF·사진·엑셀)를 첨부하면 AI가 담보를 읽습니다. 읽은 계약을 펼쳐 금액을 확인하고 「확인 완료」를 누릅니다.','③④ 상담 관점(옵션)과 샘플을 고르면 ⑤ 기계약 분석이 나옵니다.','제안할 상품이 있으면 ⑥ 제안안 입력에 가입설계서를 「신규」로 첨부하고, ⑦⑧ 옵션·샘플을 고르면 ⑨ 제안서가 만들어집니다.','인쇄·PDF·PPT로 저장하거나 「내 자료함」에 보관합니다. 숫자는 가입설계서와 꼭 대조하세요.']},
   {id:'ai2',t:'AI보장분석(고급형) 하는 법',m:/고급형|연금설계|자산설계|상담설계|노후설계/,go:{p:'ai2'},s:['위쪽 「상담 설계」 탭에서 고객 정보와 보장·연금·자산 항목을 넣습니다.','증권이 있으면 AI가 읽어 입력칸을 채웁니다(내 AI 등록 필요). 숫자는 고급형 계산 규칙으로 포털이 계산합니다.','「고객 리포트」 탭에서 결과를 확인하고 PDF로 인쇄하거나 발표 화면으로 봅니다.']},
   {id:'proposal',t:'제안서 만들고 출력하는 법',m:/제안서|리포트.*(출력|인쇄|만들)|출력|인쇄|ppt.*저장|pdf.*저장/,go:{p:'ai'},s:['AI보장분석 기본형에서 고객을 고르고 ⑥ 제안안 입력에 제안할 가입설계서를 「신규」로 첨부합니다.','⑦⑧에서 제안서 옵션과 샘플(출력 형태)을 고릅니다.','⑨ 제안서 화면 위쪽의 인쇄 · PDF · PPT 저장 버튼으로 출력합니다. 인쇄 창이 안 뜨면 주소창 오른쪽에서 팝업을 「항상 허용」하세요.','만든 제안서는 「내 자료함」에 고객별로 보관되어 다시 열 수 있습니다.']},
@@ -432,19 +453,30 @@ var HOWTO=[
   {id:'pw',t:'비밀번호 바꾸는 법',m:/비밀번호/,go:{p:'me'},s:['맨 위 「내 정보」를 누릅니다.','「비밀번호 변경」 칸에 지금 비밀번호와 새 비밀번호를 넣고 「비밀번호 바꾸기」를 누릅니다.','비밀번호를 잊었으면 로그인 화면에서 초기화를 요청하면 관리자가 임시 비밀번호를 드립니다.']},
   {id:'backup',t:'고객 자료 백업·다른 기기로 옮기는 법',m:/백업|옮기|다른\s*(기기|컴퓨터|pc|폰)|자료\s*보관|저장\s*폴더/i,go:{p:'me'},s:['고객 자료·상담기록은 서버가 아니라 이 기기 브라우저에만 저장됩니다.','「내 정보 › 고객 자료 보관」에서 파일로 저장(내 PC·내 클라우드 폴더)합니다.','다른 기기에서는 같은 메뉴의 불러오기로 그 파일을 열면 고객 자료가 옮겨집니다.']},
   {id:'claimform',t:'보험금 청구서 작성·출력하는 법',m:/청구서|보험금\s*청구|청구\s*양식/,go:{p:'claimform'},s:['「보험금 청구서」 메뉴에서 보험사를 고릅니다(41곳).','주요 회사는 공통 칸(피보험자·사고 내용·계좌 등)에 한 번 입력하면 회사 양식에 자동으로 채워집니다.','「출력」으로 인쇄하거나 PDF로 저장합니다. 입력값은 저장하지 않고 화면을 떠나면 지워집니다.']},
-  {id:'policy',t:'약관 찾고 분석하는 법',m:/약관/,go:{p:'policy'},s:['「약관 분석」 메뉴에서 「공시실에서 약관 찾기」로 보험사·상품명을 넣어 약관을 불러오거나, 가지고 있는 약관 PDF를 올립니다.','AI가 약관 전체를 읽어 보장 범위·면책·감액 조항을 표로 정리합니다. 못 읽은 쪽이 있으면 표시됩니다.','중요한 판단은 약관 원문 해당 쪽을 꼭 함께 확인하세요.']},
+  {id:'policy',t:'약관 찾고 분석하는 법',m:/약관/,go:{p:'policy'},s:['「약관 분석」 메뉴에서 「공시실에서 약관 찾기」로 보험구분·보험사·상품명을 넣어 약관을 찾고 「붙이기」를 누르거나(⚡ 자동으로 받기 8곳, 나머지는 📥 받기로 공시실 PDF를 열어 받음), 가지고 있는 약관 PDF를 올립니다.','상품명 칸에는 상품 이름만 넣습니다. 궁금한 점(질문)은 3번 질문 칸에 씁니다.','AI가 약관 전체를 읽어 보장 범위·면책·감액 조항을 표로 정리합니다. 간지(장 표지)·빈 쪽은 저절로 건너뛰고, 깨진 쪽이 있어도 그 쪽만 표시하고 나머지는 읽습니다.','비밀번호가 걸린 PDF는 비밀번호를 물어 엽니다. 내 AI 키(API)가 있으면 「AI로 그림 읽기」로 그림·표 쪽을 AI가 직접 읽어 더 빠르고 정확합니다.']},
   {id:'compare',t:'상품 비교 보는 법',m:/상품\s*비교|비교\s*(도구|화면)|원픽|가이드북/,go:{p:'compare'},s:['「상품 비교」에서 비교 도구(원픽·생명보험 가이드북·담보별 비교견적·단기납 종신·3대질병·경영인 정기)를 고릅니다.','나이·성별·납입기간 같은 조건을 고르고 정렬 기준을 누르면 유리한 순서로 보여 줍니다.','도우미에게 「제일 싼 암 진단비」, 「종신 환급률 높은 순」처럼 물어도 됩니다. 자료 기준일을 꼭 함께 안내하세요.']},
   {id:'calc',t:'금융계산기 쓰는 법',m:/계산기|계산/,go:{p:'calc'},s:['「금융계산기」에서 상황·키워드·초성으로 계산기를 찾습니다. 맨 앞은 보험금 계산기(실손·자동차·산재)입니다.','숫자를 넣으면 바로 계산되고, 결과는 복사해서 고객에게 보내거나 인쇄할 수 있습니다.','도우미에게 「상속세 계산하려고 해」처럼 말하면 그 계산기를 바로 엽니다.']},
   {id:'arcbox',t:'내 자료함 쓰는 법',m:/자료함|보관본/,go:{p:'arcbox'},s:['기본형·고급형에서 인쇄·PDF·「자료함에 보관」을 누르면 자동으로 보관됩니다(고객·종류별 최근 5개).','「내 자료함」에서 고객 이름·날짜로 찾아 다시 보고 인쇄합니다.','이 기기에만 보관되니 「내 정보 › 고객 자료 보관」으로 백업해 두세요.']},
   {id:'uw',t:'언더라이팅 인수기준 찾는 법',m:/언더|인수|병력|고지/,go:{p:'uw'},s:['「언더라이팅 인수기준」에서 질병·회사·담보로 찾습니다.','최대 3개사까지 나란히 비교할 수 있습니다.','사내 교육용 자료라 고객에게 보내지 마세요. 실제 인수는 보험사 심사 결과가 우선입니다.']},
   {id:'zoom',t:'글자·화면 크게 보는 법',m:/확대|크게|글자\s*크기|작게|잘\s*안\s*보/,s:['맨 위 오른쪽 「가+」를 누르면 글자가 커지고 「가-」로 줄입니다(지금 크기는 가운데 %로 보입니다).','휴대폰에서는 두 손가락으로 벌려 확대할 수도 있습니다.','어두운 화면이 편하면 ☾ 버튼으로 테마를 바꿉니다.']},
-  {id:'helper',t:'도우미에게 물어보는 법',m:/도우미|챗봇|뭘\s*물어|뭐\s*물어|뭘\s*할\s*수|무엇을\s*할\s*수/,s:['가고 싶은 화면: 「상속세 계산하려고 해」, 「보험금 청구서」, 「소식지」','자료 찾기: 「달러 관련 자료 찾아줘」, 「지난 컨셉 중 간병 자료」, 「암 주요치료비 스크립트」','가격 비교: 「제일 싼 암 진단비」, 「50세 여자 뇌혈관 진단비 싼 곳」, 「종신 7년납 환급률 높은 순」','막혔을 때: 「자료를 못 읽어」, 「키가 만료됐대」 → 원인과 할 일을 알려 드립니다.']}
+  {id:'upd',t:'최근 업데이트·바뀐 점 보는 법',m:/업데이트|업그레이드|바뀐|변경|변동|달라진|새\s*기능|버전/,s:['도우미에게 「최근 업데이트 알려줘」라고 하면 포털에서 최근 바뀐 점을 날짜·버전과 함께 보여 드립니다.','「약관 분석 뭐가 바뀌었어?」, 「보장분석 업데이트」처럼 메뉴 이름을 넣으면 그 메뉴의 변경만 골라 드립니다.','「이번 달 바뀐 점」, 「12월 업데이트」, 「오늘 업데이트」처럼 기간으로도 물을 수 있고, 「지금 버전」은 지금 포털 버전을 알려 드립니다.','v2·v3·v4 디자인 첫 화면의 「새 자료 · 업데이트 소식」에서도 최근 업데이트를 볼 수 있습니다.']},
+  {id:'remote',t:'원격 지원(애니데스크) 요청하는 법',m:/원격|애니\s?데스크|anydesk|화면\s*공유/i,go:{p:'remote'},s:['메뉴 「교육 · 연계 › 원격 지원 요청」을 엽니다(도우미에게 「원격 지원」이라고 해도 열립니다). 지금 기기(Windows·Mac·안드로이드·아이폰)에 맞는 애니데스크 공식 다운로드가 나옵니다.','PC(Windows)는 「AnyDesk.exe 바로 받기」를 누르고 받은 파일을 더블클릭하면 설치하지 않아도 바로 열립니다.','애니데스크 화면에 보이는 9~10자리 주소를 넣고, 도움 필요한 일(로그인·AI보장분석·자료 올리기·설치·AI 연결)과 짧은 메모를 골라 관리자에게 보냅니다.','관리자가 연결하면 애니데스크 창에서 「수락」을 누릅니다. 처리 상태(기다리는 중·관리자가 접속 중·끝남)와 관리자 답이 이 화면에 보입니다.','보낼 수 없으면 「카톡으로 보낼 글 복사」로 보내세요. 회사 PC 보안 프로그램이 막을 수 있고, 아이폰은 보기만 됩니다. 모르는 사람이 원격 연결을 요청하면 절대 수락하지 마세요. 요청은 3일 뒤 저절로 지워집니다.']},
+  {id:'model',t:'AI 모델 고르는 법',m:/모델/,act:'model',s:['「내 AI 등록」 3단계의 금색 「⚙ 모델 고르기 ▾」 버튼을 누르거나, 「연결된 AI: …」 줄 옆의 ⚙ 모델 고르기 버튼을 누르면 키는 그대로 두고 모델 목록이 바로 펼쳐집니다.','AI마다 추천 · 더 정확 · 더 저렴 3가지와 직접 입력이 있습니다. 비워 두면 보장분석에 맞춘 추천 모델(Claude claude-opus-5-5, ChatGPT gpt-6.2-sol, Gemini gemini-3.8-flash)을 씁니다.','옛 모델 이름(gpt-4·gemini-2.x 이하)을 저장해 두었어도 새 추천 모델로 저절로 바뀝니다. Gemini 추천 모델은 무료 키로도 쓸 수 있습니다.']},
+  {id:'design',t:'디자인(화면 모양) 바꾸는 법',m:/디자인|붉은\s*양|정미년|넷플릭스|화면\s*모양|v[234]\b/i,s:['맨 위 「디자인 변경」 버튼을 누릅니다(휴대폰은 ☰ 메뉴 서랍 맨 아래 「디자인 변경」).','원래 디자인(남색·금색) · v2(부채형 카드) · v3(넷플릭스형 선반, 어두운 화면) · v4 붉은 양의 해(2027 정미년, 민화 병풍 메뉴) 중에서 고르면 바로 바뀌고 이 기기에 기억됩니다.','주소 끝에 ?ui=v4 처럼 붙여도 되고, ?ui=classic 이면 원래 디자인으로 돌아갑니다.','디자인만 바뀌고 메뉴·기능·도우미·인쇄물은 같습니다. 어두운 화면은 ☾ 버튼으로 따로 바꿉니다.']},
+  {id:'newfirst',t:'새로 올라온 자료 찾는 법',m:/새\s*자료|새로\s*올|최신\s*자료|최근\s*자료/,go:{p:'home'},s:['새로 올린 자료는 늘 맨 앞에 나옵니다: 보험사 소식지는 올린 순서대로, 교육 자료실은 구분 안에서 새 자료부터, 대표 상품 가설은 바뀐 유형이 맨 앞입니다.','AI보장분석 샘플도 홈 카드·「샘플 직접 고르기」 모두 최근에 올린 샘플부터 나옵니다. 니즈환기 참고자료·스크립트 자료실 원본도 같습니다.','도우미에게 「달러 관련 자료 찾아줘」처럼 말하면 올라온 자료에서 찾아 바로 엽니다.']},
+  {id:'a_rules',adm:1,t:'(관리자) 규칙 관리 쓰는 법',m:/규칙\s*관리|규칙\s*(고치|수정|바꾸)/,go:{p:'rules'},s:['왼쪽 관리자 › 「규칙 관리」에서 분야 14개(포털 공통·기본형·고급형·상품 비교·약관·언더라이팅·계산기·청구서·도우미·담보 사전·스크립트·자료함·홈/공지·계정/보안) 중 하나를 고릅니다.','① 말로 된 규칙: 프로그램 고정 규칙 문장 고치기·끄기, 사용자 원칙 기록, 규칙 더하기(「AI에도 보내기」면 그 분야 AI 질문에 바로 붙음).','② 코드 규칙: 사이트 코드의 실제 규칙을 줄 번호·GitHub 링크와 함께 봅니다. ③ 관리 화면 바로가기 ④ 수정 요청(저장 + Claude에게 보낼 글 복사). 위쪽 「전체 규칙 찾기」로 낱말을 찾습니다.']},
+  {id:'a_stat',adm:1,t:'(관리자) FC 활용도·AI 사용 기록 보는 법',m:/활용도|사용\s*기록|ai\s*기록|접속\s*(현황|기록)/i,go:{p:'admin',tab:'stat',name:'관리자 · 활용도 · AI 기록'},s:['관리자 페이지 「활용도 · AI 기록」 탭을 엽니다.','FC 활용도(월별): 실제 쓴 시간·접속한 날·메뉴별 사용 시간을 달마다 모아 지사별·FC별 순위와 이 달에 안 쓴 FC를 보여 주고 엑셀(CSV)로 받습니다. 12/16 전 접속은 마지막 로그인 기록으로 셉니다.','AI보장분석 사용 기록: 누가·언제·어떤 AI·모델로 자료를 읽었고 성공/실패/한도 대기였는지 오늘/7일/31일로 보고 AI·모델별 성공률을 확인합니다(고객 정보·API 키는 남기지 않음, 40일 뒤 자동 삭제).','FC 계정 탭은 지사별로 접혀 있고 사번·이름으로 찾습니다.']},
+  {id:'a_source',adm:1,t:'(관리자) 원본 자료 보기',m:/원본\s*자료|기본\s*데이터|어떤\s*자료가\s*원본/,go:{p:'cadmin',name:'자료 관리 · 원본 자료 보기'},s:['관리자 › 자료 관리 › 「원본 자료 보기」 탭(비교자료 업로드 카드의 📖 버튼으로도 열림).','메뉴마다 쓰는 기본 데이터 파일 이름과 저장 위치를 누르면 엽니다.','상품 비교 도구마다 원본 파일(첫 장·기준월·올린 날)과 그 원본에서 가져온 표·원본 쪽을 보고, 「다음 달 바꿀 때 확인할 점」을 봅니다. 언더라이팅은 원본 70쪽에서 만든 표 40개와 쪽 번호가 나옵니다.']},
+  {id:'a_roster',adm:1,t:'(관리자) 회사 FC 명단 자동 갱신',m:/명단|위촉|해촉|사번/,go:{p:'admin',tab:'acct',name:'관리자 · FC 계정'},s:['관리자 PC에 설치한 예약 작업이 매월 제1영업일 09:30(PC를 늦게 켜면 로그인 5분 뒤)에 본사 FC위촉현황을 읽어 회사 명단(사번·이름·지사·지점)을 바꿉니다.','설치·다시 연결은 관리자 › 회사 명단 올리기·갱신의 「PC 자동 갱신용 연결 복사」 버튼을 씁니다.','인원이 크게 줄면 저장하지 않고 알립니다. 중간 위촉·해촉은 붙여넣기로 직접 갱신합니다. 계정 승인 때 사번+이름을 이 명단과 맞춰 봅니다.']},
+  {id:'a_remote',adm:1,t:'(관리자) 원격 지원 요청 받는 법',m:/원격.*(받|처리|연결|관리)|요청\s*목록/,go:{p:'admin',tab:'remote',name:'관리자 · 원격 지원'},s:['관리자 페이지 「원격 지원」 탭에 FC 요청 목록이 30초마다 새로 나옵니다(관리자 홈에도 기다리는 요청 띠).','「애니데스크로 연결」 버튼(또는 주소 복사)으로 접속하고, 「접속 중 / 끝남 / 답 보내기 / 지우기」로 처리 상태를 FC 화면에 알립니다.','고객 정보는 받지 않고 요청은 3일 뒤 저절로 지워집니다. 계정 서버 v10이 필요합니다.']},
+  {id:'helper',t:'도우미에게 물어보는 법',m:/도우미|챗봇|뭘\s*물어|뭐\s*물어|뭘\s*할\s*수|무엇을\s*할\s*수/,s:['가고 싶은 화면: 「상속세 계산하려고 해」, 「보험금 청구서」, 「소식지」','자료 찾기: 「달러 관련 자료 찾아줘」, 「지난 컨셉 중 간병 자료」, 「암 주요치료비 스크립트」','가격 비교: 「제일 싼 암 진단비」, 「50세 여자 뇌혈관 진단비 싼 곳」, 「종신 7년납 환급률 높은 순」','막혔을 때: 「자료를 못 읽어」, 「키가 만료됐대」 → 원인과 할 일을 알려 드립니다.','최근 업데이트: 「최근 업데이트 알려줘」, 「약관 분석 뭐가 바뀌었어?」, 「이번 달 바뀐 점」']}
 ];
 function howto(id){var h=HOWTO.filter(function(x){return x.id===id;})[0];if(!h)return false;
-  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:'내 AI 등록 열기',x:{k:h.act},s:'p'});
+  if(h.adm&&!isAdm()){bot('<p>「'+esc(h.t.replace(/^\(관리자\)\s*/,''))+'」는 관리자 전용 기능입니다. 필요하면 관리자에게 문의하세요.</p>');return true;}
+  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:h.act==='model'?'⚙ 모델 고르기':'내 AI 등록 열기',x:{k:h.act},s:'p'});if(h.id==='upd')a.unshift({l:'최근 업데이트 보기',x:{k:'upd'},s:'p'});
   a.push({l:'다른 사용 방법',x:{k:'howmenu'}});
   bot('<p><b>'+esc(h.t)+'</b></p><ol>'+h.s.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>',a);return true;}
-function howMenu(){bot('<p>어떤 사용 방법이 궁금하세요? 누르면 순서대로 알려 드립니다.</p>',HOWTO.map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));}
+function howMenu(){var ad=isAdm();bot('<p>어떤 사용 방법이 궁금하세요? 누르면 순서대로 알려 드립니다.</p>',HOWTO.filter(function(h){return ad||!h.adm;}).map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));}
 
 /* ---------- 포털 자료 불러오기 ---------- */
 var CT=null,CTP=null,IDX=null,DJ={};
@@ -645,17 +677,20 @@ function ask(q){
   var cm=q.match(/([가-힣]{2,4})\s*(고객|님|씨)(?![가-힣]*(정보|찾기))/)||q.match(/고객\s*(찾|검색)?[^가-힣]*([가-힣]{2,4})/);
   if(cm){var nm=cm[1]&&!/^(고객|찾기|검색)$/.test(cm[1])?cm[1]:cm[2];if(nm&&!/^(고객|찾기|검색|어떤|우리)$/.test(nm)){custFind(nm);return;}}
   /* 2) 문제 해결 */
-  if(/(못\s*읽|안\s*읽|안\s*돼|안돼|안\s*되|오류|에러|실패|막혔|멈췄|이상해|문제|왜\s*안|해결|만료|한도|깨져|깨진|비밀번호.*pdf|pdf.*비밀번호|스캔|암호|중복|잘렸)/.test(q)){
+  if(/(찾을\s*수\s*없|없다고\s*(나|떠|뜨)|못\s*읽|안\s*읽|안\s*돼|안돼|안\s*되|오류|에러|실패|막혔|멈췄|이상해|문제|왜\s*안|해결|만료|한도|깨져|깨진|비밀번호.*pdf|pdf.*비밀번호|스캔|암호|중복|잘렸)/.test(q)){
     var rs=RULES.filter(function(r){var re=ruleRe(r);return re&&re.test(q);});
     var sc=screenErrors();
     if(sc.length){scan(false,rs.length?rs[0].id:'');return;}
     if(rs.length){showRule(rs[0].id);if(rs.length>1)bot('<p>이런 경우일 수도 있습니다.</p>',rs.slice(1,4).map(function(r){return {l:r.t,x:{k:'rule',id:r.id}};}));return;}
     scan(true);return;}
   /* 3) 사용 방법 */
-  if(/(어떻게|방법|하는\s*법|쓰는\s*법|사용법|순서|요령)/.test(q)&&!CHEAP.test(q)){
-    var hw=HOWTO.filter(function(h){return h.m.test(q);});
+  if(/(어떻게|방법|는\s*법|사용법|순서|요령)/.test(q)&&!CHEAP.test(q)){
+    var ad=isAdm(),hw=HOWTO.filter(function(h){return (ad||!h.adm)&&h.m.test(q);});
+    if(!hw.length&&!ad){var ha=HOWTO.filter(function(h){return h.adm&&h.m.test(q);})[0];if(ha){howto(ha.id);return;}}
     if(hw.length){howto(hw[0].id);if(hw.length>1)bot('<p>이것도 찾으셨나요?</p>',hw.slice(1,4).map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));return;}
     if(/사용\s*(법|방법)|쓰는\s*법|어떻게\s*(써|사용)/.test(q)&&!NAV.some(function(r){return r.id!=='home'&&(r.re.test(n)||r.re.test(q));})){help();howMenu();return;}}
+  /* 3-1) 최근 업데이트 · 바뀐 점 · 지금 버전 (version.json history) */
+  if(UPDQ.test(q)&&!/자료\s*(올리|업로드)|비교\s*자료\s*업데이트\s*(하는|방법)/.test(q)){updates(q,0);return;}
   /* 4) 점검 · 설명 · 다음 */
   if(/점검|빠진|빈\s*칸|입력.*확인|확인해\s*줘/.test(q)){check();return;}
   if(/전체\s*메뉴|메뉴\s*(뭐|목록|전체)|무슨\s*메뉴/.test(q)){menu();return;}
@@ -669,8 +704,11 @@ function ask(q){
   if(FINDQ.test(q)&&!/자료\s*(관리|올리|보관|함)|못\s*찾|고객\s*찾/.test(q)){find(q).then(function(cnt){if(cnt)return;var t=navRule(q,n);if(t){goTo(t);return;}fallback(q);});return;}
   navOrFind(q,n);
 }
-function navRule(q,n){for(var i=0;i<NAV.length;i++){var r=NAV[i];if(r.re.test(n)||r.re.test(q))return typeof r.go==='function'?r.go(q):JSON.parse(JSON.stringify(r.go));}return null;}
+function isAdm(){try{var m=window.KIFNAV&&KIFNAV.me?KIFNAV.me():null;if(m)return m.role==='admin';}catch(e){}try{var t=JSON.parse(localStorage.getItem('kif_tok')||'null'),p=t&&t.token?JSON.parse(decodeURIComponent(escape(atob(String(t.token).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))))):null;return !!(p&&p.role==='admin');}catch(e){}return false;}
+function navRule(q,n){for(var i=0;i<NAV.length;i++){var r=NAV[i];if(r.adm&&!isAdm())continue;if(r.re.test(n)||r.re.test(q))return typeof r.go==='function'?r.go(q):JSON.parse(JSON.stringify(r.go));}return null;}
 function navOrFind(q,n){
+  /* 관리자 전용 화면을 FC가 찾을 때 */
+  if(!isAdm()){var ra=NAV.filter(function(r){return r.adm&&(r.re.test(n)||r.re.test(q));})[0];if(ra){bot('<p>「'+esc(tName(ra.go))+'」는 관리자 전용 화면입니다. 필요하면 관리자에게 문의하세요.</p>',[{l:'원격 지원 요청',x:{k:'go',to:{p:'remote'}}},{l:'사용 방법 보기',x:{k:'howmenu'}}]);return;}}
   /* 화면 이동 */
   var t=navRule(q,n);if(t){goTo(t);return;}
   /* 지금 단기납 종신 화면이면 조건 말만으로도 */
@@ -699,6 +737,7 @@ function guess(q){var n=norm(q),c=cho(n),L=menuList().map(function(m){var nm=nor
 /* ---------- 화면 옮기기 ---------- */
 function goTo(t){
   if(!t)return;var name=tName(t);
+  if(t.tab){try{localStorage.setItem('kif_adm_tab',t.tab);}catch(e){}}
   ss(PK,{t:t,at:Date.now()});
   S.arrive={name:name,t:t,at:Date.now()};S.navAt=Date.now();save();
   bot('<p><b>'+esc(name)+'</b> 화면으로 옮깁니다'+(t.clicks&&t.clicks.length?' (조건: '+esc(t.clicks.join(' · '))+')':'')+'.</p>');
@@ -745,6 +784,7 @@ function help(){
 }
 function menu(){
   var G=[['영업 도구',['compare','ai','ai2','arcbox','hypo','concept','claimform']],['공지 · 시상',['news','sched','award']],['교육 · 연계',['edu','policy','calc','uw','car','sangjo','remote']]];
+  if(isAdm())G.push(['관리자',['admin','rules','cadmin','covdict','scriptlib']]);
   var h='<p>포털 메뉴입니다. 누르면 바로 옮겨 드립니다.</p>'+G.map(function(g){return '<p><b>'+esc(g[0])+'</b><br>'+g[1].map(function(id){return esc(SCR[id].n)+': '+esc(SCR[id].w.split('.')[0]);}).join('<br>')+'</p>';}).join('');
   bot(h,[['상품 비교',{p:'compare'}],['AI보장분석 기본형',{p:'ai'}],['AI보장분석 고급형',{p:'ai2'}],['금융계산기',{p:'calc'}],['상품 개정 일정',{p:'sched'}]].map(function(x){return {l:x[0],x:{k:'go',to:x[1]}};}));
 }
@@ -757,6 +797,60 @@ function next(){
     var n=i.step,tip={1:'이름·생년월일·성별을 넣고 「저장하고 다음」을 누르세요. 그다음 ② 기존 계약 입력에서 증권·가입설계서를 첨부합니다.',2:'증권·가입설계서를 첨부하면 AI가 담보를 읽습니다. 읽은 계약을 펼쳐 금액을 확인하고 「확인 완료」를 누른 뒤 다음으로 가세요.',9:'상담 관점(옵션)과 샘플을 고른 뒤 「다음」을 누르면 기계약 분석으로 갑니다.',3:'기계약 분석 결과(부족·충분 보장)를 확인하고, 제안할 상품이 있으면 ⑥ 제안안 입력으로 가세요.',8:'제안할 가입설계서를 「신규」로 첨부하세요. 같은 설계서를 두 번 넣지 않도록 주의하세요.',10:'제안서에 넣을 옵션과 견본을 고르세요.',4:'제안서를 확인한 뒤 인쇄하거나 「내 자료함」에 보관하세요. 숫자는 가입설계서와 한 자리씩 대조해 주세요.'}[n];
     bot('<p>지금 <b>'+esc(i.stepName||'첫 화면')+'</b> 단계입니다'+(i.cust?' (고객 '+esc(i.cust.name||'')+')':'')+'.</p><p>'+esc(tip||'고객을 고르면 ① 고객 정보부터 시작합니다.')+'</p>',[{l:'입력 점검',x:{k:'check'}},{l:'문제 해결',x:{k:'scan'}}]);return;}
   var sc=SCR[id];bot('<p>'+esc(sc&&sc.nx?sc.nx:'하고 싶은 일을 말씀해 주세요. 맞는 화면으로 옮겨 드립니다.')+'</p>');
+}
+
+/* ---------- 최근 업데이트 (v2.2) ----------
+   version.json의 history(포털을 고칠 때마다 한 줄씩 쌓이는 업데이트 기록)를 그대로 찾아 답한다.
+   그래서 새 기능을 올리며 history에 적으면 도우미 코드를 고치지 않아도 그 변경을 답할 수 있다. */
+var UPDQ=/업데이트|업그레이드|새\s*기능|새로\s*(생긴|나온|추가|바뀐)|바뀐\s*(점|것|거|게|내용|기능)|뭐가\s*바뀌|뭐\s*바뀌|무엇이\s*바뀌|바뀌었|변경\s*(사항|내용|점|된)|변동\s*(사항|내용)?|달라진|개선\s*(된|사항|내용)|패치|(지금|현재|최신|포털)\s*버전|버전\s*(뭐|몇|이|은|정보)|v\d+\.\d+|언제\s*(바뀌|생겼|추가)|추가된\s*(기능|것)|릴리스|업뎃/i;
+var UPDW=/^(업데이트|업데이트된|업데이트한|업그레이드|업뎃|새|새로|새로운|기능|기능들|생긴|나온|추가|추가된|추가된거|바뀐|바뀐거|바뀐것|바뀐게|바뀐점|바뀌었|바뀌었어|바뀌었나|바뀌었나요|바뀌었어요|뭐가|뭐|무엇이|변경|변경사항|변경된|변경점|변동|변동사항|사항|내용|달라진|달라졌|개선|개선된|패치|버전|최근|최근에|최신|요즘|지금|현재|포털|모든|전체|목록|정리|정리해|기록|이력|언제|생겼|생겼어|점|것|거|게|들|이번|이번주|이번달|오늘|어제|주|달|지난주|지난달|그동안|지금까지|사이|동안|월|었어|었어요|었나|었나요|었지|었는지|었니|었|나요|는지|알려|알려줘|보여|보여줘|궁금|궁금해|말해|말해줘|있어|있나|있나요|뭐야|뭔데|좀)$/;
+function updTxt(h){return String(h&&(h.text||h.note)||'');}
+function updVer(h){return String(h&&(h.version||h.v)||'');}
+function updHead(t){var m=t.match(/^(.{4,70}?)(\(|:|：|—| - )/);return (m?m[1]:t.slice(0,60)).trim();}
+function updRange(q){var now=new Date(),pad=function(n){return (n<10?'0':'')+n;},ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+  if(/오늘/.test(q))return {a:ymd(now),b:ymd(now),t:'오늘'};
+  if(/어제/.test(q)){var y=new Date(now-864e5);return {a:ymd(y),b:ymd(y),t:'어제'};}
+  if(/이번\s*주|최근\s*(일주일|1주|한\s*주|7일)/.test(q))return {a:ymd(new Date(now-6*864e5)),b:ymd(now),t:'최근 7일'};
+  if(/지난\s*주/.test(q))return {a:ymd(new Date(now-13*864e5)),b:ymd(new Date(now-7*864e5)),t:'지난주'};
+  if(/이번\s*달|이달/.test(q))return {a:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-01',b:ymd(now),t:'이번 달'};
+  if(/지난\s*달/.test(q)){var d=new Date(now.getFullYear(),now.getMonth()-1,1);return {a:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01',b:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-31',t:'지난달'};}
+  var m=q.match(/(1[0-2]|[1-9])\s*월/);if(m){var mo=+m[1],yr=now.getFullYear();if(mo>now.getMonth()+1)yr--;return {a:yr+'-'+pad(mo)+'-01',b:yr+'-'+pad(mo)+'-31',t:yr+'년 '+mo+'월'};}
+  return null;}
+function updates(q,off,more){
+  off=off||0;
+  VJ=null; /* 늘 최신 기록 */
+  ver().then(function(j){
+    if(!j||!Array.isArray(j.history)){bot('<p>업데이트 기록(version.json)을 불러오지 못했습니다. 잠시 뒤 다시 물어 주세요.</p>');return;}
+    var H=j.history.filter(function(h){return h&&updTxt(h);});
+    var head='<p>지금 포털 버전은 <b>'+esc(j.version||updVer(H[0])||'')+'</b>'+(j.updated?' ('+esc(j.updated)+' 업데이트)':'')+'입니다.</p>';
+    if(/(지금|현재|최신|포털)\s*버전|버전\s*(뭐|몇|정보)/.test(q)&&!/바뀐|변경|업데이트|새\s*기능/.test(q)){
+      bot(head,[{l:'최근 업데이트 보기',x:{k:'upd'},s:'p'}]);return;}
+    var vm=q.match(/v?(\d+\.\d+(?:\.\d+)?)/i),rg=updRange(q);
+    var W=words(q.replace(UPDQ,' ')).filter(function(w){return !UPDW.test(w)&&!/^\d+월?$/.test(w)&&!/^v?\d+\.\d+/.test(w);});
+    /* 메뉴·화면 이름을 낱말로 풀기 (「보장분석」 → 보장분석·기본형 …) */
+    var L=H.map(function(h,i){return {h:h,i:i,t:norm(updTxt(h))};});
+    if(vm)L=L.filter(function(x){var v=updVer(x.h).replace(/^v/i,'');return v===vm[1]||v.indexOf(vm[1]+'.')===0;});
+    if(rg)L=L.filter(function(x){var d=String(x.h.date||'');return d>=rg.a&&d<=rg.b;});
+    var topic=W.length?W.join(' '):'';
+    if(W.length){var VS=W.map(variants);
+      var sc=L.map(function(x){var hit=0;VS.forEach(function(vs){if(vs.some(function(v){return v&&x.t.indexOf(v)>=0;}))hit++;});return {x:x,hit:hit};});
+      var need=VS.length>=3?VS.length-1:VS.length;
+      sc=sc.filter(function(o){return o.hit>=need;});
+      sc.forEach(function(o){var hd=norm(updHead(updTxt(o.x.h)));o.top=VS.some(function(vs){return vs.some(function(v){return v&&hd.indexOf(v)>=0;});})?1:0;});
+      sc.sort(function(a,b){return (b.top-a.top)||(b.hit-a.hit)||(a.x.i-b.x.i);});
+      L=sc.map(function(o){return o.x;});}
+    var cond=[];if(topic)cond.push('「'+topic+'」');var srt=topic?' (제목에 맞는 것 먼저, 그다음 최신순)':'(최신순)';if(rg)cond.push(rg.t);if(vm)cond.push('v'+vm[1]);
+    if(!L.length){bot((off||more?'':head)+'<p>'+(cond.length?esc(cond.join(' · '))+'에 맞는 ':'')+'업데이트 기록을 찾지 못했습니다.</p><p class="kh-src">메뉴 이름(예: 약관 분석, 보장분석, 상품 비교, 도우미)이나 기간(이번 달, 12월)으로 다시 물어 보세요.</p>',[{l:'최근 업데이트 전체',x:{k:'upd'},s:'p'},{l:'사용 방법 보기',x:{k:'howmenu'}}]);return;}
+    var N=cond.length?5:6,P=L.slice(off,off+N);
+    var h=(off?'':head)+'<p>'+(cond.length?esc(cond.join(' · '))+' 관련 업데이트 ':'최근 업데이트 ')+'<b>'+L.length+'건</b> 중 '+(off+1)+'~'+(off+P.length)+'번째입니다'+srt+'.</p>';
+    h+=P.map(function(x){var t=updTxt(x.h);return '<details class="kh-upd"'+(cond.length&&P.length<=2?' open':'')+'><summary><b>'+esc(x.h.date||'')+'</b> '+esc(updVer(x.h))+' · '+esc(updHead(t))+'</summary><p>'+esc(t)+'</p></details>';}).join('');
+    h+='<p class="kh-src">제목을 누르면 자세한 내용이 펼쳐집니다. 기준: 포털 업데이트 기록(version.json).</p>';
+    var A=[];if(off+N<L.length)A.push({l:'더 이전 업데이트',x:{k:'upd',q:q,off:off+N},s:'p'});
+    var t=navRule(q,norm(q));if(t&&topic)A.push({l:tName(t)+' 열기',x:{k:'go',to:t}});
+    if(!cond.length)A.push({l:'이번 달 바뀐 점',x:{k:'say',q:'이번 달 업데이트'}});
+    A.push({l:'사용 방법 보기',x:{k:'howmenu'}});
+    bot(h,A);
+  });
 }
 
 /* ---------- 화면의 오류·경고 읽기 ---------- */
@@ -794,12 +888,14 @@ function showRule(id,errTxt,file){
     if(a==='reread'&&file&&file.mem)A.push({l:'다시 읽기',x:{k:'reread',fid:file.id}});
     if(a==='aiset')A.push({l:'내 AI 등록 열기',x:{k:'aiset'},s:A.length?'':'p'});
     if(a==='paste')A.push({l:'복사·붙여넣기로 대신하기',x:{k:'paste'}});
+    if(a==='model')A.push({l:'⚙ 모델 고르기',x:{k:'model'},s:A.length?'':'p'});
     if(a==='check')A.push({l:'입력 점검',x:{k:'check'},s:'p'});
     if(a==='step2')A.push({l:'② 기존 계약 입력으로',x:{k:'step2'},s:'p'});
     if(a==='arcbox')A.push({l:'내 자료함 열기',x:{k:'go',to:{p:'arcbox'}}});
   });
   if(file&&!file.mem&&/보관만/.test(file.read||''))h+='<p class="kh-src">원본 파일이 이 화면에 남아 있지 않아(새로고침) 다시 읽으려면 같은 파일을 한 번 더 첨부해야 합니다.</p>';
   A.push({l:'그래도 안 되면 관리자에게 알리기',x:{k:'notify',rule:r.id,err:errTxt||'',fmt:file?file.fmt:''},s:'g'});
+  A.push({l:'원격 지원 요청',x:{k:'go',to:{p:'remote'}},s:'g'});
   bot(h,A);
 }
 function failedPdf(){var i=window.AIMOD&&AIMOD.helper?AIMOD.helper.info():null;if(!i)return null;return i.files.filter(function(f){return f.bad&&f.fmt==='pdf'&&f.mem;})[0]||null;}
@@ -820,6 +916,7 @@ function watchFile(fid){var n=0,t=setInterval(function(){n++;var i=AIMOD.helper.
   if(f.bad){var r=ruleFor((f.read||'')+' '+(f.fix||''))||RULES[0];bot('<p>다시 읽었지만 이번에도 읽지 못했습니다.</p>');showRule(r.id,(f.read||'').replace(/^보관만 됨 — /,''),f);}
   else bot('<p><b>'+esc(f.name)+'</b>을(를) 읽었습니다. 계약 '+f.k+'건을 찾았습니다. '+esc(f.read||'')+'</p><p>AI가 읽은 금액은 꼭 증권과 대조해 「확인 완료」를 눌러 주세요.</p>');
   where();},1000);}
+function openModelSel(){var K=window.KIFAI;if(K&&K.openModel&&K.cfg){try{var c=K.cfg(),p=c.prov&&c.keys&&c.keys[c.prov]?c.prov:'';if(p){K.openModel(p);return;}}catch(e){}}bot('<p>먼저 「내 AI 등록」에서 쓰실 AI의 API 키를 등록하세요. 3단계에서 금색 <b>⚙ 모델 고르기 ▾</b> 버튼으로 모델을 고릅니다.</p>');openAiSet();}
 function openAiSet(){if(window.KIFAI&&KIFAI.open){try{KIFAI.open();return;}catch(e){}}var b=document.querySelector('[data-kai-open]');if(b){b.click();return;}bot('<p>「내 AI 등록」은 포털 왼쪽 메뉴 아래 「AI 연결」에서 엽니다.</p>');}
 function goStep(n){if(window.AIMOD&&AIMOD.helper&&curScr()==='ai'){AIMOD.helper.step(n);bot('<p>② 기존 계약 입력 화면으로 옮겼습니다. 신규 계약 상자에서 겹친 계약을 확인하세요.</p>');}else goTo({p:'ai'});}
 function focusEl(x){var d=docs()[x.fi||0]||document,el=null;try{el=d.querySelector(x.sel);}catch(e){}if(!el){bot('<p>그 칸을 찾지 못했습니다. 화면이 바뀌었을 수 있습니다.</p>');return;}
