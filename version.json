@@ -1,8 +1,13 @@
 {
-  "version": "v11.13",
-  "updated": "2026-12-28",
-  "build": "2026-12-28.4",
+  "version": "v11.13.1",
+  "updated": "2026-12-29",
+  "build": "2026-12-29.1",
   "history": [
+    {
+      "version": "v11.13.1",
+      "date": "2026-12-29",
+      "text": "원격 지원 요청 v1.1(사용자 요청): PC(Windows) 「AnyDesk.exe 바로 받기」 버튼은 공식 주소 download.anydesk.com/AnyDesk.exe에서 파일을 바로 받고, 「받은 파일을 더블클릭 → 설치하지 않아도 바로 열림」을 번호 안내로 크게 보여 줌."
+    },
     {
       "version": "v11.13",
       "date": "2026-12-28",
