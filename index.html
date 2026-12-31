@@ -33,7 +33,7 @@
   /* v4 붉은 양의 해: 제목 글꼴(검은고딕). 고르지 않아도 받아 두면 로그인 화면부터 바로 맞음 */
   var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';document.head.appendChild(l);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-29.2">
+<meta name="kif-build" content="2026-12-31.1">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -2122,7 +2122,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 <script src="scriptlib.js?v=20261228c"></script>
 <script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
-<script src="kif-helper.js?v=20261229b"></script>
+<script src="kif-helper.js?v=20261231a"></script>
 <script src="rules.js?v=20261229a"></script>
 <script src="remote.js?v=20261229a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -5047,7 +5047,17 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
       '<label class="f">새 비밀번호 (8자 이상)<input class="in" id="pwNew" type="password" autocomplete="new-password"></label><label class="f">새 비밀번호 확인<input class="in" id="pwNew2" type="password" autocomplete="new-password"></label>'+
       '<div class="row"><button class="btn" type="button" id="pwChange">비밀번호 바꾸기</button></div><p class="note">회사 비밀번호와 다르게 정하는 것을 권장합니다.</p>';
     h+='<p class="note" id="pwMsg" role="status"></p></div>'+bkHtml()+'</div>'+meAiHtml();
+    h+=meManualHtml();
     return h;
+  }
+  /* 사용 매뉴얼 (v11.16, 2026-12-31 사용자 결정): 통합 사용 매뉴얼 풀버전·요약본은 사내 화면 그림이 있어 비공개 자료(kif-data files/manual/)에 두고
+     로그인한 FC만 연다(kif-data.js가 files/ 주소를 계정 서버 주소로 바꿈). 포털 기능을 바꾸면 매뉴얼 해당 장도 함께 고치고 버전을 올린다. */
+  var MANUAL={sum:'files/manual/한보금on_통합사용매뉴얼_요약본.html',full:'files/manual/한보금on_메뉴별_활용설명서.html'};
+  function meManualHtml(){
+    return '<div class="panel form" id="meManual"><h3>사용 매뉴얼 <span class="pill new">NEW</span></h3>'+
+      '<p>포털 전체 사용법을 정리한 매뉴얼입니다. <b>1부 AI와 API 등록하기</b> → <b>2부 메뉴별·소메뉴별 사용법</b>(금융계산기 37종 포함). 맨 앞 상자에 이 매뉴얼 이후 바뀐 기능이 저절로 나옵니다.</p>'+
+      '<div class="row"><a class="btn gold" href="'+MANUAL.sum+'" target="_blank" rel="noopener">요약본 열기 (13쪽)</a> <a class="btn" href="'+MANUAL.full+'" target="_blank" rel="noopener">풀버전 열기 (화면 그림 포함)</a></div>'+
+      '<p class="note">새 창으로 열립니다. 인쇄 창에서 「PDF로 저장」을 고르면 파일로 보관할 수 있습니다. 도우미에게 「사용 매뉴얼」이라고 말해도 열립니다.</p></div>';
   }
   function meAiHtml(){
     var K=window.KIFAI;if(!K)return '';var on=K.chosen()&&K.cfg().mode==='ai';
