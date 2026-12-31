@@ -1,4 +1,6 @@
-/* 한보금on 도우미 v2.6 (2026-12-31)
+/* 한보금on 도우미 v2.7 (2026-12-31)
+   v2.7: 사용 매뉴얼 바로가기 단추(.kh-man) — 도우미 단추 바로 위에 붙어 스크롤해도 따라다님(사용자 요청 2026-12-31, 초기 안내용).
+         누르면 「요약본(메뉴별 카드)·풀버전(화면 그림)」 고르기 → files/manual/ 새 창. 도우미 창을 열면 단추는 잠시 숨김. 끄려면 MAN_BTN=false.
    v2.6: 보안 보완(포털 v11.18) 답하기 — HOWTO idle(자동 로그아웃·「○분 · 연장」 버튼), news(업데이트 알림 창·다시 보기),
          a_block(관리자: 해촉·위촉 코드 삭제·정지 계정 바로 막기), 원격 지원 사칭 주의. 문제 해결 RULES idle_out·acct_block.
          「자동 로그아웃」, 「로그아웃 돼요」, 「업데이트 팝업」이라고만 말해도 바로 사용 방법으로 답함.
@@ -32,7 +34,8 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='2.6';
+var VER='2.7';
+var MAN_BTN=true,MANUAL={sum:'files/manual/한보금on_통합사용매뉴얼_요약본.html',full:'files/manual/한보금on_메뉴별_활용설명서.html'};
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -328,9 +331,16 @@ function css(){
   '.kh-mic{width:40px;background:var(--kh-bg);color:var(--kh-navy);border:1px solid var(--kh-line)!important;display:grid;place-items:center}',
   '.kh-mic svg{width:18px;height:18px}.kh-mic.on{background:var(--kh-bad);color:#fff}',
   '.kh-note{font-size:11.5px;color:var(--kh-mute);padding:0 12px 8px;margin-top:-4px}',
+  '.kh-man{position:fixed;right:30px;bottom:calc(102px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:48px;height:48px;border-radius:50%;padding:0;cursor:pointer;background:var(--kh-navy);color:#fff;border:2px solid var(--kh-gold);box-shadow:0 4px 14px rgba(15,35,64,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 10px/1 var(--kh-f);transition:transform .18s ease,bottom .2s ease}',
+  '.kh-man svg{width:20px;height:20px}.kh-man:hover{transform:translateY(-2px) scale(1.05)}.kh-man:focus-visible{outline:3px solid var(--kh-gold);outline-offset:3px}',
+  '.kh-man[hidden],.kh-mm[hidden]{display:none!important}',
+  '.kh-mm{position:fixed;right:88px;z-index:2147483001;background:#fff;border:1px solid var(--kh-line);border-radius:8px;box-shadow:0 12px 32px rgba(15,35,64,.28);padding:10px;width:236px;font:400 13px/1.5 var(--kh-f);color:var(--kh-ink)}',
+  '.kh-mm b{display:block;color:var(--kh-navy);font-size:14px;margin:0 0 6px}.kh-mm button{display:block;width:100%;text-align:left;margin:6px 0 0;padding:9px 11px;border-radius:6px;border:1px solid var(--kh-line);background:#fff;cursor:pointer;font:600 13.5px/1.4 var(--kh-f);color:var(--kh-navy)}',
+  '.kh-mm button.g{background:var(--kh-gold);border-color:var(--kh-gold);color:#fff}.kh-mm button small{display:block;font-weight:400;font-size:11.5px;opacity:.85}.kh-mm button:hover{filter:brightness(.96)}.kh-mm p{margin:8px 0 0;font-size:11.5px;color:#5b6474}',
+  '@media (max-width:640px){.kh-man{width:44px;height:44px;right:22px}.kh-mm{right:72px}}',
   '@media (max-width:640px){.kh-fab{width:64px;height:64px;right:12px}.kh-tip{display:none}.kh-pn{right:0;left:0;width:auto;bottom:0!important;height:min(78vh,620px);border-radius:12px 12px 0 0}}',
-  '@media (prefers-reduced-motion:reduce){.kh-fab,.kh-tip{transition:none}.kh-fab:hover{transform:none}}',
-  '@media print{.kh-fab,.kh-tip,.kh-pn{display:none!important}}'
+  '@media (prefers-reduced-motion:reduce){.kh-fab,.kh-tip,.kh-man{transition:none}.kh-fab:hover,.kh-man:hover{transform:none}}',
+  '@media print{.kh-fab,.kh-tip,.kh-pn,.kh-man,.kh-mm{display:none!important}}'
   ].join('\n');
   document.head.appendChild(s);
 }
@@ -343,6 +353,8 @@ function build(){
   var box=document.createElement('div');box.className='kh';box.id='kifHelper';
   var em=ROOT+'chatbot.png?v=1';
   box.innerHTML='<button type="button" class="kh-fab" aria-label="한보금on 도우미 열기" aria-expanded="false" aria-controls="khPn"><img src="'+em+'" alt=""></button><span class="kh-tip" aria-hidden="true">무엇을 도와드릴까요?</span>'+
+    (MAN_BTN?'<button type="button" class="kh-man" aria-label="사용 매뉴얼 열기" title="사용 매뉴얼" aria-expanded="false" aria-controls="khMm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg>매뉴얼</button>'+
+    '<div class="kh-mm" id="khMm" role="dialog" aria-label="사용 매뉴얼 고르기" hidden><b>사용 매뉴얼</b><button type="button" class="g" data-man="sum">요약본 열기<small>메뉴마다 한 장 카드</small></button><button type="button" data-man="full">풀버전 열기<small>화면 그림 · 소메뉴별 설명</small></button><p>새 창으로 열립니다. 도우미에게 「사용 매뉴얼」이라고 물어도 됩니다.</p></div>':'')+
     '<section class="kh-pn" id="khPn" role="dialog" aria-label="한보금on 도우미" hidden>'+
     '<div class="kh-hd"><img src="'+em+'" alt="한보금on 챗봇"><div><b>한보금on 도우미</b><small>화면 열기 · 자료 찾기 · 사용 방법 · 문제 해결</small></div><button type="button" class="kh-new" title="대화를 비우고 새로 시작">새 대화</button><button type="button" class="kh-x" aria-label="도우미 닫기">✕</button></div>'+
     '<div class="kh-where" aria-live="polite"></div>'+
@@ -356,6 +368,16 @@ function build(){
   W.box=box;W.fab=box.querySelector('.kh-fab');W.tip=box.querySelector('.kh-tip');W.pn=box.querySelector('.kh-pn');W.log=box.querySelector('.kh-log');W.where=box.querySelector('.kh-where');
   W.quick=box.querySelector('.kh-quick');W.form=box.querySelector('form');W.ta=box.querySelector('textarea');W.mic=box.querySelector('.kh-mic');
   W.fab.addEventListener('click',function(){S.open?close():open();});
+  W.man=box.querySelector('.kh-man');W.mm=box.querySelector('.kh-mm');
+  if(W.man){
+    var mmShow=function(on){W.mm.hidden=!on;W.man.setAttribute('aria-expanded',on?'true':'false');};
+    W.man.addEventListener('click',function(e){e.stopPropagation();mmShow(W.mm.hidden);});
+    W.mm.addEventListener('click',function(e){e.stopPropagation();var b=e.target.closest('[data-man]');if(!b)return;mmShow(false);
+      /* 'noopener'를 주면 창이 열려도 null이 돌아와 「막혔다」로 잘못 보이므로, 연 뒤 opener만 끊는다 */
+      var w=window.open(new URL(MANUAL[b.getAttribute('data-man')],ROOT).href,'_blank');if(w)try{w.opener=null;}catch(_){}if(!w){open();bot('<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>');}});
+    document.addEventListener('click',function(){if(!W.mm.hidden)mmShow(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!W.mm.hidden){mmShow(false);W.man.focus();}});
+  }
   box.querySelector('.kh-x').addEventListener('click',close);
   box.querySelector('.kh-new').addEventListener('click',function(){S.m=[];save();greet(true);});
   W.form.addEventListener('submit',function(e){e.preventDefault();var q=W.ta.value.trim();if(!q)return;W.ta.value='';ask(q);});
@@ -367,9 +389,9 @@ function build(){
   if(S.open)open(true);
   place();setInterval(place,1500);addEventListener('resize',place);
 }
-function open(silent){S.open=true;save();W.pn.hidden=false;W.fab.setAttribute('aria-expanded','true');W.fab.setAttribute('aria-label','한보금on 도우미 닫기');where();quick();place();
+function open(silent){S.open=true;save();W.pn.hidden=false;if(W.man){W.man.hidden=true;W.mm.hidden=true;}W.fab.setAttribute('aria-expanded','true');W.fab.setAttribute('aria-label','한보금on 도우미 닫기');where();quick();place();
   if(!S.m.length)greet();scrollEnd();if(!silent)setTimeout(function(){W.ta.focus();},30);}
-function close(){S.open=false;save();W.pn.hidden=true;W.fab.setAttribute('aria-expanded','false');W.fab.setAttribute('aria-label','한보금on 도우미 열기');W.fab.focus();}
+function close(){S.open=false;save();W.pn.hidden=true;if(W.man)W.man.hidden=false;W.fab.setAttribute('aria-expanded','false');W.fab.setAttribute('aria-label','한보금on 도우미 열기');W.fab.focus();}
 /* 버튼이 화면의 다른 고정 버튼(맨 위로 · 작게 보기 · 진행 막대 등)을 가리면 그 위로 올린다 */
 function place(){
   if(!W.fab)return;var base=innerWidth<=640?12:16,b=base;
@@ -383,6 +405,7 @@ function place(){
   W.fab.style.bottom='calc('+b+'px + env(safe-area-inset-bottom,0px))';
   W.tip.style.bottom='calc('+(b+21)+'px + env(safe-area-inset-bottom,0px))';
   if(innerWidth>640)W.pn.style.bottom='calc('+(b+88)+'px + env(safe-area-inset-bottom,0px))';else W.pn.style.bottom='';
+  if(W.man){var fh=innerWidth<=640?64:76,mb=b+fh+10;W.man.style.bottom='calc('+mb+'px + env(safe-area-inset-bottom,0px))';W.mm.style.bottom='calc('+(mb-4)+'px + env(safe-area-inset-bottom,0px))';}
 }
 function where(){
   var id=curScr(),h='지금 화면: <b>'+esc(scrName(id))+'</b>';
@@ -491,7 +514,7 @@ var HOWTO=[
   {id:'a_source',adm:1,t:'(관리자) 원본 자료 보기',m:/원본\s*자료|기본\s*데이터|어떤\s*자료가\s*원본/,go:{p:'cadmin',name:'자료 관리 · 원본 자료 보기'},s:['관리자 › 자료 관리 › 「원본 자료 보기」 탭(비교자료 업로드 카드의 📖 버튼으로도 열림).','메뉴마다 쓰는 기본 데이터 파일 이름과 저장 위치를 누르면 엽니다.','상품 비교 도구마다 원본 파일(첫 장·기준월·올린 날)과 그 원본에서 가져온 표·원본 쪽을 보고, 「다음 달 바꿀 때 확인할 점」을 봅니다. 언더라이팅은 원본 70쪽에서 만든 표 40개와 쪽 번호가 나옵니다.']},
   {id:'a_roster',adm:1,t:'(관리자) 회사 FC 명단 자동 갱신',m:/명단|위촉|해촉|사번/,go:{p:'admin',tab:'acct',name:'관리자 · FC 계정'},s:['관리자 PC에 설치한 예약 작업이 매월 제1영업일 09:30(PC를 늦게 켜면 로그인 5분 뒤)에 본사 FC위촉현황을 읽어 회사 명단(사번·이름·지사·지점)을 바꿉니다.','설치·다시 연결은 관리자 › 회사 명단 올리기·갱신의 「PC 자동 갱신용 연결 복사」 버튼을 씁니다.','인원이 크게 줄면 저장하지 않고 알립니다. 중간 위촉·해촉은 붙여넣기로 직접 갱신합니다. 계정 승인 때 사번+이름을 이 명단과 맞춰 봅니다.']},
   {id:'a_remote',adm:1,t:'(관리자) 원격 지원 요청 받는 법',m:/원격.*(받|처리|연결|관리)|요청\s*목록/,go:{p:'admin',tab:'remote',name:'관리자 · 원격 지원'},s:['관리자 페이지 「원격 지원」 탭에 FC 요청 목록이 1분마다 새로 나옵니다(관리자 홈에도 기다리는 요청 띠).','「애니데스크로 연결」 버튼(또는 주소 복사)으로 접속하고, 「접속 중 / 끝남 / 답 보내기 / 지우기」로 처리 상태를 FC 화면에 알립니다.','고객 정보는 받지 않고 요청은 3일 뒤 저절로 지워집니다. 계정 서버 v10이 필요합니다.','사칭 방지: 접속 전에 요청한 FC에게 먼저 전화해 본인 확인을 하고, 「수락」은 FC가 직접 누르게 하세요(무인 접속 쓰지 않기). 접속 전 고객 화면을 닫아 달라고 안내합니다.']},
-  {id:'manual',t:'포털 사용 매뉴얼(풀버전·요약본) 보기',m:/매뉴얼|(사용|활용)\s*설명서|사용법\s*(전체|정리|책)/,go:{p:'me'},doc:'files/manual/한보금on_통합사용매뉴얼_요약본.html',docL:'요약본 열기',doc2:'files/manual/한보금on_메뉴별_활용설명서.html',doc2L:'풀버전 열기',s:['포털 전체 사용법은 「통합 사용 매뉴얼」에 있습니다. 요약본(13쪽)은 메뉴마다 한 장 카드, 풀버전은 화면 그림과 소메뉴별 설명(금융계산기 37종 포함)입니다.','1부 「AI와 API 등록하기」(필요한 메뉴·키 등록 4단계·모델·충전 비용·막힐 때) → 2부 메뉴별(영업 도구·공지·시상·교육·연계·내 정보·관리자) 순서입니다.','「내 정보 › 사용 매뉴얼」에서도 열 수 있습니다. 매뉴얼 맨 앞 상자에는 이 매뉴얼 이후 포털에서 바뀐 기능이 저절로 나옵니다.']},
+  {id:'manual',t:'포털 사용 매뉴얼(풀버전·요약본) 보기',m:/매뉴얼|(사용|활용)\s*설명서|사용법\s*(전체|정리|책)/,go:{p:'me'},doc:'files/manual/한보금on_통합사용매뉴얼_요약본.html',docL:'요약본 열기',doc2:'files/manual/한보금on_메뉴별_활용설명서.html',doc2L:'풀버전 열기',s:['포털 전체 사용법은 「통합 사용 매뉴얼」에 있습니다. 요약본(메뉴별 카드)은 메뉴마다 한 장 카드, 풀버전은 화면 그림과 소메뉴별 설명(금융계산기 37종 포함)입니다.','1부 「AI와 API 등록하기」(필요한 메뉴·키 등록 4단계·모델·충전 비용·막힐 때) → 2부 메뉴별(영업 도구·공지·시상·교육·연계·내 정보·관리자) 순서입니다.','도우미 단추 바로 위 「매뉴얼」 단추(책 모양)를 눌러도 되고, 「내 정보 › 사용 매뉴얼」에서도 열 수 있습니다. 매뉴얼 맨 앞 상자에는 이 매뉴얼 이후 포털에서 바뀐 기능이 저절로 나옵니다.']},
   {id:'helper',t:'도우미에게 물어보는 법',m:/도우미|챗봇|뭘\s*물어|뭐\s*물어|뭘\s*할\s*수|무엇을\s*할\s*수/,s:['가고 싶은 화면: 「상속세 계산하려고 해」, 「보험금 청구서」, 「소식지」','자료 찾기: 「달러 관련 자료 찾아줘」, 「지난 컨셉 중 간병 자료」, 「암 주요치료비 스크립트」','가격 비교: 「제일 싼 암 진단비」, 「50세 여자 뇌혈관 진단비 싼 곳」, 「종신 7년납 환급률 높은 순」','막혔을 때: 「자료를 못 읽어」, 「키가 만료됐대」 → 원인과 할 일을 알려 드립니다.','최근 업데이트: 「최근 업데이트 알려줘」, 「약관 분석 뭐가 바뀌었어?」, 「이번 달 바뀐 점」']}
 ];
 /* 상품 비교 A4 출력 창(classic/print.js의 KIFPRINT): 이 창이나 포털 안 비교 도구 틀(iframe)에서 찾는다 (v2.5) */
@@ -610,7 +633,7 @@ function openFile(f,t){
   bot(w===null?'<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>':'<p>'+esc(jo(t||'자료','을','를'))+' 새 창으로 열었습니다.</p>');}
 
 /* v2.3: 포털 설명서(docs/…html)는 자료 보기 창이 아니라 새 창으로 바로 연다 */
-function openDoc(f,t){var w=window.open(new URL(f,ROOT).href,'_blank','noopener');bot(w===null?'<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>':'<p>'+esc(jo(t||'설명서','을','를'))+' 새 창으로 열었습니다.</p>');}
+function openDoc(f,t){var w=window.open(new URL(f,ROOT).href,'_blank');if(w)try{w.opener=null;}catch(_){}bot(!w?'<p>새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 「항상 허용」한 뒤 다시 누르세요.</p>':'<p>'+esc(jo(t||'설명서','을','를'))+' 새 창으로 열었습니다.</p>');}
 
 /* ---------- 가격 답: 제일 싼 ○○ 진단비 ---------- */
 var CHEAP=/싼|싸게|싸요|저렴|최저|가장\s*낮|제일\s*낮|보험료\s*(낮|적)|가성비|최소\s*보험료/;

@@ -34,7 +34,7 @@
   /* v4 붉은 양의 해: 제목 글꼴(검은고딕). 고르지 않아도 받아 두면 로그인 화면부터 바로 맞음 */
   var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';document.head.appendChild(l);}catch(e){}})();</script>
 <script src="kif-data.js?v=1"></script>
-<meta name="kif-build" content="2026-12-31.3">
+<meta name="kif-build" content="2026-12-31.4">
 <script>
 /* 자동 새 버전: 브라우저가 예전 화면을 기억해 두어도(최대 10분), 열 때마다 version.json의 build를 확인해
    이 화면보다 새 버전이 있으면 한 번만 새 주소로 다시 불러온다. 창을 오래 켜 두어도 30분마다·다시 볼 때 확인한다. */
@@ -2137,7 +2137,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
 <script src="scriptlib.js?v=20261228c"></script>
 <script src="covdict.js?v=20261214h"></script>
 <script src="cmp-ai.js?v=20261106a"></script>
-<script src="kif-helper.js?v=20261231c"></script>
+<script src="kif-helper.js?v=20261231d"></script>
 <script src="rules.js?v=20261231a"></script>
 <script src="remote.js?v=20261231a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -5071,7 +5071,7 @@ html.v4 #gate .btn{background:#C41E2A;border-color:#C41E2A}
   function meManualHtml(){
     return '<div class="panel form" id="meManual"><h3>사용 매뉴얼 <span class="pill new">NEW</span></h3>'+
       '<p>포털 전체 사용법을 정리한 매뉴얼입니다. <b>1부 AI와 API 등록하기</b> → <b>2부 메뉴별·소메뉴별 사용법</b>(금융계산기 37종 포함). 맨 앞 상자에 이 매뉴얼 이후 바뀐 기능이 저절로 나옵니다.</p>'+
-      '<div class="row"><a class="btn gold" href="'+MANUAL.sum+'" target="_blank" rel="noopener">요약본 열기 (13쪽)</a> <a class="btn" href="'+MANUAL.full+'" target="_blank" rel="noopener">풀버전 열기 (화면 그림 포함)</a> <button type="button" class="btn" id="newsAll">업데이트 소식 다시 보기</button></div>'+
+      '<div class="row"><a class="btn gold" href="'+MANUAL.sum+'" target="_blank" rel="noopener">요약본 열기 (메뉴별 카드)</a> <a class="btn" href="'+MANUAL.full+'" target="_blank" rel="noopener">풀버전 열기 (화면 그림 포함)</a> <button type="button" class="btn" id="newsAll">업데이트 소식 다시 보기</button></div>'+
       '<p class="note">새 창으로 열립니다. 인쇄 창에서 「PDF로 저장」을 고르면 파일로 보관할 수 있습니다. 도우미에게 「사용 매뉴얼」이라고 말해도 열립니다.</p></div>';
   }
   function meAiHtml(){
