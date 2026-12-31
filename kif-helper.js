@@ -1,4 +1,5 @@
-/* 한보금on 도우미 v2.3 (2026-12-29)
+/* 한보금on 도우미 v2.4 (2026-12-31)
+   v2.4: 「사용 매뉴얼」 답하기 — HOWTO manual(요약본·풀버전 두 버튼, files/manual/ 비공개 자료를 새 창), HOWTO에 doc2 필드.
    v2.3: 「API 필요 메뉴·모델별 안내」(HOWTO apimenu), 「API 충전·비용」 답하기 — HOWTO charge(구독≠API, AI별 충전 순서, 추천 모델 고객 1명 비용, docs/ai-cost-guide.html 새 창),
          문제 해결 RULES credit(credit balance is too low · 잔액 부족 · insufficient_quota). HOWTO에 doc 필드(설명서 버튼) 추가.
    v2.2: 「최근 업데이트」 답하기 — version.json의 업데이트 기록(history) 전체를 찾아 「뭐가 바뀌었어?」, 「약관 분석 업데이트」,
@@ -25,7 +26,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='2.3';
+var VER='2.4';
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
 var SK='kh_s',PK='kh_preset',GK='kh_go',RK='kh_rules';
@@ -69,7 +70,7 @@ var SCR={
   car:{n:'자동차 비교견적',w:'자동차보험 비교견적 요청 화면입니다.'},
   sangjo:{n:'상조 서비스',w:'제휴 상조 서비스 안내입니다.'},
   remote:{n:'원격 지원 요청',w:'애니데스크를 받아 열고 화면의 9~10자리 주소를 관리자에게 보내면, 관리자가 내 화면을 보며 도와드립니다.',st:['애니데스크 받기(PC는 「AnyDesk.exe 바로 받기」 → 받은 파일 더블클릭, 설치 안 해도 열림)','화면에 보이는 9~10자리 주소 넣기','도움 필요한 일·짧은 메모 고르고 보내기','관리자가 연결하면 애니데스크 창에서 「수락」'],nx:'보낼 수 없으면 「카톡으로 보낼 글 복사」로 관리자에게 보내세요.'},
-  me:{n:'내 정보 · 자료 보관',w:'비밀번호 변경과 고객 자료 보관(내 PC·내 클라우드에 파일로 저장·불러오기)을 합니다.'},
+  me:{n:'내 정보 · 자료 보관',w:'비밀번호 변경과 고객 자료 보관(내 PC·내 클라우드에 파일로 저장·불러오기)을 합니다. 아래 「사용 매뉴얼」에서 포털 사용 매뉴얼(요약본·풀버전)을 엽니다.'},
   admin:{n:'관리자 페이지',w:'한눈에(관리 메뉴판)·원격 지원·FC 계정(지사별 묶기)·활용도/AI 기록·자료 올리기·콘텐츠/AI 설정·상조/자동차 안내 탭으로 나뉜 관리 화면입니다.'},
   rules:{n:'규칙 관리',w:'포털 분야 14개의 말로 된 규칙·코드 규칙·관리 화면·수정 요청을 보고 고치는 관리자 메뉴입니다.'},
   covdict:{n:'담보 사전',w:'보험사마다 다른 담보 이름을 보장 영역·보장 치료·묶음 구성으로 정리하는 관리자 표입니다. AI보장분석이 항상 먼저 확인합니다.'},
@@ -475,11 +476,12 @@ var HOWTO=[
   {id:'a_source',adm:1,t:'(관리자) 원본 자료 보기',m:/원본\s*자료|기본\s*데이터|어떤\s*자료가\s*원본/,go:{p:'cadmin',name:'자료 관리 · 원본 자료 보기'},s:['관리자 › 자료 관리 › 「원본 자료 보기」 탭(비교자료 업로드 카드의 📖 버튼으로도 열림).','메뉴마다 쓰는 기본 데이터 파일 이름과 저장 위치를 누르면 엽니다.','상품 비교 도구마다 원본 파일(첫 장·기준월·올린 날)과 그 원본에서 가져온 표·원본 쪽을 보고, 「다음 달 바꿀 때 확인할 점」을 봅니다. 언더라이팅은 원본 70쪽에서 만든 표 40개와 쪽 번호가 나옵니다.']},
   {id:'a_roster',adm:1,t:'(관리자) 회사 FC 명단 자동 갱신',m:/명단|위촉|해촉|사번/,go:{p:'admin',tab:'acct',name:'관리자 · FC 계정'},s:['관리자 PC에 설치한 예약 작업이 매월 제1영업일 09:30(PC를 늦게 켜면 로그인 5분 뒤)에 본사 FC위촉현황을 읽어 회사 명단(사번·이름·지사·지점)을 바꿉니다.','설치·다시 연결은 관리자 › 회사 명단 올리기·갱신의 「PC 자동 갱신용 연결 복사」 버튼을 씁니다.','인원이 크게 줄면 저장하지 않고 알립니다. 중간 위촉·해촉은 붙여넣기로 직접 갱신합니다. 계정 승인 때 사번+이름을 이 명단과 맞춰 봅니다.']},
   {id:'a_remote',adm:1,t:'(관리자) 원격 지원 요청 받는 법',m:/원격.*(받|처리|연결|관리)|요청\s*목록/,go:{p:'admin',tab:'remote',name:'관리자 · 원격 지원'},s:['관리자 페이지 「원격 지원」 탭에 FC 요청 목록이 30초마다 새로 나옵니다(관리자 홈에도 기다리는 요청 띠).','「애니데스크로 연결」 버튼(또는 주소 복사)으로 접속하고, 「접속 중 / 끝남 / 답 보내기 / 지우기」로 처리 상태를 FC 화면에 알립니다.','고객 정보는 받지 않고 요청은 3일 뒤 저절로 지워집니다. 계정 서버 v10이 필요합니다.']},
+  {id:'manual',t:'포털 사용 매뉴얼(풀버전·요약본) 보기',m:/매뉴얼|(사용|활용)\s*설명서|사용법\s*(전체|정리|책)/,go:{p:'me'},doc:'files/manual/한보금on_통합사용매뉴얼_요약본.html',docL:'요약본 열기',doc2:'files/manual/한보금on_메뉴별_활용설명서.html',doc2L:'풀버전 열기',s:['포털 전체 사용법은 「통합 사용 매뉴얼」에 있습니다. 요약본(13쪽)은 메뉴마다 한 장 카드, 풀버전은 화면 그림과 소메뉴별 설명(금융계산기 37종 포함)입니다.','1부 「AI와 API 등록하기」(필요한 메뉴·키 등록 4단계·모델·충전 비용·막힐 때) → 2부 메뉴별(영업 도구·공지·시상·교육·연계·내 정보·관리자) 순서입니다.','「내 정보 › 사용 매뉴얼」에서도 열 수 있습니다. 매뉴얼 맨 앞 상자에는 이 매뉴얼 이후 포털에서 바뀐 기능이 저절로 나옵니다.']},
   {id:'helper',t:'도우미에게 물어보는 법',m:/도우미|챗봇|뭘\s*물어|뭐\s*물어|뭘\s*할\s*수|무엇을\s*할\s*수/,s:['가고 싶은 화면: 「상속세 계산하려고 해」, 「보험금 청구서」, 「소식지」','자료 찾기: 「달러 관련 자료 찾아줘」, 「지난 컨셉 중 간병 자료」, 「암 주요치료비 스크립트」','가격 비교: 「제일 싼 암 진단비」, 「50세 여자 뇌혈관 진단비 싼 곳」, 「종신 7년납 환급률 높은 순」','막혔을 때: 「자료를 못 읽어」, 「키가 만료됐대」 → 원인과 할 일을 알려 드립니다.','최근 업데이트: 「최근 업데이트 알려줘」, 「약관 분석 뭐가 바뀌었어?」, 「이번 달 바뀐 점」']}
 ];
 function howto(id){var h=HOWTO.filter(function(x){return x.id===id;})[0];if(!h)return false;
   if(h.adm&&!isAdm()){bot('<p>「'+esc(h.t.replace(/^\(관리자\)\s*/,''))+'」는 관리자 전용 기능입니다. 필요하면 관리자에게 문의하세요.</p>');return true;}
-  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:h.act==='model'?'⚙ 모델 고르기':'내 AI 등록 열기',x:{k:h.act},s:'p'});if(h.id==='upd')a.unshift({l:'최근 업데이트 보기',x:{k:'upd'},s:'p'});if(h.doc)a.unshift({l:h.docL||'설명서 열기',x:{k:'doc',f:h.doc,t:h.docL},s:'p'});
+  var a=[];if(h.go)a.push({l:SCR[h.go.p]?SCR[h.go.p].n+' 열기':'그 화면 열기',x:{k:'go',to:h.go},s:'p'});if(h.act)a.push({l:h.act==='model'?'⚙ 모델 고르기':'내 AI 등록 열기',x:{k:h.act},s:'p'});if(h.id==='upd')a.unshift({l:'최근 업데이트 보기',x:{k:'upd'},s:'p'});if(h.doc2)a.unshift({l:h.doc2L||'설명서 열기',x:{k:'doc',f:h.doc2,t:h.doc2L},s:'p'});if(h.doc)a.unshift({l:h.docL||'설명서 열기',x:{k:'doc',f:h.doc,t:h.docL},s:'p'});
   a.push({l:'다른 사용 방법',x:{k:'howmenu'}});
   bot('<p><b>'+esc(h.t)+'</b></p><ol>'+h.s.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>',a);return true;}
 function howMenu(){var ad=isAdm();bot('<p>어떤 사용 방법이 궁금하세요? 누르면 순서대로 알려 드립니다.</p>',HOWTO.filter(function(h){return ad||!h.adm;}).map(function(h){return {l:h.t,x:{k:'how',id:h.id}};}));}
@@ -692,6 +694,8 @@ function ask(q){
     if(sc.length){scan(false,rs.length?rs[0].id:'');return;}
     if(rs.length){showRule(rs[0].id);if(rs.length>1)bot('<p>이런 경우일 수도 있습니다.</p>',rs.slice(1,4).map(function(r){return {l:r.t,x:{k:'rule',id:r.id}};}));return;}
     scan(true);return;}
+  /* 2-1) 사용 매뉴얼(풀버전·요약본) — 「매뉴얼」 「사용 설명서」만 말해도 두 버튼으로 연다 (v2.4) */
+  if(/매뉴얼|(사용|활용)\s*설명서/.test(q)&&!/(API|에이피아이|키\s*등록|청구|기본형\s*매뉴얼)/i.test(q)){howto('manual');return;}
   /* 3) 사용 방법 */
   if(/(어떻게|방법|는\s*법|사용법|순서|요령)/.test(q)&&!CHEAP.test(q)){
     var ad=isAdm(),hw=HOWTO.filter(function(h){return (ad||!h.adm)&&h.m.test(q);});
