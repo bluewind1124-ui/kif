@@ -1,4 +1,6 @@
-/* 한보금on 도우미 v2.7 (2026-12-31)
+/* 한보금on 도우미 v2.8 (2026-12-31)
+   v2.8: 매뉴얼 버전 표시 — files/manual/manual.json({sum:{ver,date},full:{ver,date}})을 읽어 「매뉴얼」 단추·고르기 창·도우미 답 버튼과
+         화면의 [data-manv] 칸에 「요약본 v1.4 · 2026-12-31」처럼 붙임(사용자 요청 「개정되면 버전을 붙여 줘」). 매뉴얼을 다시 만들면 저절로 따라 바뀜.
    v2.7: 사용 매뉴얼 바로가기 단추(.kh-man) — 도우미 단추 바로 위에 붙어 스크롤해도 따라다님(사용자 요청 2026-12-31, 초기 안내용).
          누르면 「요약본(메뉴별 카드)·풀버전(화면 그림)」 고르기 → files/manual/ 새 창. 도우미 창을 열면 단추는 잠시 숨김. 끄려면 MAN_BTN=false.
    v2.6: 보안 보완(포털 v11.18) 답하기 — HOWTO idle(자동 로그아웃·「○분 · 연장」 버튼), news(업데이트 알림 창·다시 보기),
@@ -34,7 +36,7 @@
 (function(){
 'use strict';
 if(window.KIFHELPER)return;
-var VER='2.7';
+var VER='2.8';
 var MAN_BTN=true,MANUAL={sum:'files/manual/한보금on_통합사용매뉴얼_요약본.html',full:'files/manual/한보금on_메뉴별_활용설명서.html'};
 var me=document.currentScript&&document.currentScript.src;
 var ROOT=me?new URL('./',me).href:new URL('./',location.href).href;
@@ -348,13 +350,23 @@ function css(){
 /* ---------- 화면 만들기 ---------- */
 var W={};
 var MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+/* 매뉴얼 버전표: 매뉴얼을 다시 만들 때 build.py·summary.py가 files/manual/manual.json을 함께 만든다 */
+var MANV=null,MANW=[];
+function manVer(cb){if(MANV){cb(MANV);return;}MANW.push(cb);if(MANW.length>1)return;
+  fetch(new URL('files/manual/manual.json',ROOT).href+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+  .then(function(j){MANV=j||{};var L=MANW;MANW=[];L.forEach(function(f){try{f(MANV);}catch(e){}});});}
+function manLabel(k){var m=MANV&&MANV[k];return m&&m.ver?m.ver:'';}
+function manFill(root){manVer(function(M){(root||document).querySelectorAll('[data-manv]').forEach(function(el){var m=M[el.getAttribute('data-manv')];if(!m||!m.ver){el.textContent='';return;}
+    var f=el.getAttribute('data-manf')||'vd';el.textContent=f==='v'?m.ver:f==='d'?(m.date?' · '+m.date+' 개정':''):m.ver+(m.date?' · '+m.date:'');});
+  var h=HOWTO.filter(function(x){return x.id==='manual';})[0];if(h){if(M.sum&&M.sum.ver)h.docL='요약본 열기 '+M.sum.ver;if(M.full&&M.full.ver)h.doc2L='풀버전 열기 '+M.full.ver;}
+  if(W.man&&M.sum&&M.full)W.man.title='사용 매뉴얼 — 요약본 '+(M.sum.ver||'')+' · 풀버전 '+(M.full.ver||'');});}
 function build(){
   css();
   var box=document.createElement('div');box.className='kh';box.id='kifHelper';
   var em=ROOT+'chatbot.png?v=1';
   box.innerHTML='<button type="button" class="kh-fab" aria-label="한보금on 도우미 열기" aria-expanded="false" aria-controls="khPn"><img src="'+em+'" alt=""></button><span class="kh-tip" aria-hidden="true">무엇을 도와드릴까요?</span>'+
     (MAN_BTN?'<button type="button" class="kh-man" aria-label="사용 매뉴얼 열기" title="사용 매뉴얼" aria-expanded="false" aria-controls="khMm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg>매뉴얼</button>'+
-    '<div class="kh-mm" id="khMm" role="dialog" aria-label="사용 매뉴얼 고르기" hidden><b>사용 매뉴얼</b><button type="button" class="g" data-man="sum">요약본 열기<small>메뉴마다 한 장 카드</small></button><button type="button" data-man="full">풀버전 열기<small>화면 그림 · 소메뉴별 설명</small></button><p>새 창으로 열립니다. 도우미에게 「사용 매뉴얼」이라고 물어도 됩니다.</p></div>':'')+
+    '<div class="kh-mm" id="khMm" role="dialog" aria-label="사용 매뉴얼 고르기" hidden><b>사용 매뉴얼</b><button type="button" class="g" data-man="sum">요약본 열기 <span data-manv="sum" data-manf="v"></span><small>메뉴마다 한 장 카드<span data-manv="sum" data-manf="d"></span></small></button><button type="button" data-man="full">풀버전 열기 <span data-manv="full" data-manf="v"></span><small>화면 그림 · 소메뉴별 설명<span data-manv="full" data-manf="d"></span></small></button><p>새 창으로 열립니다. 도우미에게 「사용 매뉴얼」이라고 물어도 됩니다.</p></div>':'')+
     '<section class="kh-pn" id="khPn" role="dialog" aria-label="한보금on 도우미" hidden>'+
     '<div class="kh-hd"><img src="'+em+'" alt="한보금on 챗봇"><div><b>한보금on 도우미</b><small>화면 열기 · 자료 찾기 · 사용 방법 · 문제 해결</small></div><button type="button" class="kh-new" title="대화를 비우고 새로 시작">새 대화</button><button type="button" class="kh-x" aria-label="도우미 닫기">✕</button></div>'+
     '<div class="kh-where" aria-live="polite"></div>'+
@@ -369,6 +381,7 @@ function build(){
   W.quick=box.querySelector('.kh-quick');W.form=box.querySelector('form');W.ta=box.querySelector('textarea');W.mic=box.querySelector('.kh-mic');
   W.fab.addEventListener('click',function(){S.open?close():open();});
   W.man=box.querySelector('.kh-man');W.mm=box.querySelector('.kh-mm');
+  if(W.man)manFill(box);
   if(W.man){
     var mmShow=function(on){W.mm.hidden=!on;W.man.setAttribute('aria-expanded',on?'true':'false');};
     W.man.addEventListener('click',function(e){e.stopPropagation();mmShow(W.mm.hidden);});
@@ -1091,7 +1104,7 @@ function start(){
   tick();setInterval(tick,700);
 }
 
-window.KIFHELPER={version:VER,open:function(){open();},close:close,ask:ask,
+window.KIFHELPER={manFill:manFill,manVer:manVer,version:VER,open:function(){open();},close:close,ask:ask,
   content:function(c){if(c&&typeof c==='object')setContent(c);if(c&&Array.isArray(c.helperRules)){loadRules(c.helperRules);try{localStorage.setItem(RK,JSON.stringify(c.helperRules));}catch(e){}}},
   rules:function(){return RULES.slice();}};
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
