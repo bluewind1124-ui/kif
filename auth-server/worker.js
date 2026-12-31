@@ -5,6 +5,11 @@
  * 보관하는 것: 아이디(=회사 사번), 신청 때 적은 이름, 비밀번호(되돌릴 수 없는 형태로만), 권한(FC/관리자), 상태(승인 대기/사용/정지).
  *   고객 자료는 이 서버에 없습니다. 고객 자료는 각자의 기기·개인 클라우드에 저장합니다.
  *
+ * 계정 상태 즉시 반영 v12 (2026-12-31): 로그인 증표가 있어도 계정이 정지·삭제되었거나 회사 명단(위촉 코드)에서 빠졌으면
+ *   자료 받기(/d/)·약관 중계(/yk)·모든 기능에서 바로 막는다(예전에는 로그인 때와 '확인'때만 봤음).
+ *   증표 시간을 12시간 → 6시간으로 줄이고, 포털을 쓰는 동안은 op 'renew'로 새 증표를 받는다(그때도 상태 확인).
+ *   기본 허용 주소에서 시험용 localhost를 뺐다(시험할 때는 ALLOWED_ORIGINS에 직접 넣기).
+ * 원격 지원 크롬 원격 데스크톱 (v11, 2026-12-29): rsreq가 크롬 원격 데스크톱 12자리 코드(tl:'crd')도 받는다. 애니데스크 요청은 그대로.
  * 원격 지원 요청 (v10, 2026-12-28): FC가 보낸 애니데스크 주소·문제 종류를 3일 동안 보관(rsreq·rsmine·rscancel, 관리자 rslist·rsset·rsdel).
  *
  * 직원 확인 (v3, 2026-11-24): 회사 명단(비공개 저장소 admin/fc-roster.json — 사번·이름·지사·지점만)과
@@ -45,8 +50,8 @@
  *   로그인 증표가 맞을 때만 비공개 저장소에서 파일을 꺼내 준다. 로그인 안 한 사람은 401.
  *   내줄 수 있는 경로: content.json, files/, news/, refs/, classic/data/, classic/base/, classic/cmp_, uw/
  */
-const DEFAULT_ORIGINS = 'https://bluewind1124-ui.github.io,http://localhost:8770,http://127.0.0.1:8770';
-const TOKEN_HOURS = 12;
+const DEFAULT_ORIGINS = 'https://bluewind1124-ui.github.io'; /* v12: 시험용 localhost는 기본에서 뺌 */
+const TOKEN_HOURS = 6; /* v12: 12시간 → 6시간. 포털을 쓰는 동안은 renew로 이어 감 */
 const MAX_FAIL = 10, LOCK_MIN = 10;
 const ID_RE = /^[a-z0-9._-]{3,30}$/;
 const ROSTER_PATH = 'admin/fc-roster.json';
@@ -105,6 +110,7 @@ async function serveData(req, env, url, cors) {
   const t = url.searchParams.get('t') || (auth.startsWith('Bearer ') ? auth.slice(7) : '');
   const tk = await readToken(env, t);
   if (!tk) return deny(401, '로그인이 필요합니다. 포털에 다시 로그인하세요.');
+  if (env.ACCOUNTS) { const a = await accountOk(env, await usersCached(env), tk); if (!a.ok) return deny(401, a.why); } /* v12: 정지·삭제·명단 제외 계정 막기 */
   const fresh = path === 'content.json' || /\.json$/.test(path);
   const key = new Request('https://kif-data.cache/' + encodeURI(path));
   const cache = caches.default;
@@ -145,6 +151,7 @@ async function serveYakgwan(req, env, url, cors) {
   const auth = req.headers.get('Authorization') || '';
   const tk = await readToken(env, url.searchParams.get('t') || (auth.startsWith('Bearer ') ? auth.slice(7) : ''));
   if (!tk) return deny(401, '로그인이 필요합니다. 포털에 다시 로그인하세요.');
+  if (env.ACCOUNTS) { const a = await accountOk(env, await usersCached(env), tk); if (!a.ok) return deny(401, a.why); } /* v12 */
   let u;
   try { u = new URL(url.searchParams.get('u') || ''); } catch (e) { return deny(400, '약관 주소가 잘못되었습니다.'); }
   if (!/^https?:$/.test(u.protocol) || !ykHostOk(u.hostname)) return deny(403, '보험사 공시실 주소만 받을 수 있습니다.');
@@ -206,7 +213,19 @@ async function readToken(env, t) {
 }
 
 async function loadUsers(env) { return (await env.ACCOUNTS.get('users', 'json')) || {}; }
-async function saveUsers(env, u) { await env.ACCOUNTS.put('users', JSON.stringify(u)); }
+async function saveUsers(env, u) { await env.ACCOUNTS.put('users', JSON.stringify(u)); USERS_C = u; USERS_AT = Date.now(); }
+/* v12: 자료 받기·약관 중계는 요청이 많아 계정 목록을 30초 동안 기억해 두고 쓴다(정지·명단 삭제는 30초~1분 안에 반영) */
+let USERS_C = null, USERS_AT = 0;
+async function usersCached(env) { if (USERS_C && Date.now() - USERS_AT < 30e3) return USERS_C; USERS_C = await loadUsers(env); USERS_AT = Date.now(); return USERS_C; }
+/* v12: 증표의 주인이 지금도 쓸 수 있는 계정인지 — 있음·사용 중(정지 아님)·FC는 회사 명단(위촉)에 있음(또는 예외 승인).
+   명단을 잠시 못 읽으면 막지 않는다(로그인 때와 같은 기준). 돌려주는 값: { ok, rec, why } */
+async function accountOk(env, users, tk) {
+  const r = tk && users[tk.id];
+  if (!r) return { ok: false, why: '계정이 없습니다(삭제됨). 본사에 문의하세요.' };
+  if (r.st !== 'on') return { ok: false, why: r.st === 'off' ? '사용이 정지된 계정입니다. 본사에 문의하세요.' : '아직 관리자 승인 전입니다.' };
+  if (r.role !== 'admin') { const R = await loadRoster(env); if (R && !rosterOk(R, r)) return { ok: false, why: '회사 명단(위촉)에서 확인되지 않는 아이디(사번)입니다. 본사에 문의하세요.' }; }
+  return { ok: true, rec: r };
+}
 /* 계정이 없는(또는 승인 대기) 사번의 비밀번호 초기화 요청 — v6 */
 async function loadReqs(env) { return (await env.ACCOUNTS.get('reqs', 'json')) || {}; }
 async function saveReqs(env, q) { await env.ACCOUNTS.put('reqs', JSON.stringify(q)); }
@@ -228,7 +247,8 @@ const US_TTL = 400 * 86400;
 /* v10 (2026-12-28): 원격 지원 요청(애니데스크) — FC 한 사람당 한 건만(KV 'rs:<사번>'), 3일 뒤 저절로 지워짐.
    남기는 것: 애니데스크 주소, 연락처(선택), 어떤 문제인지(짧게), 기기 종류, 관리자 답. 고객 정보는 받지 않음 */
 const RS_TTL = 3 * 86400, RS_ST = ['wait', 'doing', 'done'];
-function rsAd(v) { const t = String(v || '').trim(); const d = t.replace(/[\s-]/g, '');
+function rsAd(v, tl) { const t = String(v || '').trim(); const d = t.replace(/[\s-]/g, '');
+  if (tl === 'crd') return /^\d{12}$/.test(d) ? d : ''; /* v11: 크롬 원격 데스크톱 코드 */
   if (/^\d{9,10}$/.test(d)) return d; if (/^[a-z0-9._-]{1,30}@[a-z0-9._-]{1,30}$/i.test(t)) return t.toLowerCase(); return ''; }
 function rsTxt(v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
 const MON_RE = /^\d{4}-(0[1-9]|1[0-2])$/, DEV_RE = /^[a-z0-9]{6,16}$/, MENU_RE = /^[a-z0-9_]{1,16}$/;
@@ -273,7 +293,7 @@ export default {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname.startsWith('/d/')) return serveData(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : '*', 'Access-Control-Expose-Headers': 'content-length, content-range, accept-ranges' });
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/yk') return serveYakgwan(req, env, url, { ...cors, 'Access-Control-Allow-Origin': okOrigin ? origin : allow[0], 'Access-Control-Expose-Headers': 'content-length' });
     const ready = !!(env.ACCOUNTS && env.SECRET && String(env.SECRET).length >= 20 && env.ADMIN_ID);
-    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 10, yk: 2, ailog: 1, use: 1, rs: 1,
+    if (req.method === 'GET') return out(200, { ok: true, service: '한보금on 활동지원 계정 서버', ready, data: !!(env.DATA_REPO && env.DATA_TOKEN), ver: 12, yk: 2, ailog: 1, use: 1, rs: 2, acc: 1, th: TOKEN_HOURS,
       missing: [!env.ACCOUNTS && 'ACCOUNTS(KV 연결)', !(env.SECRET && String(env.SECRET).length >= 20) && 'SECRET(20자 이상)', !env.ADMIN_ID && 'ADMIN_ID'].filter(Boolean) });
     if (req.method !== 'POST') return fail(405, 'POST만 받습니다.');
     if (!okOrigin) return fail(403, '허용되지 않은 사이트에서 온 요청입니다.');
@@ -341,10 +361,13 @@ export default {
 
     /* ---- 로그인한 사람 ---- */
     const tk = await readToken(env, b.token);
-    const me = tk && users[tk.id];
-    if (!me || me.st !== 'on') return fail(401, '로그인이 끝났습니다. 다시 로그인하세요.');
-    if (op === 'check' && me.role !== 'admin') { const R = await loadRoster(env); if (R && !rosterOk(R, me)) return fail(401, '회사 명단에서 확인되지 않는 아이디(사번)입니다. 본사에 문의하세요.'); }
+    if (!tk) return fail(401, '로그인이 끝났습니다. 다시 로그인하세요.');
+    /* v12: 모든 기능에서 정지·삭제·회사 명단(위촉) 제외 계정을 막는다(예전에는 'check'만 명단을 봤음) */
+    const acc = await accountOk(env, users, tk);
+    if (!acc.ok) return fail(401, acc.why);
+    const me = acc.rec;
     if (op === 'check') return out(200, { ok: true, id: me.id, nm: me.nm || '', role: me.role, must: !!me.must });
+    if (op === 'renew') return out(200, { ok: true, token: await makeToken(env, me), role: me.role, must: !!me.must, exp: now + TOKEN_HOURS * 3600e3 }); /* v12: 쓰는 동안 증표 이어 받기 */
     if (op === 'link') { /* v5: 최근 기사 링크가 실제로 열리는지 확인하고, 기사 쪽의 언론사·제목·날짜를 읽어 준다 (한 번에 8개까지) */
       const L = (Array.isArray(b.urls) ? b.urls : []).slice(0, 8).map(u => String(u || '')).filter(u => /^https?:\/\//i.test(u));
       const meta = (h, re) => { const m = h.match(re); return m ? m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() : ''; };
@@ -385,11 +408,12 @@ export default {
     }
 
     if (op === 'rsreq') { /* v10: 원격 지원 요청 남기기(같은 사람은 덮어씀, 30초에 한 번) */
-      const ad = rsAd(b.ad); if (!ad) return fail(400, '애니데스크 주소는 숫자 9~10자리(또는 이름@ad 형식)로 넣어 주세요.');
+      const tl = b.tl === 'crd' ? 'crd' : 'ad', ad = rsAd(b.ad, tl);
+      if (!ad) return fail(400, tl === 'crd' ? '크롬 원격 데스크톱 코드는 숫자 12자리로 넣어 주세요.' : '애니데스크 주소는 숫자 9~10자리(또는 이름@ad 형식)로 넣어 주세요.');
       const key = 'rs:' + me.id, old = await env.ACCOUNTS.getWithMetadata(key).catch(() => null), om = old && old.metadata;
       if (om && now - (om.at || 0) < 30e3) return fail(429, '방금 보냈습니다. 30초 뒤 다시 보내 주세요.');
       const ph = String(b.ph || '').replace(/[^\d-]/g, '').slice(0, 14);
-      const m = { ad, ph, msg: rsTxt(b.msg, 120), tp: rsTxt(b.tp, 30), dv: b.dv === 'phone' ? 'phone' : 'pc', os: rsTxt(b.os, 12), v: rsTxt(b.v, 20), st: 'wait', at: now, n: ((om && om.n) || 0) + 1 };
+      const m = { ad, tl, ph, msg: rsTxt(b.msg, 120), tp: rsTxt(b.tp, 30), dv: b.dv === 'phone' ? 'phone' : 'pc', os: rsTxt(b.os, 12), v: rsTxt(b.v, 20), st: 'wait', at: now, n: ((om && om.n) || 0) + 1 };
       try { await env.ACCOUNTS.put(key, '1', { metadata: m, expirationTtl: RS_TTL }); } catch (e) { return fail(500, '요청을 남기지 못했습니다.'); }
       return out(200, { ok: true, rs: m });
     }
@@ -407,7 +431,7 @@ export default {
         if (r.list_complete) break; cur = r.cursor;
       }
       list.sort((a, c) => (RS_ST.indexOf(a.st) - RS_ST.indexOf(c.st)) || (c.at - a.at));
-      return out(200, { ok: true, ver: 10, list });
+      return out(200, { ok: true, ver: 12, list });
     }
     if (op === 'rsset' || op === 'rsdel') { /* v10: 상태 바꾸기(대기·접속 중·끝남)와 FC에게 보일 한 줄 답, 지우기 */
       const key = 'rs:' + id;

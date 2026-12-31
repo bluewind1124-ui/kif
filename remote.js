@@ -1,4 +1,5 @@
-/* 한보금on 활동지원 — 원격 지원 요청 (애니데스크) v1.1 · 2026-12-29 (PC 받기 버튼 = AnyDesk.exe 바로 받기, 더블클릭·설치 안 함 안내)
+/* 한보금on 활동지원 — 원격 지원 요청 (애니데스크) v1.2 · 2026-12-31 (사칭 주의 안내·관리자 접속 전 확인, 새로 보기 1분)
+ * v1.1 · 2026-12-29 (PC 받기 버튼 = AnyDesk.exe 바로 받기, 더블클릭·설치 안 함 안내)
  *
  * FC: 「원격 지원 요청」 화면에서 애니데스크(AnyDesk) 공식 프로그램을 받아 실행하고,
  *     화면에 보이는 9~10자리 주소를 넣어 관리자에게 보낸다. 관리자가 접속하면 「수락」만 누르면 된다.
@@ -9,7 +10,7 @@
  */
 (function () {
   'use strict';
-  var VER = 'v1.1 · 2026-12-29';
+  var VER = 'v1.2 · 2026-12-31';
   var DL = {
     win: { t: 'Windows PC', main: ['⬇ AnyDesk.exe 바로 받기', 'https://download.anydesk.com/AnyDesk.exe'], page: 'https://anydesk.com/ko/downloads/windows' },
     mac: { t: 'Mac', main: ['애니데스크 받기 (공식 사이트)', 'https://anydesk.com/ko/downloads/mac-os'], page: 'https://anydesk.com/ko/downloads/mac-os' },
@@ -42,7 +43,7 @@
   }
 
   /* ---------- 그림 안내(번호 말풍선 + 점선 화살표) ---------- */
-  var CSS = '<style id="rsCss">' +
+  var CSS = '<style id="rsCss">' + '.rs-warn{border-left:4px solid #a3221a;background:#fff6f5;color:#1d2433}.rs-warn ul{margin:6px 0 0;padding-left:20px}.rs-warn li{margin:3px 0}:root[data-theme="dark"] .rs-warn{background:#2a1618;color:#f3e6e6}' +
     '.rs-wrap{display:grid;gap:14px}#rsRoot a.btn,#rsAdm a.btn{text-decoration:none;display:inline-block}.rs-os .tg{text-decoration:none}.rs-os .tg.on{background:var(--ink);border-color:var(--ink);color:#fff}.rs-os{display:flex;gap:6px;flex-wrap:wrap}.rs-step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}' +
     '.rs-no{width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:flex;align-items:center;justify-content:center;font-weight:800}' +
     '.rs-step h3{margin:4px 0 6px}.rs-step p{margin:4px 0}.rs-acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}' +
@@ -63,7 +64,13 @@
   function fcHtml(ctx) {
     C = ctx || C; if (!S.os) S.os = guessOs();
     var d = DL[S.os], h = CSS + '<div class="ph"><div class="kicker">도움 받기</div><h1>원격 지원 요청 <span class="pill new">애니데스크</span></h1>' +
-      '<p>포털을 쓰다 막히면 관리자가 <b>내 화면을 같이 보면서</b> 도와드립니다. 아래 순서대로 4단계만 하면 됩니다.</p></div>';
+      '<p>포털을 쓰다 막히면 관리자가 <b>내 화면을 같이 보면서</b> 도와드립니다. 아래 순서대로 4단계만 하면 됩니다.</p></div>' +
+      /* 보안 v1.2(포털 v11.17, 보안 점검 N1): 원격 지원 사칭 주의 */
+      '<div class="panel rs-warn" role="note"><b>꼭 지켜 주세요 · 원격 지원 사칭 주의</b><ul>' +
+      '<li>본사는 <b>FC가 이 화면에서 먼저 요청한 경우에만</b> 접속합니다. 전화·카톡·문자로 먼저 「애니데스크 주소를 알려 달라」고 하는 사람에게는 <b>절대 알려 주지 마세요.</b></li>' +
+      '<li>접속 전에 관리자가 등록된 번호로 전화해 확인합니다. 모르는 번호·이름이면 「수락」을 누르지 말고 본사에 먼저 확인하세요.</li>' +
+      '<li>「수락」 전에 <b>고객 자료·카톡·은행 앱 화면을 닫아 주세요.</b> 비밀번호·인증번호는 관리자에게도 알려 주지 않습니다.</li>' +
+      '<li>도움이 끝나면 애니데스크를 닫고, 자주 쓰지 않으면 지워 주세요. 「무인 접속」·「접속 비밀번호」는 설정하지 마세요.</li></ul></div>';
     h += '<div class="rs-wrap" id="rsRoot">' + stHtml();
     h += '<div class="panel"><b>지금 쓰는 기기</b> <span class="note">(저절로 골랐습니다. 다르면 바꿔 주세요)</span><div class="rs-os nchips" style="margin-top:8px">' +
       Object.keys(DL).map(function (k) { return '<button type="button" class="tg' + (k === S.os ? ' on' : '') + '" data-rsos="' + k + '">' + DL[k].t + '</button>'; }).join('') + '</div></div>';
@@ -170,7 +177,8 @@
   function adminHtml(ctx) {
     C = ctx || C;
     var h = CSS + '<div class="panel form" id="rsAdm"><h3>원격 지원 요청 <span class="pill new">애니데스크</span></h3>' +
-      '<p class="note">FC가 포털 「원격 지원 요청」에서 보낸 애니데스크 주소가 여기 모입니다. 요청은 3일 뒤 저절로 지워집니다. 이 화면을 열어 두면 30초마다 새로 봅니다.</p>' +
+      '<p class="note">FC가 포털 「원격 지원 요청」에서 보낸 애니데스크 주소가 여기 모입니다. 요청은 3일 뒤 저절로 지워집니다. 이 화면을 열어 두면 1분마다 새로 봅니다.</p>' +
+      '<p class="note rs-warn" style="padding:8px 12px"><b>접속 전 확인(사칭 방지)</b> ① 요청한 FC에게 먼저 전화해 본인 확인 ② FC 화면의 「수락」은 FC가 직접 누르게 하기(무인 접속 쓰지 않기) ③ 고객 화면을 닫아 달라고 안내 ④ 끝나면 「끝남」으로 바꾸기</p>' +
       '<div class="rs-acts"><button class="btn" type="button" id="rsaLoad"' + (A.busy ? ' disabled' : '') + '>' + (A.busy ? '불러오는 중…' : '새로 불러오기') + '</button>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="https://anydesk.com/ko/downloads/windows">관리자 PC용 애니데스크 받기</a>' +
       (A.at ? '<span class="note" style="align-self:center">' + when(A.at) + ' 기준</span>' : '') + '</div>';
@@ -214,7 +222,7 @@
     catch (e) { toast(String(e)); }
     admLoad();
   }
-  function admPoll() { clearTimeout(A.timer); A.timer = setTimeout(function () { if (!document.getElementById('rsAdm')) return; var s = document.getElementById('rsAdm').closest('[hidden]'); if (!document.hidden && !s && !A.busy && !(document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('data-rsan'))) admLoad(); admPoll(); }, 30000); }
+  function admPoll() { clearTimeout(A.timer); A.timer = setTimeout(function () { if (!document.getElementById('rsAdm')) return; var s = document.getElementById('rsAdm').closest('[hidden]'); if (!document.hidden && !s && !A.busy && !(document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('data-rsan'))) admLoad(); admPoll(); }, 60000); } /* v1.2: 30초 → 1분(계정 서버 무료 사용량 아끼기) */
   function bindAdmin(root, ctx) {
     C = ctx || C; var box = document.getElementById('rsAdm'); if (!box) return;
     var l = document.getElementById('rsaLoad'); if (l) l.onclick = admLoad;
