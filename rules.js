@@ -62,6 +62,7 @@ var DEC=[
   ['content','2026-11-09','고칠 때는 새 파일을 만들지 않고 기존 것에 덮어쓰며, 버전 번호·날짜를 넣는다.'],
   ['policy','2026-11-09','약관은 빠짐없이 전부 읽는다. 읽지 못한 쪽은 답마다 표시한다.'],
   ['compare','2026-11-06','상품비교는 매월 PDF/PPT를 올리면 표를 만들어 반영한다(PPT가 가장 정확).'],
+  ['compare','2026-12-31','상품 비교 자료는 다운로드(PDF) 후 출력할 수 있게 A4에 맞춘다. 가로가 긴 표는 가로 모드, 세로가 맞으면 세로 모드로 자동 선택한다(classic/print.js).'],
   ['helper','2026-12-14','가장 싼 진단비 같은 가격 답은 올라온 자료에서만 찾고 출처·기준일을 함께 보여 준다.'],
   ['helper','2026-12-31','포털 사용 매뉴얼(풀버전·요약본)은 포털 버전과 맞춘다: 매뉴얼에 기준 포털 버전을 적고, 그 뒤 업데이트는 매뉴얼 맨 앞에 version.json 기록으로 자동 표시한다. 포털 기능을 바꾸는 작업은 매뉴얼의 해당 장도 함께 고치고 버전을 올려 kif-data files/manual/과 PC 바탕 화면에 덮어쓴다.'],
   ['helper','2026-12-29','포털의 모든 업그레이드·변동사항은 도우미가 답할 수 있어야 한다. 기능을 바꿀 때 version.json 업데이트 기록에 적고(도우미가 그대로 찾아 답함), 새 메뉴·새 사용법은 도우미의 화면 설명·사용 방법에도 함께 더한다.'],
@@ -90,7 +91,7 @@ function pageArea(){try{var c=window.KIFNAV&&KIFNAV.cur?KIFNAV.cur():'';return P
 
 /* ---------------- 코드 읽기: 사이트에 올라간 파일에서 설명 주석(규칙·결정)을 찾는다 ---------------- */
 var FILES=['index.html','ai-connect.js','policy.js','kif-helper.js','covdict.js','scriptlib.js','archive.js','cmp-ai.js','advanced/index.html','calc/index.html','calc/claim.html','claim/index.html','uw/index.html','classic/kif.js','classic/cmpdata.js','auth-server/worker.js','ai-relay/worker.js','sw.js'];
-var FILE_AREA={'ai-connect.js':'common','ai-relay/worker.js':'common','sw.js':'common','policy.js':'policy','kif-helper.js':'helper','covdict.js':'covdict','scriptlib.js':'scriptlib','archive.js':'arcbox','cmp-ai.js':'compare','classic/kif.js':'compare','classic/cmpdata.js':'compare','advanced/index.html':'ai2','calc/index.html':'calc','calc/claim.html':'claim','claim/index.html':'claim','uw/index.html':'uw','auth-server/worker.js':'account'};
+var FILE_AREA={'ai-connect.js':'common','ai-relay/worker.js':'common','sw.js':'common','policy.js':'policy','kif-helper.js':'helper','covdict.js':'covdict','scriptlib.js':'scriptlib','archive.js':'arcbox','cmp-ai.js':'compare','classic/kif.js':'compare','classic/cmpdata.js':'compare','classic/print.js':'compare','advanced/index.html':'ai2','calc/index.html':'calc','calc/claim.html':'claim','claim/index.html':'claim','uw/index.html':'uw','auth-server/worker.js':'account'};
 /* index.html 포털 부분(AI보장분석 모듈 밖)은 주석 낱말로 분야를 고른다 */
 var KW=[[/고급형|advanced\//,'ai2'],[/약관/,'policy'],[/언더라이팅|인수기준/,'uw'],[/청구서|보험금 계산/,'claim'],[/금융계산기|calcRules|계산기 기준/,'calc'],[/스크립트 자료실/,'scriptlib'],[/담보 사전/,'covdict'],[/도우미|챗봇/,'helper'],[/자료함/,'arcbox'],
   [/계정|로그인|명단|사번|비밀번호|활용도|잠금|토큰|승인/,'account'],[/상품 ?비교|원픽|비교 도구|비교자료|cmp/,'compare'],[/보장분석|샘플|출력물|담보/,'ai'],[/AI|KIFAI/,'common']];
